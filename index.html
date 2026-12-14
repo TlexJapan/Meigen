@@ -12,7 +12,7 @@
 main{width:min(1050px,calc(100% - 36px));margin:auto;padding:64px 0 80px}
 header{margin-bottom:34px}.eyebrow{color:var(--accent);font-size:.76rem;font-weight:800;letter-spacing:.22em}
 h1{font-size:clamp(3rem,10vw,6rem);letter-spacing:-.07em;line-height:1;margin:12px 0}
-.lead{color:var(--muted);font-size:1rem}.news{margin:24px 0 0;padding:17px 19px;border:1px solid #514879;border-radius:16px;background:linear-gradient(110deg,rgba(99,80,157,.22),rgba(30,43,69,.72));display:flex;gap:16px;align-items:flex-start}.news-label{flex:none;color:var(--accent);font-size:.72rem;font-weight:850;letter-spacing:.16em;padding-top:3px}.news p{margin:0;color:var(--text);line-height:1.65;font-size:.94rem}.stats{display:flex;gap:28px;flex-wrap:wrap;margin-top:26px}.stat strong{display:block;font-size:1.45rem}.stat span{font-size:.76rem;color:var(--muted)}
+.lead{color:var(--muted);font-size:1rem}.news{margin:24px 0 0;padding:17px 19px;border:1px solid #514879;border-radius:16px;background:linear-gradient(110deg,rgba(99,80,157,.22),rgba(30,43,69,.72));display:flex;gap:16px;align-items:flex-start}.news-label{flex:none;color:var(--accent);font-size:.72rem;font-weight:850;letter-spacing:.16em;padding-top:3px}.news p{margin:0;color:var(--text);line-height:1.65;font-size:.94rem}.new-words{margin:18px 0 0;padding:18px 19px;border:1px solid var(--line);border-radius:16px;background:rgba(25,31,53,.82)}.new-words-head{display:flex;align-items:center;gap:10px;margin-bottom:12px}.new-words-head strong{font-size:.76rem;letter-spacing:.16em;color:var(--accent)}.new-word{padding:12px 0;border-top:1px solid var(--line)}.new-word:first-of-type{border-top:0}.new-word p{margin:0 0 6px;font-weight:650;line-height:1.6}.new-word span{font-size:.8rem;color:var(--muted)}.stats{display:flex;gap:28px;flex-wrap:wrap;margin-top:26px}.stat strong{display:block;font-size:1.45rem}.stat span{font-size:.76rem;color:var(--muted)}
 .tools{position:sticky;top:0;z-index:2;padding:14px 0;background:linear-gradient(var(--bg) 75%,transparent);display:flex;gap:10px;flex-wrap:wrap}
 input{width:100%;padding:14px 16px;border:1px solid var(--line);border-radius:14px;background:#171d31;color:var(--text);font:inherit;outline:none}
 input:focus{border-color:var(--accent)}.filters{display:flex;gap:8px;flex-wrap:wrap}
@@ -33,6 +33,7 @@ footer{margin-top:56px;padding-top:20px;border-top:1px solid var(--line);color:v
 <h1>MEIGEN<span style="color:var(--accent)">.</span></h1>
 <p class="lead">言葉は、時に迷言。</p>
 <section class="news" aria-label="お知らせ"><span class="news-label">NEWS</span><p>投票機能を今週つけます。</p></section>
+<section class="new-words" aria-label="新しく追加された名言"><div class="new-words-head"><strong>NEW WORD</strong><span style="font-size:.78rem;color:var(--muted)">新しく追加された言葉</span></div><div id="newWords"></div></section>
 <div class="stats">
 <div class="stat"><strong id="count">25</strong><span>QUOTES</span></div>
 <div class="stat"><strong>9</strong><span>MEMBERS</span></div>
@@ -74,6 +75,11 @@ const data = [
 ["そら","1人で〇る"],
 ["あいく","人生は短い。でも幸せはたくさん"]
 ];
+const newWords = [
+["あいく","人生は短い。でも幸せはたくさん"]
+];
+const newWordsList=document.getElementById("newWords");
+newWords.forEach(([name,quote])=>{const item=document.createElement("div");item.className="new-word";const p=document.createElement("p");p.textContent="「"+quote+"」";const by=document.createElement("span");by.textContent="— "+name;item.append(p,by);newWordsList.appendChild(item)});
 const names=["すべて",...new Set(data.map(x=>x[0]))];
 let active="すべて";
 const filters=document.getElementById("filters");
