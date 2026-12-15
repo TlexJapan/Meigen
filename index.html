@@ -148,11 +148,13 @@ function startVoteListeners(){
   });
 }
 async function vote(index,button){
-  if(!currentUser){authStatus.textContent="先にGoogleでログインしてください。";return}
+  const user=auth.currentUser||currentUser;
+  if(!user){authStatus.textContent="ログイン状態を確認できません。ページを再読み込みしてから試してください。";return}
+  currentUser=user;
   button.disabled=true;
   authStatus.textContent="投票を送信しています…";
   try{
-    const ref=doc(db,"votes",quoteId(index),"users",currentUser.uid);
+    const ref=doc(db,"votes",quoteId(index),"users",user.uid);
     await setDoc(ref,{createdAt:serverTimestamp()});
     authStatus.textContent="投票しました。";
   }catch(error){
