@@ -7,8 +7,8 @@
 <meta name="description" content="仲間たちが残した名言・迷言を集めたアーカイブ。">
 <title>MEIGEN. — 名言アーカイブ</title>
 <style>
-:root{color-scheme:dark;--bg:#101426;--panel:#191f35;--line:#2b3452;--text:#f4f5fb;--muted:#9ca7c4;--accent:#a99aff}
-*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 15% 0%,#29264d 0,transparent 38%),radial-gradient(ellipse at 90% 15%,#1c3450 0,transparent 32%),var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Noto Sans JP",sans-serif}
+:root{color-scheme:dark;--bg:#101b1b;--panel:#192b28;--line:#34564a;--text:#f5f4e9;--muted:#b8c9bc;--accent:#e7c66d;--christmas-red:#b94747;--christmas-green:#2f7655}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 12% 0%,rgba(185,71,71,.22) 0,transparent 35%),radial-gradient(ellipse at 90% 12%,rgba(47,118,85,.24) 0,transparent 34%),var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Noto Sans JP",sans-serif}
 main{width:min(1050px,calc(100% - 36px));margin:auto;padding:64px 0 80px}
 header{margin-bottom:34px;position:relative;padding-right:64px}.account-badge{position:absolute;top:0;right:0;width:44px;height:44px;border:1px solid var(--line);border-radius:50%;overflow:hidden;background:#29264d;display:flex;align-items:center;justify-content:center;color:white;font-weight:800}.account-badge[hidden]{display:none}.account-badge img{width:100%;height:100%;object-fit:cover}.account-badge .avatar-fallback{font-size:1rem}.eyebrow{color:var(--accent);font-size:.76rem;font-weight:800;letter-spacing:.22em}
 h1{font-size:clamp(3rem,10vw,6rem);letter-spacing:-.07em;line-height:1;margin:12px 0}
@@ -17,11 +17,11 @@ h1{font-size:clamp(3rem,10vw,6rem);letter-spacing:-.07em;line-height:1;margin:12
 input{width:100%;padding:14px 16px;border:1px solid var(--line);border-radius:14px;background:#171d31;color:var(--text);font:inherit;outline:none}
 input:focus{border-color:var(--accent)}.filters{display:flex;gap:8px;flex-wrap:wrap}
 .filter{border:1px solid var(--line);border-radius:999px;padding:8px 13px;background:#171d31;color:var(--muted);font:inherit;font-size:.84rem;cursor:pointer}
-.filter[aria-pressed=true]{background:#39315f;border-color:#8272d2;color:white}
+.filter[aria-pressed=true]{background:#284d3e;border-color:var(--christmas-green);color:white}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:14px;margin-top:18px}
 .card{padding:21px;border:1px solid var(--line);border-radius:18px;background:linear-gradient(145deg,#1c233b,#171d30);min-height:145px;display:flex;flex-direction:column;justify-content:space-between;gap:20px;transition:transform .18s,border-color .18s}
-.card:hover{transform:translateY(-3px);border-color:#7568b8}.quote{font-size:1.08rem;line-height:1.7;font-weight:650;overflow-wrap:anywhere}.author{color:var(--accent);font-size:.82rem;font-weight:750}
-.empty{color:var(--muted);padding:36px 0;text-align:center;grid-column:1/-1}.authbar{width:100%;display:flex;align-items:center;gap:12px;flex-wrap:wrap}.auth-status{color:var(--muted);font-size:.8rem}.vote-row{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:4px}.vote-button{border:1px solid var(--line);border-radius:999px;padding:8px 13px;background:#272443;color:var(--text);font:inherit;font-size:.82rem;cursor:pointer}.vote-button:disabled{opacity:.55;cursor:default}.vote-count{font-size:.8rem;color:var(--muted)}
+.card:hover{transform:translateY(-3px);border-color:var(--accent)}.quote{font-size:1.08rem;line-height:1.7;font-weight:650;overflow-wrap:anywhere}.author{color:var(--accent);font-size:.82rem;font-weight:750}
+.empty{color:var(--muted);padding:36px 0;text-align:center;grid-column:1/-1}.authbar{width:100%;display:flex;align-items:center;gap:12px;flex-wrap:wrap}.auth-status{color:var(--muted);font-size:.8rem}.vote-row{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:4px}.vote-button{border:1px solid var(--line);border-radius:999px;padding:8px 13px;background:#294638;color:var(--text);font:inherit;font-size:.82rem;cursor:pointer}.vote-button:disabled{opacity:.55;cursor:default}.vote-count{font-size:.8rem;color:var(--muted)}
 footer{margin-top:56px;padding-top:20px;border-top:1px solid var(--line);color:var(--muted);font-size:.78rem}
 @media(max-width:600px){main{padding-top:42px}.stats{gap:18px}.card{min-height:125px}}
 </style>
@@ -30,10 +30,10 @@ footer{margin-top:56px;padding-top:20px;border-top:1px solid var(--line);color:v
 <main>
 <header>
 <div class="account-badge" id="accountBadge" hidden aria-label="ログイン中のアカウント"><img id="accountPhoto" alt=""><span class="avatar-fallback" id="accountInitial" hidden></span></div>
-<div class="eyebrow">THE QUOTE ARCHIVE</div>
+<div class="eyebrow">✦ THE CHRISTMAS QUOTE ARCHIVE ✦</div>
 <h1>MEIGEN<span style="color:var(--accent)">.</span></h1>
-<p class="lead">言葉は、時に迷言。</p>
-<section class="news" aria-label="お知らせ"><span class="news-label">NEWS</span><p>投票機能を今週つけます。</p></section>
+<p class="lead">言葉は、時に迷言。 <span style="color:#d7b85f">— Merry Christmas —</span></p>
+<section class="news" aria-label="お知らせ" style="border-color:#8b5550;background:linear-gradient(110deg,rgba(145,48,48,.24),rgba(35,83,59,.35))"><span class="news-label">NEWS</span><p>投票機能を今週つけます。</p></section>
 <section class="new-words" aria-label="新しく追加された名言"><div class="new-words-head"><strong>NEW WORD</strong><span style="font-size:.78rem;color:var(--muted)">新しく追加された言葉</span></div><div id="newWords"></div></section>
 <div class="stats">
 <div class="stat"><strong id="count">25</strong><span>QUOTES</span></div>
@@ -46,7 +46,7 @@ footer{margin-top:56px;padding-top:20px;border-top:1px solid var(--line);color:v
 <div class="filters" id="filters"></div>
 </section>
 <section class="grid" id="quotes" aria-live="polite"></section>
-<footer>MEIGEN. — みんなの記憶に残った言葉たち。</footer>
+<footer>✦ Merry Christmas ✦<br>MEIGEN. — みんなの記憶に残った言葉たち。</footer>
 </main>
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
