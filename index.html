@@ -50,7 +50,7 @@ footer{margin-top:56px;padding-top:20px;border-top:1px solid var(--line);color:v
 </main>
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
-import { getAuth, GoogleAuthProvider, signInWithRedirect, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
+import { getAuth, GoogleAuthProvider, signInWithRedirect, signOut, onAuthStateChanged, getRedirectResult, setPersistence, browserLocalPersistence } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
 import { getFirestore, collection, doc, setDoc, serverTimestamp, onSnapshot } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
 
 const firebaseConfig = {
@@ -148,9 +148,10 @@ function startVoteListeners(){
   });
 }
 async function vote(index,button){
-  const user=auth.currentUser||currentUser;
-  if(!user){authStatus.textContent="ログイン状態を確認できません。ページを再読み込みしてから試してください。";return}
+  await auth.authStateReady();
+  const user=auth.currentUser;
   currentUser=user;
+  if(!user){authStatus.textContent="Firebaseではログイン状態を確認できません。Googleログインをやり直してください。";return}
   button.disabled=true;
   authStatus.textContent="投票を送信しています…";
   try{
@@ -180,11 +181,20 @@ function render(){
   });
   updateVoteButtons();
 }
+getRedirectResult(auth).then(result=>{
+  if(result) currentUser=result.user;
+}).catch(error=>{
+  console.error("Googleログイン結果の取得失敗:",error);
+  authStatus.textContent="Googleログイン失敗: "+(error.code||error.message);
+});
 loginButton.addEventListener("click",async()=>{
   try{
-    if(currentUser){await signOut(auth)}
-    else{await signInWithRedirect(auth,provider)}
-  }catch(error){console.error(error);authStatus.textContent="ログイン操作に失敗しました。"}
+    if(auth.currentUser||currentUser){await signOut(auth)}
+    else{
+      await setPersistence(auth,browserLocalPersistence);
+      await signInWithRedirect(auth,provider);
+    }
+  }catch(error){console.error(error);authStatus.textContent="ログイン操作に失敗: "+(error.code||error.message)}
 });
 onAuthStateChanged(auth,user=>{
   currentUser=user;
