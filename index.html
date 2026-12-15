@@ -21,7 +21,7 @@ input:focus{border-color:var(--accent)}.filters{display:flex;gap:8px;flex-wrap:w
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:14px;margin-top:18px}
 .card{padding:21px;border:1px solid var(--line);border-radius:18px;background:linear-gradient(145deg,#1c233b,#171d30);min-height:145px;display:flex;flex-direction:column;justify-content:space-between;gap:20px;transition:transform .18s,border-color .18s}
 .card:hover{transform:translateY(-3px);border-color:#7568b8}.quote{font-size:1.08rem;line-height:1.7;font-weight:650;overflow-wrap:anywhere}.author{color:var(--accent);font-size:.82rem;font-weight:750}
-.empty{color:var(--muted);padding:36px 0;text-align:center;grid-column:1/-1}
+.empty{color:var(--muted);padding:36px 0;text-align:center;grid-column:1/-1}.authbar{width:100%;display:flex;align-items:center;gap:12px;flex-wrap:wrap}.auth-status{color:var(--muted);font-size:.8rem}.vote-row{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:4px}.vote-button{border:1px solid var(--line);border-radius:999px;padding:8px 13px;background:#272443;color:var(--text);font:inherit;font-size:.82rem;cursor:pointer}.vote-button:disabled{opacity:.55;cursor:default}.vote-count{font-size:.8rem;color:var(--muted)}
 footer{margin-top:56px;padding-top:20px;border-top:1px solid var(--line);color:var(--muted);font-size:.78rem}
 @media(max-width:600px){main{padding-top:42px}.stats{gap:18px}.card{min-height:125px}}
 </style>
@@ -40,14 +40,32 @@ footer{margin-top:56px;padding-top:20px;border-top:1px solid var(--line);color:v
 <div class="stat"><strong>∞</strong><span>MEMORIES</span></div>
 </div>
 </header>
-<section class="tools" aria-label="名言検索と絞り込み">
+<section class="tools" aria-label="名言検索と絞り込み"><div class="authbar" id="authbar"><button class="filter" id="login" type="button">Googleでログインして投票</button><span id="authStatus" class="auth-status">投票にはログインが必要です</span></div>
 <input id="search" type="search" placeholder="言葉や名前で検索…" aria-label="名言や名前で検索">
 <div class="filters" id="filters"></div>
 </section>
 <section class="grid" id="quotes" aria-live="polite"></section>
 <footer>MEIGEN. — みんなの記憶に残った言葉たち。</footer>
 </main>
-<script>
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
+import { getAuth, GoogleAuthProvider, signInWithRedirect, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
+import { getFirestore, collection, doc, setDoc, serverTimestamp, onSnapshot } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyDAYvEyrmT7UNuiKENh0u5pk3gpCsEpQPM",
+  authDomain: "meigen-fd06c.firebaseapp.com",
+  projectId: "meigen-fd06c",
+  storageBucket: "meigen-fd06c.firebasestorage.app",
+  messagingSenderId: "383479604993",
+  appId: "1:383479604993:web:999a260975b9e95aa9dd00",
+  measurementId: "G-PL22D34BH5"
+};
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
+const provider = new GoogleAuthProvider();
+
 const data = [
 ["かなた","16人でメンバー行くの？"],
 ["かなた","カタカナの物って全部カタカナ？"],
@@ -75,19 +93,93 @@ const data = [
 ["そら","1人で〇る"],
 ["あいく","人生は短い。でも幸せはたくさん"]
 ];
-const newWords = [
-["あいく","人生は短い。でも幸せはたくさん"]
-];
+const newWords = [["あいく","人生は短い。でも幸せはたくさん"]];
 const newWordsList=document.getElementById("newWords");
 newWords.forEach(([name,quote])=>{const item=document.createElement("div");item.className="new-word";const p=document.createElement("p");p.textContent="「"+quote+"」";const by=document.createElement("span");by.textContent="— "+name;item.append(p,by);newWordsList.appendChild(item)});
+
 const names=["すべて",...new Set(data.map(x=>x[0]))];
 let active="すべて";
+let currentUser=null;
+const voteSnapshots = {};
+const voteCounts = {};
+const votedByUser = {};
 const filters=document.getElementById("filters");
 const list=document.getElementById("quotes");
 const search=document.getElementById("search");
+const loginButton=document.getElementById("login");
+const authStatus=document.getElementById("authStatus");
+
 names.forEach(name=>{const b=document.createElement("button");b.className="filter";b.textContent=name;b.type="button";b.setAttribute("aria-pressed",String(name===active));b.addEventListener("click",()=>{active=name;filters.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",String(x.textContent===active)));render()});filters.appendChild(b)});
-function render(){const q=search.value.trim().toLowerCase();const shown=data.filter(([name,quote])=>(active==="すべて"||name===active)&&(!q||(name+quote).toLowerCase().includes(q)));list.replaceChildren();document.getElementById("count").textContent=shown.length; if(!shown.length){const p=document.createElement("p");p.className="empty";p.textContent="見つかりませんでした。";list.appendChild(p);return}shown.forEach(([name,quote])=>{const article=document.createElement("article");article.className="card";const p=document.createElement("p");p.className="quote";p.textContent="「"+quote+"」";const by=document.createElement("div");by.className="author";by.textContent="— "+name;article.append(p,by);list.appendChild(article)})}
-search.addEventListener("input",render);render();
+
+function quoteId(index){return "q"+index}
+function updateVoteButtons(){
+  data.forEach((_,i)=>{
+    const button=document.getElementById("vote-"+i);
+    const count=document.getElementById("count-"+i);
+    if(count) count.textContent=(voteCounts[quoteId(i)]||0)+"票";
+    if(button){
+      const already=!!(currentUser && votedByUser[quoteId(i)]===currentUser.uid);
+      button.disabled=already;
+      button.textContent=already?"投票済み":"投票する";
+    }
+  });
+}
+function startVoteListeners(){
+  data.forEach((_,i)=>{
+    const id=quoteId(i);
+    if(voteSnapshots[id]) return;
+    voteSnapshots[id]=onSnapshot(collection(db,"votes",id,"users"),snapshot=>{
+      voteCounts[id]=snapshot.size;
+      votedByUser[id]=currentUser && snapshot.docs.some(d=>d.id===currentUser.uid) ? currentUser.uid : null;
+      updateVoteButtons();
+    },error=>console.error("投票データの読み込み失敗:",error));
+  });
+}
+async function vote(index,button){
+  if(!currentUser){authStatus.textContent="先にGoogleでログインしてください。";return}
+  button.disabled=true;
+  try{
+    const ref=doc(db,"votes",quoteId(index),"users",currentUser.uid);
+    await setDoc(ref,{createdAt:serverTimestamp()});
+    authStatus.textContent="投票しました。";
+  }catch(error){
+    console.error(error);
+    authStatus.textContent="投票できませんでした。Firebaseのルールとログイン設定を確認してください。";
+    button.disabled=false;
+  }
+}
+function render(){
+  const q=search.value.trim().toLowerCase();
+  const shown=data.map((entry,index)=>({...{entry,index}})).filter(({entry:[name,quote]})=>(active==="すべて"||name===active)&&(!q||(name+quote).toLowerCase().includes(q)));
+  list.replaceChildren();
+  document.getElementById("count").textContent=shown.length;
+  if(!shown.length){const p=document.createElement("p");p.className="empty";p.textContent="見つかりませんでした。";list.appendChild(p);return}
+  shown.forEach(({entry:[name,quote],index})=>{
+    const article=document.createElement("article");article.className="card";
+    const p=document.createElement("p");p.className="quote";p.textContent="「"+quote+"」";
+    const by=document.createElement("div");by.className="author";by.textContent="— "+name;
+    const row=document.createElement("div");row.className="vote-row";
+    const button=document.createElement("button");button.className="vote-button";button.type="button";button.id="vote-"+index;button.addEventListener("click",()=>vote(index,button));
+    const count=document.createElement("span");count.className="vote-count";count.id="count-"+index;count.textContent=(voteCounts[quoteId(index)]||0)+"票";
+    row.append(button,count);article.append(p,by,row);list.appendChild(article);
+  });
+  updateVoteButtons();
+}
+loginButton.addEventListener("click",async()=>{
+  try{
+    if(currentUser){await signOut(auth)}
+    else{await signInWithRedirect(auth,provider)}
+  }catch(error){console.error(error);authStatus.textContent="ログイン操作に失敗しました。"}
+});
+onAuthStateChanged(auth,user=>{
+  currentUser=user;
+  loginButton.textContent=user?"ログアウト":"Googleでログインして投票";
+  authStatus.textContent=user?"ログイン中："+(user.displayName||user.email):"投票にはGoogleログインが必要です";
+  updateVoteButtons();
+});
+startVoteListeners();
+search.addEventListener("input",render);
+render();
 </script>
 </body>
 </html>
