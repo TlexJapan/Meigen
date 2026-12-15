@@ -77,6 +77,25 @@ footer{margin-top:56px;padding-top:20px;border-top:1px solid var(--line);color:v
 .secret-claim{border:1px solid #f2d77b;border-radius:99px;padding:12px 20px;background:linear-gradient(120deg,#e8c86e,#a77c32);color:#241a0a;font:inherit;font-weight:850;cursor:pointer}
 .secret-status{min-height:1.5em;color:#f4d77a;font-size:.82rem}
 
+
+/* 公開カウントダウン・マイページ */
+.release-panel{margin:20px 0;padding:22px;border:1px solid #a88a4b;border-radius:18px;background:linear-gradient(120deg,rgba(123,45,47,.35),rgba(34,83,57,.38));text-align:center}
+.release-panel h2{margin:0 0 8px;color:#f2d98c;font-size:1.1rem}
+.release-time{font-size:clamp(1.6rem,6vw,2.4rem);font-weight:900;letter-spacing:.06em;color:#fff0bb;font-variant-numeric:tabular-nums}
+.release-note{margin:8px 0;color:var(--muted);font-size:.85rem}
+.release-open{border:1px solid #e4c56e;border-radius:99px;padding:11px 18px;background:linear-gradient(135deg,#d7b65d,#a77b2e);color:#241b0d;font:inherit;font-weight:850;cursor:pointer}
+.release-open[hidden]{display:none}
+.profile-overlay{position:fixed;inset:0;z-index:35;display:grid;place-items:center;padding:16px;background:#050b0bee;backdrop-filter:blur(8px)}
+.profile-overlay[hidden]{display:none}
+.profile-panel{width:min(620px,100%);max-height:90vh;overflow:auto;padding:22px;border:1px solid var(--accent);border-radius:20px;background:#172720}
+.profile-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.profile-head h2{margin:0;color:var(--accent)}
+.profile-close,.collection-add{border:1px solid var(--line);border-radius:99px;padding:9px 13px;background:#203d31;color:var(--text);font:inherit;cursor:pointer}
+.profile-quote{padding:13px 0;border-bottom:1px solid var(--line);line-height:1.65}
+.profile-quote small{display:block;color:var(--accent);margin-top:4px}
+.collection-add{font-size:.75rem;padding:6px 10px}
+.account-badge{cursor:pointer}
+
 </style>
 </head>
 <body>
@@ -90,6 +109,13 @@ footer{margin-top:56px;padding-top:20px;border-top:1px solid var(--line);color:v
 <div class="christmas-tree" aria-label="クリスマスツリー">🎄<small>MERRY XMAS</small></div>
 <p class="lead">言葉は、時に迷言。 <span style="color:#d7b85f">— Merry Christmas —</span></p>
 <section class="news" aria-label="お知らせ" style="border-color:#8b5550;background:linear-gradient(110deg,rgba(145,48,48,.24),rgba(35,83,59,.35))"><span class="news-label">NEWS</span><p>クリスマス仕様、投票機能、おみくじ機能搭載！</p></section>
+
+<section class="release-panel" aria-label="新しい名言の公開">
+  <h2>明日20:00 解放！新たな名言！</h2>
+  <div class="release-time" id="releaseCountdown">--:--:--</div>
+  <p class="release-note" id="releaseNote">公開時刻までカウントダウン中</p>
+  <button class="release-open" id="releaseOpen" type="button" hidden>新しい名言を開く！</button>
+</section>
 <section class="new-words" aria-label="新しく追加された名言"><div class="new-words-head"><strong>NEW WORD</strong><span style="font-size:.78rem;color:var(--muted)">新しく追加された言葉</span></div><div id="newWords"></div></section>
 <div class="stats">
 <div class="stat"><strong id="count">25</strong><span>QUOTES</span></div>
@@ -109,6 +135,18 @@ footer{margin-top:56px;padding-top:20px;border-top:1px solid var(--line);color:v
 <section class="grid" id="quotes" aria-live="polite"></section>
 <footer>✦ Merry Christmas ✦<br>MEIGEN. — みんなの記憶に残った言葉たち。</footer>
 </main>
+
+
+<div class="profile-overlay" id="profileOverlay" hidden>
+  <section class="profile-panel" role="dialog" aria-modal="true" aria-labelledby="profileTitle">
+    <div class="profile-head"><h2 id="profileTitle">マイページ</h2><button class="profile-close" id="profileClose" type="button">閉じる</button></div>
+    <p id="profileUser" class="auth-status"></p>
+    <h3>名言コレクション</h3>
+    <p class="auth-status">気に入った名言を「コレクションに追加」で保存できます。</p>
+    <div id="collectionList"></div>
+    <p id="collectionStatus" class="auth-status" aria-live="polite"></p>
+  </section>
+</div>
 
 <button class="secret-gift-trigger" id="secretGiftTrigger" type="button" aria-label="秘密のプレゼント">✦</button>
 <div class="secret-overlay" id="secretOverlay" hidden>
@@ -152,7 +190,7 @@ footer{margin-top:56px;padding-top:20px;border-top:1px solid var(--line);color:v
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
 import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
-import { getFirestore, collection, doc, getDoc, setDoc, serverTimestamp, onSnapshot } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
+import { getFirestore, collection, doc, getDoc, getDocs, setDoc, serverTimestamp, onSnapshot } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
 
 const firebaseConfig = {
   apiKey: "AIzaSyDAYvEyrmT7UNuiKENh0u5pk3gpCsEpQPM",
@@ -307,6 +345,50 @@ secretClaim.addEventListener("click",async()=>{
   }
 });
 
+const RELEASE_AT = new Date("2026-12-16T20:00:00+09:00");
+const RELEASE_QUOTE = ["まきこ","オオと待て"];
+let releaseAdded = false;
+const releaseCountdown = document.getElementById("releaseCountdown");
+const releaseNote = document.getElementById("releaseNote");
+const releaseOpen = document.getElementById("releaseOpen");
+function updateReleaseCountdown(){
+  const remaining = RELEASE_AT.getTime() - Date.now();
+  if(remaining > 0){
+    const total = Math.floor(remaining/1000);
+    const days = Math.floor(total/86400);
+    const hours = Math.floor((total%86400)/3600);
+    const minutes = Math.floor((total%3600)/60);
+    const seconds = total%60;
+    releaseCountdown.textContent = (days ? days+"日 " : "") + [hours,minutes,seconds].map(v=>String(v).padStart(2,"0")).join(":");
+    releaseNote.textContent = "2026年12月16日 20:00 公開";
+    releaseOpen.hidden = true;
+  }else{
+    releaseCountdown.textContent = "公開中！";
+    releaseNote.textContent = "新しい名言が解放されました。";
+    releaseOpen.hidden = false;
+  }
+}
+updateReleaseCountdown();
+setInterval(updateReleaseCountdown,1000);
+releaseOpen.addEventListener("click",()=>{
+  if(Date.now() < RELEASE_AT.getTime()) return;
+  if(!releaseAdded){
+    data.push(RELEASE_QUOTE);
+    releaseAdded = true;
+    const item=document.createElement("div");item.className="new-word";
+    const p=document.createElement("p");p.textContent="「"+RELEASE_QUOTE[1]+"」";
+    const by=document.createElement("span");by.textContent="— "+RELEASE_QUOTE[0];
+    item.append(p,by);newWordsList.prepend(item);
+    const filterButton=document.createElement("button");
+    filterButton.className="filter";filterButton.type="button";filterButton.textContent=RELEASE_QUOTE[0];
+    filterButton.setAttribute("aria-pressed","false");
+    filterButton.addEventListener("click",()=>{active=RELEASE_QUOTE[0];filters.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",String(x.textContent===active)));render()});
+    filters.appendChild(filterButton);
+    document.getElementById("count").textContent=data.length;
+    render();
+  }
+  document.getElementById("quotes").scrollIntoView({behavior:"smooth",block:"start"});
+});
 const newWords = [["あいく","人生は短い。でも幸せはたくさん"]];
 const newWordsList=document.getElementById("newWords");
 newWords.forEach(([name,quote])=>{const item=document.createElement("div");item.className="new-word";const p=document.createElement("p");p.textContent="「"+quote+"」";const by=document.createElement("span");by.textContent="— "+name;item.append(p,by);newWordsList.appendChild(item)});
@@ -326,6 +408,42 @@ const authStatus=document.getElementById("authStatus");
 const accountBadge=document.getElementById("accountBadge");
 const accountPhoto=document.getElementById("accountPhoto");
 const accountInitial=document.getElementById("accountInitial");
+const profileOverlay=document.getElementById("profileOverlay");
+const collectionList=document.getElementById("collectionList");
+const collectionStatus=document.getElementById("collectionStatus");
+const profileUser=document.getElementById("profileUser");
+document.getElementById("accountBadge").addEventListener("click",openMyPage);
+document.getElementById("profileClose").addEventListener("click",()=>profileOverlay.hidden=true);
+profileOverlay.addEventListener("click",event=>{if(event.target===profileOverlay)profileOverlay.hidden=true});
+async function openMyPage(){
+  if(!auth.currentUser){authStatus.textContent="マイページにはGoogleログインが必要です。";return}
+  profileOverlay.hidden=false;
+  profileUser.textContent=auth.currentUser.displayName||auth.currentUser.email||"ログイン中";
+  collectionStatus.textContent="コレクションを読み込んでいます…";
+  collectionList.replaceChildren();
+  try{
+    const snap=await getDocs(collection(db,"users",auth.currentUser.uid,"collection"));
+    if(snap.empty){collectionStatus.textContent="まだ名言がありません。気に入った言葉を追加してみてください。";return}
+    snap.forEach(saved=>{
+      const item=saved.data();const div=document.createElement("div");div.className="profile-quote";
+      div.textContent="「"+item.quote+"」";
+      const by=document.createElement("small");by.textContent="— "+item.author;div.appendChild(by);collectionList.appendChild(div);
+    });
+    collectionStatus.textContent=snap.size+"件保存中";
+  }catch(error){console.error("コレクション読込失敗:",error);collectionStatus.textContent="読み込めません。Firestoreのルール設定が必要です。"}
+}
+async function addToCollection(index,button){
+  const user=auth.currentUser;
+  if(!user){authStatus.textContent="コレクションへの追加にはGoogleログインが必要です。";return}
+  button.disabled=true;
+  try{
+    const [author,quote]=data[index];
+    const ref=doc(db,"users",user.uid,"collection",quoteId(index));
+    await setDoc(ref,{author,quote,addedAt:serverTimestamp()},{merge:false});
+    button.textContent="追加済み";
+    collectionStatus.textContent="マイページに保存しました。";
+  }catch(error){console.error("コレクション保存失敗:",error);button.disabled=false;button.textContent="保存できません";authStatus.textContent="保存失敗: "+(error.code||error.message||"Firestoreルールを確認してください。")}
+}
 
 names.forEach(name=>{const b=document.createElement("button");b.className="filter";b.textContent=name;b.type="button";b.setAttribute("aria-pressed",String(name===active));b.addEventListener("click",()=>{active=name;filters.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",String(x.textContent===active)));render()});filters.appendChild(b)});
 
@@ -388,9 +506,10 @@ function render(){
     const p=document.createElement("p");p.className="quote";p.textContent="「"+quote+"」";
     const by=document.createElement("div");by.className="author";by.textContent="— "+name;
     const row=document.createElement("div");row.className="vote-row";
+    const addButton=document.createElement("button");addButton.className="collection-add";addButton.type="button";addButton.textContent="コレクションに追加";addButton.addEventListener("click",()=>addToCollection(index,addButton));
     const button=document.createElement("button");button.className="vote-button";button.type="button";button.id="vote-"+index;button.addEventListener("click",()=>vote(index,button));
     const count=document.createElement("span");count.className="vote-count";count.id="count-"+index;count.textContent=(voteCounts[quoteId(index)]||0)+"票";
-    row.append(button,count);article.append(p,by,row);list.appendChild(article);
+    row.append(button,count);article.append(p,by,addButton,row);list.appendChild(article);
   });
   updateVoteButtons();
 }
