@@ -102,7 +102,7 @@ let active="すべて";
 let currentUser=null;
 const voteSnapshots = {};
 const voteCounts = {};
-const votedByUser = {};
+const votedUserIds = {};
 const filters=document.getElementById("filters");
 const list=document.getElementById("quotes");
 const search=document.getElementById("search");
@@ -118,7 +118,7 @@ function updateVoteButtons(){
     const count=document.getElementById("count-"+i);
     if(count) count.textContent=(voteCounts[quoteId(i)]||0)+"票";
     if(button){
-      const already=!!(currentUser && votedByUser[quoteId(i)]===currentUser.uid);
+      const already=!!(currentUser && votedUserIds[quoteId(i)] && votedUserIds[quoteId(i)].has(currentUser.uid));
       button.disabled=already;
       button.textContent=already?"投票済み":"投票する";
     }
@@ -130,7 +130,7 @@ function startVoteListeners(){
     if(voteSnapshots[id]) return;
     voteSnapshots[id]=onSnapshot(collection(db,"votes",id,"users"),snapshot=>{
       voteCounts[id]=snapshot.size;
-      votedByUser[id]=currentUser && snapshot.docs.some(d=>d.id===currentUser.uid) ? currentUser.uid : null;
+      votedUserIds[id]=new Set(snapshot.docs.map(d=>d.id));
       updateVoteButtons();
     },error=>console.error("投票データの読み込み失敗:",error));
   });
