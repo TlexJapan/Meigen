@@ -146,13 +146,14 @@ function startVoteListeners(){
 async function vote(index,button){
   if(!currentUser){authStatus.textContent="先にGoogleでログインしてください。";return}
   button.disabled=true;
+  authStatus.textContent="投票を送信しています…";
   try{
     const ref=doc(db,"votes",quoteId(index),"users",currentUser.uid);
     await setDoc(ref,{createdAt:serverTimestamp()});
     authStatus.textContent="投票しました。";
   }catch(error){
-    console.error(error);
-    authStatus.textContent="投票できませんでした。Firebaseのルールとログイン設定を確認してください。";
+    console.error("投票エラー:",error);
+    authStatus.textContent="投票失敗: "+(error.code||error.message||"原因不明");
     button.disabled=false;
   }
 }
