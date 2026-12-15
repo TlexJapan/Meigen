@@ -57,6 +57,26 @@ footer{margin-top:56px;padding-top:20px;border-top:1px solid var(--line);color:v
 .fortune-actions{display:flex;justify-content:center;gap:10px;flex-wrap:wrap}.fortune-action.secondary{background:transparent;color:#f1dfb0;box-shadow:none}
 @media(prefers-reduced-motion:reduce){.gift-box,.gift-stage.opening .gift-lid,.gift-stage.opening .gift-box,.fortune-result.show{animation:none!important}}
 
+
+/* 秘密のプレゼント・限定プロフィールカード */
+.secret-gift-trigger{position:fixed;right:13px;bottom:14px;z-index:8;width:38px;height:38px;border:1px solid #92763e;border-radius:50%;background:#172c25;color:#f4d77a;font-size:1.1rem;opacity:.72;cursor:pointer;box-shadow:0 0 14px #e7c66d22}
+.secret-gift-trigger:hover{opacity:1;transform:scale(1.08)}
+.secret-overlay{position:fixed;inset:0;z-index:30;display:grid;place-items:center;padding:18px;background:#050b0beF;backdrop-filter:blur(8px)}
+.secret-overlay[hidden]{display:none}
+.secret-panel{width:min(480px,100%);max-height:92vh;overflow:auto;position:relative;padding:24px 20px;border:1px solid #c8a95e;border-radius:22px;background:radial-gradient(ellipse at top,#315a42,#17251f 65%);text-align:center;box-shadow:0 20px 80px #000a}
+.secret-panel h2{margin:4px 0 8px;color:#f3d77d}.secret-note{color:#c6d4c7;font-size:.86rem;line-height:1.6}
+.secret-card{margin:18px 0;padding:20px 16px;border:2px solid #e7c66d;border-radius:16px;background:radial-gradient(circle at 85% 10%,#49684c,#10233a 58%,#17152b);box-shadow:inset 0 0 25px #f2d77b22;color:#fff5d8;text-align:left;position:relative;overflow:hidden}
+.secret-card:after{content:"✦  ✧  ✦";position:absolute;right:12px;top:12px;color:#f4d77a;letter-spacing:8px}
+.secret-card-brand{font-size:.7rem;letter-spacing:.22em;color:#f4d77a;font-weight:900}
+.secret-card-name{font-size:1.45rem;font-weight:850;margin:22px 0 3px;overflow-wrap:anywhere}
+.secret-card-title{display:inline-block;border:1px solid #e7c66d;border-radius:99px;padding:5px 11px;color:#f4d77a;font-size:.78rem}
+.secret-card-quote{margin:20px 0 8px;font-size:1rem;line-height:1.8;font-weight:750}
+.secret-card-author{font-size:.78rem;color:#e7d7a5}
+.secret-card-foot{margin-top:20px;padding-top:10px;border-top:1px solid #c9a85b88;color:#e7c66d;font-size:.72rem;letter-spacing:.14em}
+.secret-close{border:1px solid #c5a75c;border-radius:99px;padding:10px 20px;background:transparent;color:#f7e8bd;font:inherit;cursor:pointer}
+.secret-claim{border:1px solid #f2d77b;border-radius:99px;padding:12px 20px;background:linear-gradient(120deg,#e8c86e,#a77c32);color:#241a0a;font:inherit;font-weight:850;cursor:pointer}
+.secret-status{min-height:1.5em;color:#f4d77a;font-size:.82rem}
+
 </style>
 </head>
 <body>
@@ -90,6 +110,25 @@ footer{margin-top:56px;padding-top:20px;border-top:1px solid var(--line);color:v
 <footer>✦ Merry Christmas ✦<br>MEIGEN. — みんなの記憶に残った言葉たち。</footer>
 </main>
 
+<button class="secret-gift-trigger" id="secretGiftTrigger" type="button" aria-label="秘密のプレゼント">✦</button>
+<div class="secret-overlay" id="secretOverlay" hidden>
+  <section class="secret-panel" role="dialog" aria-modal="true" aria-labelledby="secretTitle">
+    <h2 id="secretTitle">🎁 SECRET GIFT</h2>
+    <p class="secret-note" id="secretIntro">サイトに隠された特別なプレゼント。</p>
+    <div class="secret-status" id="secretStatus" aria-live="polite"></div>
+    <article class="secret-card" id="secretCard" hidden>
+      <div class="secret-card-brand">✦ MEIGEN. SECRET COLLECTION ✦</div>
+      <div class="secret-card-name" id="secretCardName"></div>
+      <div class="secret-card-title">♛ 秘密の発見者</div>
+      <div class="secret-card-quote">「人生は短い。でも幸せはたくさん。」</div>
+      <div class="secret-card-author">— あいく</div>
+      <div class="secret-card-foot">LIMITED CHRISTMAS PROFILE CARD</div>
+    </article>
+    <button class="secret-claim" id="secretClaim" type="button" hidden>プレゼントを受け取る</button>
+    <button class="secret-close" id="secretClose" type="button">閉じる</button>
+  </section>
+</div>
+
 <div class="fortune-overlay" id="fortuneOverlay" hidden>
   <section class="fortune-dialog" role="dialog" aria-modal="true" aria-labelledby="fortuneTitle">
     <button class="fortune-close" id="fortuneClose" type="button" aria-label="閉じる">×</button>
@@ -113,7 +152,7 @@ footer{margin-top:56px;padding-top:20px;border-top:1px solid var(--line);color:v
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
 import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
-import { getFirestore, collection, doc, setDoc, serverTimestamp, onSnapshot } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
+import { getFirestore, collection, doc, getDoc, setDoc, serverTimestamp, onSnapshot } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
 
 const firebaseConfig = {
   apiKey: "AIzaSyDAYvEyrmT7UNuiKENh0u5pk3gpCsEpQPM",
@@ -197,6 +236,76 @@ document.getElementById("fortuneDone").addEventListener("click",closeFortune);
 fortuneAgain.addEventListener("click",drawFortune);
 fortuneOverlay.addEventListener("click",event=>{if(event.target===fortuneOverlay)closeFortune()});
 document.addEventListener("keydown",event=>{if(event.key==="Escape"&&!fortuneOverlay.hidden)closeFortune()});
+
+
+const secretOverlay=document.getElementById("secretOverlay");
+const secretStatus=document.getElementById("secretStatus");
+const secretClaim=document.getElementById("secretClaim");
+const secretCard=document.getElementById("secretCard");
+const secretIntro=document.getElementById("secretIntro");
+const secretCardName=document.getElementById("secretCardName");
+let secretRewardExists=false;
+function showSecretCard(profile){
+  secretCardName.textContent=profile.displayName||"MEIGEN MEMBER";
+  secretCard.hidden=false;
+  secretClaim.hidden=true;
+  secretIntro.textContent="プレゼント獲得済み！このカードはあなたのアカウントに保存されています。";
+  secretStatus.textContent="✦ SECRET REWARD UNLOCKED ✦";
+}
+async function openSecretGift(){
+  secretOverlay.hidden=false;
+  secretStatus.textContent="";
+  secretCard.hidden=true;
+  secretClaim.hidden=true;
+  const user=auth.currentUser;
+  if(!user){
+    secretIntro.textContent="このプレゼントを受け取るにはGoogleログインが必要です。";
+    secretStatus.textContent="先にページ上部のGoogleログインをしてください。";
+    return;
+  }
+  secretIntro.textContent="秘密のプレゼントを確認しています…";
+  try{
+    const rewardRef=doc(db,"secretCards",user.uid);
+    const saved=await getDoc(rewardRef);
+    if(saved.exists()){
+      secretRewardExists=true;
+      showSecretCard(saved.data());
+    }else{
+      secretRewardExists=false;
+      secretIntro.textContent="秘密のプレゼントを発見！一度だけ受け取れます。";
+      secretStatus.textContent="受け取ると、このGoogleアカウントに保存されます。";
+      secretClaim.hidden=false;
+    }
+  }catch(error){
+    console.error("秘密のプレゼント読み込みエラー:",error);
+    secretIntro.textContent="プレゼントを読み込めませんでした。";
+    secretStatus.textContent="Firestoreのルール設定が必要です。";
+  }
+}
+document.getElementById("secretGiftTrigger").addEventListener("click",openSecretGift);
+document.getElementById("secretClose").addEventListener("click",()=>{secretOverlay.hidden=true});
+secretOverlay.addEventListener("click",event=>{if(event.target===secretOverlay)secretOverlay.hidden=true});
+secretClaim.addEventListener("click",async()=>{
+  const user=auth.currentUser;
+  if(!user){secretStatus.textContent="Googleログインが必要です。";return}
+  secretClaim.disabled=true;
+  secretStatus.textContent="プレゼントを保存しています…";
+  try{
+    const rewardRef=doc(db,"secretCards",user.uid);
+    const existing=await getDoc(rewardRef);
+    if(existing.exists()){
+      showSecretCard(existing.data());
+      return;
+    }
+    const profile={cardId:"christmas-secret-2026",displayName:user.displayName||"MEIGEN MEMBER",title:"秘密の発見者",acquiredAt:serverTimestamp()};
+    await setDoc(rewardRef,profile);
+    showSecretCard(profile);
+  }catch(error){
+    console.error("秘密のプレゼント保存エラー:",error);
+    secretStatus.textContent="保存できませんでした。Firestoreルールを確認してください。";
+    secretClaim.disabled=false;
+  }
+});
 
 const newWords = [["あいく","人生は短い。でも幸せはたくさん"]];
 const newWordsList=document.getElementById("newWords");
