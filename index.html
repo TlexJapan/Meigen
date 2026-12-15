@@ -10,7 +10,7 @@
 :root{color-scheme:dark;--bg:#101426;--panel:#191f35;--line:#2b3452;--text:#f4f5fb;--muted:#9ca7c4;--accent:#a99aff}
 *{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 15% 0%,#29264d 0,transparent 38%),radial-gradient(ellipse at 90% 15%,#1c3450 0,transparent 32%),var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Noto Sans JP",sans-serif}
 main{width:min(1050px,calc(100% - 36px));margin:auto;padding:64px 0 80px}
-header{margin-bottom:34px}.eyebrow{color:var(--accent);font-size:.76rem;font-weight:800;letter-spacing:.22em}
+header{margin-bottom:34px;position:relative;padding-right:64px}.account-badge{position:absolute;top:0;right:0;width:44px;height:44px;border:1px solid var(--line);border-radius:50%;overflow:hidden;background:#29264d;display:flex;align-items:center;justify-content:center;color:white;font-weight:800}.account-badge[hidden]{display:none}.account-badge img{width:100%;height:100%;object-fit:cover}.account-badge .avatar-fallback{font-size:1rem}.eyebrow{color:var(--accent);font-size:.76rem;font-weight:800;letter-spacing:.22em}
 h1{font-size:clamp(3rem,10vw,6rem);letter-spacing:-.07em;line-height:1;margin:12px 0}
 .lead{color:var(--muted);font-size:1rem}.news{margin:24px 0 0;padding:17px 19px;border:1px solid #514879;border-radius:16px;background:linear-gradient(110deg,rgba(99,80,157,.22),rgba(30,43,69,.72));display:flex;gap:16px;align-items:flex-start}.news-label{flex:none;color:var(--accent);font-size:.72rem;font-weight:850;letter-spacing:.16em;padding-top:3px}.news p{margin:0;color:var(--text);line-height:1.65;font-size:.94rem}.new-words{margin:18px 0 0;padding:18px 19px;border:1px solid var(--line);border-radius:16px;background:rgba(25,31,53,.82)}.new-words-head{display:flex;align-items:center;gap:10px;margin-bottom:12px}.new-words-head strong{font-size:.76rem;letter-spacing:.16em;color:var(--accent)}.new-word{padding:12px 0;border-top:1px solid var(--line)}.new-word:first-of-type{border-top:0}.new-word p{margin:0 0 6px;font-weight:650;line-height:1.6}.new-word span{font-size:.8rem;color:var(--muted)}.stats{display:flex;gap:28px;flex-wrap:wrap;margin-top:26px}.stat strong{display:block;font-size:1.45rem}.stat span{font-size:.76rem;color:var(--muted)}
 .tools{position:sticky;top:0;z-index:2;padding:14px 0;background:linear-gradient(var(--bg) 75%,transparent);display:flex;gap:10px;flex-wrap:wrap}
@@ -29,6 +29,7 @@ footer{margin-top:56px;padding-top:20px;border-top:1px solid var(--line);color:v
 <body>
 <main>
 <header>
+<div class="account-badge" id="accountBadge" hidden aria-label="ログイン中のアカウント"><img id="accountPhoto" alt=""><span class="avatar-fallback" id="accountInitial" hidden></span></div>
 <div class="eyebrow">THE QUOTE ARCHIVE</div>
 <h1>MEIGEN<span style="color:var(--accent)">.</span></h1>
 <p class="lead">言葉は、時に迷言。</p>
@@ -109,6 +110,9 @@ const list=document.getElementById("quotes");
 const search=document.getElementById("search");
 const loginButton=document.getElementById("login");
 const authStatus=document.getElementById("authStatus");
+const accountBadge=document.getElementById("accountBadge");
+const accountPhoto=document.getElementById("accountPhoto");
+const accountInitial=document.getElementById("accountInitial");
 
 names.forEach(name=>{const b=document.createElement("button");b.className="filter";b.textContent=name;b.type="button";b.setAttribute("aria-pressed",String(name===active));b.addEventListener("click",()=>{active=name;filters.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",String(x.textContent===active)));render()});filters.appendChild(b)});
 
@@ -185,6 +189,26 @@ onAuthStateChanged(auth,user=>{
   stopVoteListeners();
   if(user) startVoteListeners();
   loginButton.textContent=user?"ログアウト":"Googleでログインして投票";
+  accountBadge.hidden=!user;
+  if(user){
+    const photo=user.photoURL;
+    if(photo){
+      accountPhoto.src=photo;
+      accountPhoto.hidden=false;
+      accountInitial.hidden=true;
+      accountBadge.title=user.displayName||user.email||"ログイン中";
+    }else{
+      accountPhoto.removeAttribute("src");
+      accountPhoto.hidden=true;
+      accountInitial.textContent=(user.displayName||user.email||"U").charAt(0).toUpperCase();
+      accountInitial.hidden=false;
+      accountBadge.title=user.displayName||user.email||"ログイン中";
+    }
+  }else{
+    accountPhoto.removeAttribute("src");
+    accountInitial.hidden=true;
+    accountBadge.title="";
+  }
   authStatus.textContent=user?"ログイン中："+(user.displayName||user.email):"投票にはGoogleログインが必要です";
   updateVoteButtons();
 });
