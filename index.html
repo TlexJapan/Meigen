@@ -375,6 +375,7 @@ releaseOpen.addEventListener("click",()=>{
   if(!releaseAdded){
     data.push(RELEASE_QUOTE);
     releaseAdded = true;
+    startVoteListeners();
     const item=document.createElement("div");item.className="new-word";
     const p=document.createElement("p");p.textContent="「"+RELEASE_QUOTE[1]+"」";
     const by=document.createElement("span");by.textContent="— "+RELEASE_QUOTE[0];
@@ -439,7 +440,9 @@ async function addToCollection(index,button){
   try{
     const [author,quote]=data[index];
     const ref=doc(db,"users",user.uid,"collection",quoteId(index));
-    await setDoc(ref,{author,quote,addedAt:serverTimestamp()},{merge:false});
+    const saved=await getDoc(ref);
+    if(saved.exists()){button.textContent="追加済み";return;}
+    await setDoc(ref,{author,quote,addedAt:serverTimestamp()});
     button.textContent="追加済み";
     collectionStatus.textContent="マイページに保存しました。";
   }catch(error){console.error("コレクション保存失敗:",error);button.disabled=false;button.textContent="保存できません";authStatus.textContent="保存失敗: "+(error.code||error.message||"Firestoreルールを確認してください。")}
