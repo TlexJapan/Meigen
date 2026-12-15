@@ -24,6 +24,39 @@ input:focus{border-color:var(--accent)}.filters{display:flex;gap:8px;flex-wrap:w
 .empty{color:var(--muted);padding:36px 0;text-align:center;grid-column:1/-1}.authbar{width:100%;display:flex;align-items:center;gap:12px;flex-wrap:wrap}.auth-status{color:var(--muted);font-size:.8rem}.vote-row{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:4px}.vote-button{border:1px solid var(--line);border-radius:999px;padding:8px 13px;background:#294638;color:var(--text);font:inherit;font-size:.82rem;cursor:pointer}.vote-button:disabled{opacity:.55;cursor:default}.vote-count{font-size:.8rem;color:var(--muted)}
 footer{margin-top:56px;padding-top:20px;border-top:1px solid var(--line);color:var(--muted);font-size:.78rem}
 @media(max-width:600px){main{padding-top:42px}.stats{gap:18px}.card{min-height:125px}}
+
+/* 名言おみくじ */
+.fortune-launch{margin:26px 0 0;padding:22px;border:1px solid #806b3c;border-radius:18px;background:linear-gradient(120deg,rgba(116,40,43,.42),rgba(30,83,57,.42));display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.fortune-launch h2{margin:0 0 5px;font-size:1.12rem;color:#f2d98c}.fortune-launch p{margin:0;color:var(--muted);font-size:.86rem}
+.fortune-button,.fortune-action{border:1px solid #e4c56e;border-radius:999px;padding:12px 19px;background:linear-gradient(135deg,#d7b65d,#a77b2e);color:#241b0d;font:inherit;font-weight:850;cursor:pointer;box-shadow:0 4px 18px #d7b65d33}
+.fortune-button:hover,.fortune-action:hover{filter:brightness(1.12);transform:translateY(-1px)}
+.fortune-overlay{position:fixed;inset:0;z-index:20;display:grid;place-items:center;padding:20px;background:rgba(5,12,12,.88);backdrop-filter:blur(8px)}
+.fortune-overlay[hidden]{display:none}
+.fortune-dialog{width:min(440px,100%);text-align:center;position:relative;padding:28px 22px 24px;border:1px solid #8e7542;border-radius:24px;background:radial-gradient(ellipse at 50% 0%,#355b43 0,#182b27 55%,#171d30 100%);box-shadow:0 20px 80px #0009}
+.fortune-close{position:absolute;right:14px;top:12px;border:0;background:transparent;color:#e8e0c9;font-size:1.5rem;cursor:pointer}
+.fortune-kicker{color:#e7c66d;font-size:.72rem;letter-spacing:.2em;font-weight:850}
+.gift-stage{height:205px;display:grid;place-items:center;position:relative}
+.gift-box{width:118px;height:94px;position:relative;margin-top:34px;filter:drop-shadow(0 10px 14px #0008);animation:gift-float 2s ease-in-out infinite}
+.gift-base{position:absolute;left:8px;right:8px;bottom:0;height:70px;border:3px solid #f3d77d;border-radius:7px;background:linear-gradient(90deg,#a52f39,#d34d4d 48%,#9e2935)}
+.gift-lid{position:absolute;z-index:2;left:0;right:0;top:12px;height:25px;border:3px solid #f3d77d;border-radius:6px;background:linear-gradient(90deg,#c13b43,#e65a5a 50%,#b52d39);transform-origin:12% 90%}
+.gift-ribbon-v{position:absolute;z-index:3;left:51px;top:14px;width:16px;height:91px;background:#f4d77a;border-left:2px solid #fff0ad;border-right:2px solid #a77b2e}
+.gift-ribbon-h{position:absolute;z-index:3;left:8px;right:8px;top:45px;height:12px;background:#f4d77a}
+.gift-bow{position:absolute;z-index:4;left:42px;top:-10px;width:34px;height:25px;border:7px solid #f4d77a;border-radius:50% 50% 8px 50%;transform:rotate(20deg)}
+.gift-bow:after{content:"";position:absolute;width:30px;height:23px;left:15px;top:-7px;border:7px solid #f4d77a;border-radius:50% 50% 50% 8px;transform:rotate(45deg)}
+.gift-stage.opening .gift-lid{animation:gift-open .75s ease-in forwards}
+.gift-stage.opening .gift-box{animation:gift-pop .75s ease-in forwards}
+.gift-stage.opening:after{content:"✦";position:absolute;color:#f8df8b;font-size:3rem;animation:gift-spark .8s ease-out forwards}
+@keyframes gift-float{50%{transform:translateY(-8px)}}@keyframes gift-open{to{transform:translate(-22px,-65px) rotate(-35deg);opacity:0}}@keyframes gift-pop{40%{transform:scale(1.13)}to{transform:scale(.7);opacity:0}}@keyframes gift-spark{from{transform:scale(.2);opacity:0}50%{opacity:1}to{transform:scale(2.2);opacity:0}}
+.fortune-result{display:none;padding:22px 18px;margin:0 auto 18px;border:1px solid #d8bd70;border-radius:16px;background:linear-gradient(145deg,#fff4d5,#e9d7a5);color:#34291b;box-shadow:0 8px 30px #0005}
+.fortune-result.show{display:block;animation:card-reveal .65s cubic-bezier(.2,.8,.2,1) both}
+@keyframes card-reveal{from{opacity:0;transform:translateY(25px) scale(.88) rotateX(18deg)}to{opacity:1;transform:translateY(0) scale(1) rotateX(0)}}
+.fortune-result .result-label{font-size:.68rem;letter-spacing:.18em;color:#8d6828;font-weight:900}
+.fortune-result blockquote{margin:14px 0;font-size:1.2rem;line-height:1.8;font-weight:850}
+.fortune-result .result-author{font-size:.9rem;color:#725321;font-weight:800}
+.fortune-hint{color:var(--muted);font-size:.82rem;min-height:1.5em}
+.fortune-actions{display:flex;justify-content:center;gap:10px;flex-wrap:wrap}.fortune-action.secondary{background:transparent;color:#f1dfb0;box-shadow:none}
+@media(prefers-reduced-motion:reduce){.gift-box,.gift-stage.opening .gift-lid,.gift-stage.opening .gift-box,.fortune-result.show{animation:none!important}}
+
 </style>
 </head>
 <body>
@@ -43,6 +76,11 @@ footer{margin-top:56px;padding-top:20px;border-top:1px solid var(--line);color:v
 <div class="stat"><strong>9</strong><span>MEMBERS</span></div>
 <div class="stat"><strong>∞</strong><span>MEMORIES</span></div>
 </div>
+
+<section class="fortune-launch" aria-label="名言おみくじ">
+  <div><h2>🎁 名言おみくじ</h2><p>今日のあなたに届く言葉は？プレゼントを開けてみよう。</p></div>
+  <button class="fortune-button" id="fortuneOpen" type="button">おみくじを引く</button>
+</section>
 </header>
 <section class="tools" aria-label="名言検索と絞り込み"><div class="authbar" id="authbar"><button class="filter" id="login" type="button">Googleでログインして投票</button><span id="authStatus" class="auth-status">投票にはログインが必要です</span></div>
 <input id="search" type="search" placeholder="言葉や名前で検索…" aria-label="名言や名前で検索">
@@ -51,6 +89,27 @@ footer{margin-top:56px;padding-top:20px;border-top:1px solid var(--line);color:v
 <section class="grid" id="quotes" aria-live="polite"></section>
 <footer>✦ Merry Christmas ✦<br>MEIGEN. — みんなの記憶に残った言葉たち。</footer>
 </main>
+
+<div class="fortune-overlay" id="fortuneOverlay" hidden>
+  <section class="fortune-dialog" role="dialog" aria-modal="true" aria-labelledby="fortuneTitle">
+    <button class="fortune-close" id="fortuneClose" type="button" aria-label="閉じる">×</button>
+    <div class="fortune-kicker" id="fortuneTitle">TODAY'S MEIGEN</div>
+    <div class="gift-stage" id="giftStage" aria-hidden="true">
+      <div class="gift-box"><div class="gift-base"></div><div class="gift-lid"></div><div class="gift-ribbon-v"></div><div class="gift-ribbon-h"></div><div class="gift-bow"></div></div>
+    </div>
+    <p class="fortune-hint" id="fortuneHint">プレゼントを開けています…</p>
+    <article class="fortune-result" id="fortuneResult">
+      <div class="result-label">YOUR MESSAGE</div>
+      <blockquote id="fortuneQuote"></blockquote>
+      <div class="result-author" id="fortuneAuthor"></div>
+    </article>
+    <div class="fortune-actions">
+      <button class="fortune-action" id="fortuneAgain" type="button" hidden>もう一度引く</button>
+      <button class="fortune-action secondary" id="fortuneDone" type="button">閉じる</button>
+    </div>
+  </section>
+</div>
+
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
 import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
@@ -97,6 +156,48 @@ const data = [
 ["そら","1人で〇る"],
 ["あいく","人生は短い。でも幸せはたくさん"]
 ];
+
+const fortuneOverlay=document.getElementById("fortuneOverlay");
+const giftStage=document.getElementById("giftStage");
+const fortuneResult=document.getElementById("fortuneResult");
+const fortuneHint=document.getElementById("fortuneHint");
+const fortuneAgain=document.getElementById("fortuneAgain");
+let lastFortuneIndex=-1;
+let fortuneTimer=null;
+function closeFortune(){
+  fortuneOverlay.hidden=true;
+  if(fortuneTimer) clearTimeout(fortuneTimer);
+}
+function drawFortune(){
+  if(fortuneTimer) clearTimeout(fortuneTimer);
+  let index=Math.floor(Math.random()*data.length);
+  if(data.length>1&&index===lastFortuneIndex) index=(index+1+Math.floor(Math.random()*(data.length-1)))%data.length;
+  lastFortuneIndex=index;
+  const [author,quote]=data[index];
+  fortuneOverlay.hidden=false;
+  giftStage.classList.remove("opening");
+  giftStage.style.display="grid";
+  fortuneResult.classList.remove("show");
+  fortuneAgain.hidden=true;
+  fortuneHint.textContent="プレゼントを開けています…";
+  void giftStage.offsetWidth;
+  giftStage.classList.add("opening");
+  fortuneTimer=setTimeout(()=>{
+    giftStage.style.display="none";
+    document.getElementById("fortuneQuote").textContent="「"+quote+"」";
+    document.getElementById("fortuneAuthor").textContent="— "+author;
+    fortuneResult.classList.add("show");
+    fortuneHint.textContent="今日のあなたへの言葉。";
+    fortuneAgain.hidden=false;
+  },1050);
+}
+document.getElementById("fortuneOpen").addEventListener("click",drawFortune);
+document.getElementById("fortuneClose").addEventListener("click",closeFortune);
+document.getElementById("fortuneDone").addEventListener("click",closeFortune);
+fortuneAgain.addEventListener("click",drawFortune);
+fortuneOverlay.addEventListener("click",event=>{if(event.target===fortuneOverlay)closeFortune()});
+document.addEventListener("keydown",event=>{if(event.key==="Escape"&&!fortuneOverlay.hidden)closeFortune()});
+
 const newWords = [["あいく","人生は短い。でも幸せはたくさん"]];
 const newWordsList=document.getElementById("newWords");
 newWords.forEach(([name,quote])=>{const item=document.createElement("div");item.className="new-word";const p=document.createElement("p");p.textContent="「"+quote+"」";const by=document.createElement("span");by.textContent="— "+name;item.append(p,by);newWordsList.appendChild(item)});
