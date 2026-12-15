@@ -101,6 +101,7 @@ const names=["すべて",...new Set(data.map(x=>x[0]))];
 let active="すべて";
 let currentUser=null;
 const voteSnapshots = {};
+const voteUnsubscribers = {};
 const voteCounts = {};
 const votedUserIds = {};
 const filters=document.getElementById("filters");
@@ -124,15 +125,22 @@ function updateVoteButtons(){
     }
   });
 }
+function stopVoteListeners(){
+  Object.values(voteUnsubscribers).forEach(unsubscribe=>unsubscribe());
+  Object.keys(voteUnsubscribers).forEach(id=>delete voteUnsubscribers[id]);
+}
 function startVoteListeners(){
   data.forEach((_,i)=>{
     const id=quoteId(i);
-    if(voteSnapshots[id]) return;
-    voteSnapshots[id]=onSnapshot(collection(db,"votes",id,"users"),snapshot=>{
+    if(voteUnsubscribers[id]) return;
+    voteUnsubscribers[id]=onSnapshot(collection(db,"votes",id,"users"),snapshot=>{
       voteCounts[id]=snapshot.size;
       votedUserIds[id]=new Set(snapshot.docs.map(d=>d.id));
       updateVoteButtons();
-    },error=>console.error("投票データの読み込み失敗:",error));
+    },error=>{
+      console.error("投票データの読み込み失敗:",error);
+      authStatus.textContent="投票数を読み込めません。Firestoreのルールを確認してください。";
+    });
   });
 }
 async function vote(index,button){
@@ -173,11 +181,12 @@ loginButton.addEventListener("click",async()=>{
 });
 onAuthStateChanged(auth,user=>{
   currentUser=user;
+  stopVoteListeners();
+  if(user) startVoteListeners();
   loginButton.textContent=user?"ログアウト":"Googleでログインして投票";
   authStatus.textContent=user?"ログイン中："+(user.displayName||user.email):"投票にはGoogleログインが必要です";
   updateVoteButtons();
 });
-startVoteListeners();
 search.addEventListener("input",render);
 render();
 </script>
