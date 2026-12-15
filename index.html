@@ -50,7 +50,7 @@ footer{margin-top:56px;padding-top:20px;border-top:1px solid var(--line);color:v
 </main>
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
-import { getAuth, GoogleAuthProvider, signInWithRedirect, signOut, onAuthStateChanged, getRedirectResult, setPersistence, browserLocalPersistence } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
+import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
 import { getFirestore, collection, doc, setDoc, serverTimestamp, onSnapshot } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
 
 const firebaseConfig = {
@@ -181,20 +181,18 @@ function render(){
   });
   updateVoteButtons();
 }
-getRedirectResult(auth).then(result=>{
-  if(result) currentUser=result.user;
-}).catch(error=>{
-  console.error("Googleログイン結果の取得失敗:",error);
-  authStatus.textContent="Googleログイン失敗: "+(error.code||error.message);
-});
 loginButton.addEventListener("click",async()=>{
   try{
     if(auth.currentUser||currentUser){await signOut(auth)}
     else{
-      await setPersistence(auth,browserLocalPersistence);
-      await signInWithRedirect(auth,provider);
+      authStatus.textContent="Googleログインを開いています…";
+      const result=await signInWithPopup(auth,provider);
+      currentUser=result.user;
     }
-  }catch(error){console.error(error);authStatus.textContent="ログイン操作に失敗: "+(error.code||error.message)}
+  }catch(error){
+    console.error("Googleログイン失敗:",error);
+    authStatus.textContent="Googleログイン失敗: "+(error.code||error.message||"原因不明");
+  }
 });
 onAuthStateChanged(auth,user=>{
   currentUser=user;
