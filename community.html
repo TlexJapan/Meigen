@@ -192,7 +192,7 @@ $("messageForm").addEventListener("submit",async e=>{
  if(text.length>500)return;
  $("send").disabled=true;
  try{
-  await addDoc(collection(db,"chatMessages"),{uid:user.uid,text,createdAt:serverTimestamp()});
+  await addDoc(collection(db,"chatMessages"),{uid:user.uid,displayName:currentProfile.displayName,avatar:currentProfile.avatar,text,createdAt:serverTimestamp()});
   $("messageInput").value="";
  }catch(e){console.error(e);setStatus("送信できませんでした。Firestoreルールを確認してください。")}
  finally{$("send").disabled=false}
