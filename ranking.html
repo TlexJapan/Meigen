@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#101b1b">
+<meta name="description" content="MEIGEN 2026 年間投票ランキング。投票結果をリアルタイムで公開。">
+<title>MEIGEN AWARD 2026 — 年間投票ランキング</title>
+<style>
+:root{color-scheme:dark;--bg:#101b1b;--panel:#192b28;--line:#34564a;--text:#f5f4e9;--muted:#b8c9bc;--gold:#e7c66d;--red:#b94747;--green:#2f7655}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 12% 0%,rgba(185,71,71,.22),transparent 35%),radial-gradient(ellipse at 90% 12%,rgba(47,118,85,.24),transparent 34%),var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Noto Sans JP",sans-serif}
+main{width:min(850px,calc(100% - 32px));margin:auto;padding:54px 0 80px}
+a{color:var(--gold)}.eyebrow{text-align:center;color:var(--gold);font-size:.74rem;font-weight:850;letter-spacing:.22em}
+h1{text-align:center;font-size:clamp(2.1rem,8vw,4.2rem);letter-spacing:-.055em;line-height:1.05;margin:14px 0 8px}
+.subtitle{text-align:center;color:var(--muted);margin:0 0 24px;font-size:.9rem}
+.live{display:flex;align-items:center;justify-content:center;gap:8px;color:#a9e6b9;font-size:.78rem;font-weight:800;letter-spacing:.12em}
+.live-dot{width:8px;height:8px;border-radius:50%;background:#55d889;box-shadow:0 0 12px #55d889;animation:pulse 1.5s infinite}
+@keyframes pulse{50%{opacity:.35}}
+.summary{margin:22px 0;padding:17px;border:1px solid var(--line);border-radius:16px;background:#192b28cc;text-align:center;color:var(--muted);font-size:.85rem;line-height:1.7}
+.summary strong{color:var(--gold)}#updated{display:block;margin-top:5px;font-size:.72rem;color:#81998c}
+.ranking{display:grid;gap:11px;margin-top:18px}
+.item{display:grid;grid-template-columns:54px minmax(0,1fr) auto;gap:13px;align-items:center;padding:17px;border:1px solid var(--line);border-radius:16px;background:linear-gradient(145deg,#1c2b2a,#171d30)}
+.rank{font-size:1.55rem;font-weight:900;color:var(--muted);text-align:center;font-variant-numeric:tabular-nums}
+.item:nth-child(1){border-color:#b99545;background:linear-gradient(110deg,#3a3423,#1b2d28)}
+.item:nth-child(1) .rank{color:#f1d27a;font-size:1.9rem}
+.item:nth-child(2) .rank{color:#c9d2d0}.item:nth-child(3) .rank{color:#c9956b}
+.quote{font-weight:750;line-height:1.65;overflow-wrap:anywhere}.author{margin-top:5px;color:var(--gold);font-size:.78rem}
+.votes{white-space:nowrap;font-weight:850;color:#f2e6c4;font-variant-numeric:tabular-nums}
+.empty{padding:34px 16px;text-align:center;border:1px dashed var(--line);border-radius:16px;color:var(--muted)}
+.error{color:#f0aaaa}
+footer{margin-top:42px;padding-top:18px;border-top:1px solid var(--line);text-align:center;color:var(--muted);font-size:.78rem}
+.back{display:inline-block;margin-top:18px;text-decoration:none}
+@media(max-width:520px){main{padding-top:40px}.item{grid-template-columns:38px minmax(0,1fr) auto;gap:8px;padding:13px 10px}.rank{font-size:1.25rem}.votes{font-size:.85rem}}
+</style>
+</head>
+<body>
+<main>
+<div class="eyebrow">✦ THE CHRISTMAS QUOTE ARCHIVE ✦</div>
+<h1>MEIGEN AWARD <span style="color:var(--gold)">2026</span></h1>
+<p class="subtitle">年間投票ランキング</p>
+<div class="live"><span class="live-dot"></span> LIVE RESULTS</div>
+<section class="summary">
+  2026年1月1日から12月31日までの投票を集計しています。<br>
+  <strong>新しい投票が入ると、順位と票数が自動で更新されます。</strong>
+  <span id="updated">データを読み込んでいます...</span>
+</section>
+<section id="ranking" class="ranking" aria-live="polite"><div class="empty">ランキングを読み込んでいます...</div></section>
+<footer>✦ MEIGEN. — みんなの記憶に残った言葉たち。 ✦<br><a class="back" href="./">← トップページへ戻る</a></footer>
+</main>
+<script type="module">
+import{initializeApp}from"https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
+import{getFirestore,collection,doc,onSnapshot,query,orderBy}from"https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
+const firebaseConfig={apiKey:"AIzaSyDAYvEyrmT7UNuiKENh0u5pk3gpCsEpQPM",authDomain:"meigen-fd06c.firebaseapp.com",projectId:"meigen-fd06c",storageBucket:"meigen-fd06c.firebasestorage.app",messagingSenderId:"383479604993",appId:"1:383479604993:web:999a260975b9e95aa9dd00",measurementId:"G-PL22D34BH5"};
+const app=initializeApp(firebaseConfig),db=getFirestore(app);
+const baseQuotes=[
+["かなた","16人でメンバー行くの？"],["かなた","カタカナの物って全部カタカナ？"],["かなた","名言（by びーわん）"],["かなた","ラーメンのスープスマホで飲んでそう"],["かなた","寿司フーフーして食べる"],["かなた","カエルが学校から帰る 下校下校（ゲコウ）"],
+["あつと","チョコボールは食べれる"],["あつと","たんぽぽって綿毛になるんだよ✨"],["あつと","先生と1v1?"],["あつと","根っこがあるから葉がある"],["あつと","背骨おったら賠償金"],["あつと","黙レンコンチップス食う？"],["あつと","たまんげーな"],["あつと","こっちは時間ねぇんだよ、しね✨"],
+["はるひと","明日何時集合だってよ！"],["はるひと","リンゴジュースを搾り取る"],["はるひと","エロい君も大好きだよ"],["かい","英語教室って遊べるの？校庭とかで"],["白石","1個2個3個うんこ✨"],["るな","俺ん家の天井の高さ250mなのね"],["るな","限界を超えてこそが実力"],["カボチャ","ゴマが脂質？"],["そら","シャー芯の芯"],["そら","1人で〇る"],["あいく","人生は短い。でも幸せはたくさん"]
+];
+const releaseAt=new Date("2026-12-16T20:00:00+09:00");
+const releaseQuote=["まきこ","オオと待て"];
+const ranking=document.getElementById("ranking"),updated=document.getElementById("updated");
+const yearStart=new Date("2026-01-01T00:00:00+09:00"),yearEnd=new Date("2027-01-01T00:00:00+09:00");
+let quoteList=[],voteUnsubs=[],voteTotals=new Map(),readyVotes=0,communityReady=false;
+function showError(message){ranking.replaceChildren();const p=document.createElement("div");p.className="empty error";p.textContent=message;ranking.append(p)}
+function render(){
+ const rows=quoteList.map((q,i)=>({author:q[0],quote:q[1],votes:voteTotals.get("q"+i)||0,index:i}));
+ rows.sort((a,b)=>b.votes-a.votes||a.index-b.index);
+ const visible=rows.slice(0,10);
+ ranking.replaceChildren();
+ if(!visible.length){showError("ランキング対象の名言がありません。");return}
+ visible.forEach((item,i)=>{
+   const row=document.createElement("article");row.className="item";
+   const rank=document.createElement("div");rank.className="rank";rank.textContent=String(i+1).padStart(2,"0");
+   const body=document.createElement("div"),quote=document.createElement("div"),author=document.createElement("div"),votes=document.createElement("div");
+   quote.className="quote";quote.textContent="「"+item.quote+"」";author.className="author";author.textContent="— "+item.author;
+   votes.className="votes";votes.textContent=item.votes+"票";
+   body.append(quote,author);row.append(rank,body,votes);ranking.append(row);
+ });
+ updated.textContent="最終更新："+new Date().toLocaleTimeString("ja-JP",{hour:"2-digit",minute:"2-digit",second:"2-digit"})+" ／ "+readyVotes+"件の投票データを監視中";
+}
+function stopVoteListeners(){voteUnsubs.forEach(unsub=>unsub());voteUnsubs=[];voteTotals.clear();readyVotes=0}
+function subscribeVotes(){
+ stopVoteListeners();
+ quoteList.forEach((q,i)=>{
+   const id="q"+i;
+   const unsub=onSnapshot(collection(db,"votes",id,"users"),snap=>{
+     let count=0;
+     snap.forEach(v=>{
+       const stamp=v.data().createdAt;
+       if(stamp&&typeof stamp.toDate==="function"){
+         const date=stamp.toDate();
+         if(date>=yearStart&&date<yearEnd)count++;
+       }
+     });
+     voteTotals.set(id,count);readyVotes++;
+     render();
+   },error=>{console.error(error);showError("投票データを読み込めません。Firestoreの読み取りルールを確認してください。")});
+   voteUnsubs.push(unsub);
+ });
+ if(!quoteList.length)render();
+}
+function rebuildQuotes(community){
+ quoteList=[...baseQuotes,...community];
+ if(Date.now()>=releaseAt.getTime())quoteList.push(releaseQuote);
+ subscribeVotes();
+}
+onSnapshot(query(collection(db,"communityQuotes"),orderBy("createdAt","asc")),snap=>{
+ const community=[];
+ snap.forEach(d=>{const item=d.data();if(typeof item.author==="string"&&typeof item.quote==="string")community.push([item.author,item.quote])});
+ communityReady=true;rebuildQuotes(community);
+},error=>{console.error(error);if(!communityReady)showError("名言一覧を読み込めません。Firestoreの読み取りルールを確認してください。")});
+</script>
+</body>
+</html>
