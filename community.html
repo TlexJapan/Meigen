@@ -20,7 +20,7 @@ button,input,textarea{font:inherit}button{cursor:pointer}.btn{border:1px solid v
 .message{display:flex;align-items:flex-start;gap:10px;max-width:100%}.avatar{width:42px;height:42px;flex:none;border-radius:50%;display:grid;place-items:center;background:#314b40;border:1px solid #54745e;font-size:1.45rem;cursor:pointer}.bubble{min-width:0;max-width:min(650px,calc(100% - 52px));background:#202e2c;border:1px solid #34564a;border-radius:4px 15px 15px 15px;padding:10px 13px;overflow-wrap:anywhere}.message-name{font-size:.82rem;color:var(--gold);font-weight:800;cursor:pointer;background:none;border:0;padding:0}.message-text{white-space:pre-wrap;line-height:1.6;margin:4px 0}.message-time{font-size:.68rem;color:var(--muted);text-align:right}
 .composer{border-top:1px solid var(--line);padding-top:14px;display:flex;gap:9px;align-items:flex-end}.composer textarea,.field{width:100%;border:1px solid var(--line);border-radius:13px;background:#111c1b;color:var(--text);padding:12px;outline:none}.composer textarea{resize:vertical;min-height:48px;max-height:140px}.composer textarea:focus,.field:focus{border-color:var(--gold)}.send{min-width:76px;height:46px}
 .hint{color:var(--muted);font-size:.78rem;line-height:1.6;margin:10px 2px 0}.hidden{display:none!important}
-.overlay{position:fixed;inset:0;z-index:10;background:#050b0bee;backdrop-filter:blur(7px);display:grid;place-items:center;padding:16px}.dialog{width:min(480px,100%);max-height:92vh;overflow:auto;border:1px solid var(--gold);border-radius:20px;background:#172720;padding:22px;box-shadow:0 20px 70px #0009}.dialog h2{margin:0 0 7px;color:var(--gold)}.dialog p{color:var(--muted);font-size:.86rem;line-height:1.6}.field-label{display:block;color:var(--muted);font-size:.8rem;margin:14px 0 6px}.avatar-picker{display:flex;gap:8px;flex-wrap:wrap}.avatar-choice{width:44px;height:44px;border:1px solid var(--line);border-radius:50%;background:#203d31;font-size:1.4rem}.avatar-choice[aria-pressed=true]{border:2px solid var(--gold);background:#4b472c}.dialog-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:18px}.profile-top{display:flex;align-items:center;gap:14px}.profile-big{width:66px;height:66px;border-radius:50%;display:grid;place-items:center;background:#314b40;font-size:2.2rem;border:1px solid #54745e}.profile-name{font-size:1.2rem;font-weight:850}.profile-bio{white-space:pre-wrap;overflow-wrap:anywhere;color:var(--muted);line-height:1.7;margin-top:16px}.profile-quote{border-top:1px solid var(--line);margin-top:16px;padding-top:14px}.muted{color:var(--muted);font-size:.82rem}
+.overlay{position:fixed;inset:0;z-index:10;background:#050b0bee;backdrop-filter:blur(7px);display:grid;place-items:center;padding:16px}.dialog{width:min(480px,100%);max-height:92vh;overflow:auto;border:1px solid var(--gold);border-radius:20px;background:#172720;padding:22px;box-shadow:0 20px 70px #0009}.dialog h2{margin:0 0 7px;color:var(--gold)}.dialog p{color:var(--muted);font-size:.86rem;line-height:1.6}.field-label{display:block;color:var(--muted);font-size:.8rem;margin:14px 0 6px}.avatar-picker{display:flex;gap:8px;flex-wrap:wrap}.avatar-choice{width:44px;height:44px;border:1px solid var(--line);border-radius:50%;background:#203d31;font-size:1.4rem}.avatar-choice[aria-pressed=true]{border:2px solid var(--gold);background:#4b472c}.dialog-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:18px}.profile-top{display:flex;align-items:center;gap:14px}.profile-big{width:66px;height:66px;border-radius:50%;display:grid;place-items:center;background:#314b40;font-size:2.2rem;border:1px solid #54745e}.profile-name{font-size:1.2rem;font-weight:850}.profile-bio{white-space:pre-wrap;overflow-wrap:anywhere;color:var(--muted);line-height:1.7;margin-top:16px}.profile-titles{border-top:1px solid var(--line);margin-top:16px;padding-top:14px}.title-list{display:flex;flex-wrap:wrap;gap:7px;margin-top:9px}.title-chip{display:inline-flex;align-items:center;gap:6px;border:1px solid #9d813e;background:#3b3420;color:#f5d98b;border-radius:999px;padding:6px 10px;font-size:.82rem;font-weight:800}.profile-quote{border-top:1px solid var(--line);margin-top:16px;padding-top:14px}.muted{color:var(--muted);font-size:.82rem}
 @media(max-width:520px){main{padding-top:20px}.panel{padding:13px}.messages{height:58vh}.composer{gap:6px}.send{min-width:58px;padding:8px}}
 </style>
 </head>
@@ -71,6 +71,7 @@ button,input,textarea{font:inherit}button{cursor:pointer}.btn{border:1px solid v
   <section class="dialog" role="dialog" aria-modal="true" aria-labelledby="memberName">
     <div class="profile-top"><div class="profile-big" id="memberAvatar">🙂</div><div><div class="profile-name" id="memberName"></div><div class="muted">MEIGEN COMMUNITY MEMBER</div></div></div>
     <div class="profile-bio" id="memberBio"></div>
+    <div class="profile-titles hidden" id="memberTitles"><strong>獲得した称号</strong><div class="title-list" id="memberTitleList"></div></div>
     <div class="profile-quote hidden" id="memberQuote"></div>
     <div class="dialog-actions"><button class="btn" id="closeMember">閉じる</button></div>
   </section>
@@ -127,6 +128,18 @@ async function showMember(uid){
   $("memberAvatar").textContent=p.avatar||"🙂";
   $("memberName").textContent=p.displayName||"メンバー";
   $("memberBio").textContent=p.bio||"自己紹介はまだありません。";
+  // 獲得済み称号を名言サイトの報酬記録から読み込む。
+  const titleSnap=await getDoc(doc(db,"secretCards",uid));
+  const titleList=$("memberTitleList");
+  titleList.replaceChildren();
+  const titles=[];
+  if(titleSnap.exists() && typeof titleSnap.data().title==="string" && titleSnap.data().title.trim()) titles.push(titleSnap.data().title.trim());
+  if(titles.length){
+   titles.forEach(title=>{const chip=document.createElement("span");chip.className="title-chip";chip.textContent="✦ "+title;titleList.appendChild(chip)});
+   $("memberTitles").classList.remove("hidden");
+  }else{
+   $("memberTitles").classList.add("hidden");
+  }
   // 名言との紐付けは管理者が後から設定できるよう、現段階では未表示。
   $("memberQuote").classList.add("hidden");
   $("profileOverlay").classList.remove("hidden");
