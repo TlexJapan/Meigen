@@ -190,7 +190,7 @@ footer{margin-top:56px;padding-top:20px;border-top:1px solid var(--line);color:v
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
 import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
-import { getFirestore, collection, doc, getDoc, getDocs, setDoc, serverTimestamp, onSnapshot } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
+import { getFirestore, collection, doc, getDoc, getDocs, setDoc, serverTimestamp, onSnapshot, query, orderBy } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
 
 const firebaseConfig = {
   apiKey: "AIzaSyDAYvEyrmT7UNuiKENh0u5pk3gpCsEpQPM",
@@ -557,8 +557,36 @@ onAuthStateChanged(auth,user=>{
   authStatus.textContent=user?"ログイン中："+(user.displayName||user.email):"投票にはGoogleログインが必要です";
   updateVoteButtons();
 });
+
+async function loadAdminQuotes(){
+  try{
+    const q= query(collection(db,"communityQuotes"),orderBy("createdAt","asc"));
+    const snap=await getDocs(q);
+    snap.forEach(saved=>{
+      const item=saved.data();
+      if(typeof item.author==="string"&&typeof item.quote==="string"){
+        data.push([item.author,item.quote]);
+      }
+    });
+    const known=new Set([...filters.querySelectorAll("button")].map(b=>b.textContent));
+    [...new Set(data.map(item=>item[0]))].forEach(name=>{
+      if(known.has(name)) return;
+      const b=document.createElement("button");
+      b.className="filter";b.textContent=name;b.type="button";b.setAttribute("aria-pressed","false");
+      b.addEventListener("click",()=>{active=name;filters.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",String(x.textContent===active)));render()});
+      filters.appendChild(b);
+    });
+    document.getElementById("count").textContent=data.length;
+    startVoteListeners();
+    render();
+  }catch(error){
+    console.error("追加名言の読み込み失敗:",error);
+  }
+}
+
 search.addEventListener("input",render);
 render();
+loadAdminQuotes();
 </script>
 </body>
 </html>
