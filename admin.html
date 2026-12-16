@@ -8,7 +8,8 @@
 <div id="app" hidden><section class="panel"><div class="row" style="justify-content:space-between;margin-top:0"><h2 style="margin:0">新しい名言を投稿</h2><button class="secondary" id="logout" type="button">ログアウト</button></div><p class="muted" id="who"></p>
 <label for="author">作者・発言者</label><input id="author" maxlength="50" placeholder="例：あいく"><label for="quote">名言</label><textarea id="quote" maxlength="500" placeholder="名言を入力..."></textarea>
 <div class="row"><button id="publish" type="button">公開する</button><button class="secondary" id="preview" type="button">プレビュー</button></div><div id="previewBox" class="muted" hidden></div><div id="status" role="status" aria-live="polite"></div></section>
-<section class="panel"><h2>投稿履歴</h2><div id="history" class="muted">読み込み中...</div></section></div>
+<section class="panel"><h2>投稿履歴</h2><div id="history" class="muted">読み込み中...</div></section>
+<section class="panel"><h2>月間投票ランキング</h2><p class="muted">選択した月に投票された名言を、票数順に表示します。</p><div class="row"><input id="rankingMonth" type="month" aria-label="ランキング対象月" style="max-width:210px"><button class="secondary" id="refreshRanking" type="button">ランキング更新</button></div><div id="rankingStatus" class="muted" style="margin-top:12px" aria-live="polite">読み込み待ち...</div><div id="rankingList"></div></section></div>
 <p class="muted" style="margin-top:24px"><a href="./">← MEIGENトップへ戻る</a></p></main>
 <script type="module">
 import{initializeApp}from"https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
@@ -24,4 +25,54 @@ onAuthStateChanged(auth,user=>{if(user&&!isAdmin(user)){loginPanel.hidden=false;
 document.getElementById("preview").addEventListener("click",()=>{const author=document.getElementById("author").value.trim(),quote=document.getElementById("quote").value.trim(),box=document.getElementById("previewBox");if(!author||!quote){setStatus("作者と名言の両方を入力してください。");return}box.hidden=false;box.textContent="「"+quote+"」 — "+author});
 document.getElementById("publish").addEventListener("click",async()=>{if(!isAdmin(auth.currentUser)){setStatus("管理者ログインが必要です。");return}const author=document.getElementById("author").value.trim(),quote=document.getElementById("quote").value.trim(),button=document.getElementById("publish");if(!author||!quote){setStatus("作者と名言の両方を入力してください。");return}button.disabled=true;setStatus("公開しています...");try{await addDoc(collection(db,"communityQuotes"),{author,quote,createdAt:serverTimestamp(),createdBy:auth.currentUser.uid});document.getElementById("author").value="";document.getElementById("quote").value="";document.getElementById("previewBox").hidden=true;setStatus("公開しました。MEIGENトップページに反映されます。");await loadHistory()}catch(e){console.error(e);setStatus("公開できませんでした："+(e.code||e.message)+"。Firestoreルールを確認してください。")}finally{button.disabled=false}});
 async function loadHistory(){try{const snap=await getDocs(query(collection(db,"communityQuotes"),orderBy("createdAt","desc")));history.replaceChildren();if(snap.empty){history.textContent="まだ投稿はありません。";return}snap.forEach(s=>{const d=s.data(),item=document.createElement("div");item.className="quote-item";const content=document.createElement("div"),p=document.createElement("p"),small=document.createElement("small");p.textContent="「"+d.quote+"」";small.textContent="— "+d.author;content.append(p,small);const del=document.createElement("button");del.className="delete";del.textContent="削除";del.addEventListener("click",async()=>{if(!isAdmin(auth.currentUser)||!confirm("この名言を削除しますか？"))return;del.disabled=true;try{await deleteDoc(doc(db,"communityQuotes",s.id));await loadHistory();setStatus("削除しました。")}catch(e){del.disabled=false;setStatus("削除できませんでした："+(e.code||e.message))}});item.append(content,del);history.append(item)})}catch(e){console.error(e);history.textContent="履歴を読み込めません。Firestoreルールを確認してください。"}}
+
+const baseQuotes=[
+["かなた","16人でメンバー行くの？"],["かなた","カタカナの物って全部カタカナ？"],["かなた","名言（by びーわん）"],["かなた","ラーメンのスープスマホで飲んでそう"],["かなた","寿司フーフーして食べる"],["かなた","カエルが学校から帰る 下校下校（ゲコウ）"],
+["あつと","チョコボールは食べれる"],["あつと","たんぽぽって綿毛になるんだよ✨"],["あつと","先生と1v1?"],["あつと","根っこがあるから葉がある"],["あつと","背骨おったら賠償金"],["あつと","黙レンコンチップス食う？"],["あつと","たまんげーな"],["あつと","こっちは時間ねぇんだよ、しね✨"],
+["はるひと","明日何時集合だってよ！"],["はるひと","リンゴジュースを搾り取る"],["はるひと","エロい君も大好きだよ"],["かい","英語教室って遊べるの？校庭とかで"],["白石","1個2個3個うんこ✨"],["るな","俺ん家の天井の高さ250mなのね"],["るな","限界を超えてこそが実力"],["カボチャ","ゴマが脂質？"],["そら","シャー芯の芯"],["そら","1人で〇る"],["あいく","人生は短い。でも幸せはたくさん"]
+];
+const releaseQuote=["まきこ","オオと待て"];
+const rankingMonth=document.getElementById("rankingMonth");
+const rankingStatus=document.getElementById("rankingStatus");
+const rankingList=document.getElementById("rankingList");
+const now=new Date();
+rankingMonth.value=now.getFullYear()+"-"+String(now.getMonth()+1).padStart(2,"0");
+document.getElementById("refreshRanking").addEventListener("click",loadMonthlyRanking);
+async function loadMonthlyRanking(){
+  if(!isAdmin(auth.currentUser))return;
+  const value=rankingMonth.value;
+  if(!value){rankingStatus.textContent="対象月を選択してください。";return}
+  rankingStatus.textContent="ランキングを集計しています...";
+  rankingList.replaceChildren();
+  try{
+    const [year,month]=value.split("-").map(Number);
+    const start=new Date(year,month-1,1),end=new Date(year,month,1);
+    const quoteSnap=await getDocs(query(collection(db,"communityQuotes"),orderBy("createdAt","asc")));
+    const quotes=[...baseQuotes,...quoteSnap.docs.map(s=>{const d=s.data();return[d.author,d.quote]})];
+    quotes.push(releaseQuote);
+    const results=await Promise.all(quotes.map(async(q,index)=>{
+      const votes=await getDocs(collection(db,"votes","q"+index,"users"));
+      let count=0;
+      votes.forEach(v=>{
+        const created=v.data().createdAt;
+        if(created&&typeof created.toDate==="function"){
+          const date=created.toDate();
+          if(date>=start&&date<end)count++;
+        }
+      });
+      return{author:q[0],quote:q[1],count};
+    }));
+    const ranked=results.filter(x=>x.count>0).sort((a,b)=>b.count-a.count);
+    rankingList.replaceChildren();
+    if(!ranked.length){rankingStatus.textContent=value.replace("-","年")+"月の投票はまだありません。";return}
+    rankingStatus.textContent=value.replace("-","年")+"月のランキング（投票があった名言："+ranked.length+"件）";
+    ranked.forEach((item,index)=>{
+      const row=document.createElement("div");row.className="quote-item";
+      const content=document.createElement("div"),p=document.createElement("p"),small=document.createElement("small"),count=document.createElement("strong");
+      p.textContent=(index+1)+"位　「"+item.quote+"」";small.textContent="— "+item.author;
+      count.textContent=item.count+"票";content.append(p,small);row.append(content,count);rankingList.append(row);
+    });
+  }catch(e){console.error(e);rankingStatus.textContent="集計できませんでした："+(e.code||e.message)+"。Firestoreの読み取りルールを確認してください。"}
+}
+
 </script></body></html>
