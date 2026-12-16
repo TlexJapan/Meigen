@@ -390,7 +390,7 @@ releaseOpen.addEventListener("click",()=>{
   }
   document.getElementById("quotes").scrollIntoView({behavior:"smooth",block:"start"});
 });
-const newWords = [["あいく","人生は短い。でも幸せはたくさん"]];
+const newWords = [];
 const newWordsList=document.getElementById("newWords");
 newWords.forEach(([name,quote])=>{const item=document.createElement("div");item.className="new-word";const p=document.createElement("p");p.textContent="「"+quote+"」";const by=document.createElement("span");by.textContent="— "+name;item.append(p,by);newWordsList.appendChild(item)});
 
