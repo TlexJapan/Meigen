@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#101b1b">
+<title>MEIGEN COMMUNITY</title>
+<style>
+:root{color-scheme:dark;--bg:#101b1b;--panel:#192b28;--line:#34564a;--text:#f5f4e9;--muted:#b8c9bc;--gold:#e7c66d;--green:#2f7655}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 12% 0%,#b9474725,transparent 35%),radial-gradient(ellipse at 90% 12%,#2f765530,transparent 34%),var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Noto Sans JP",sans-serif}
+main{width:min(900px,calc(100% - 28px));margin:auto;padding:32px 0 60px}
+a{color:var(--gold);text-decoration:none}.top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:24px}.back{font-size:.88rem}.brand{color:var(--gold);font-size:.72rem;font-weight:900;letter-spacing:.2em}
+h1{font-size:clamp(2rem,8vw,3.5rem);letter-spacing:-.06em;margin:8px 0}.lead{color:var(--muted);margin:0 0 24px}
+.panel{border:1px solid var(--line);border-radius:18px;background:linear-gradient(145deg,#1c302b,#171d30);padding:18px}
+.toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.room-title{font-weight:850;font-size:1.08rem}.status{font-size:.78rem;color:var(--muted)}.status:before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:#67d69a;margin-right:7px}
+button,input,textarea{font:inherit}button{cursor:pointer}.btn{border:1px solid var(--line);border-radius:999px;padding:9px 14px;background:#203d31;color:var(--text)}.btn.primary{background:linear-gradient(135deg,#d7b65d,#a77b2e);color:#241b0d;border-color:#e4c56e;font-weight:850}.btn:disabled{opacity:.5;cursor:default}
+.authbox{text-align:center;padding:34px 16px}.authbox p{color:var(--muted);line-height:1.7}
+.messages{height:min(58vh,620px);min-height:300px;overflow:auto;display:flex;flex-direction:column;gap:13px;padding:4px 2px 16px;scroll-behavior:smooth}
+.message{display:flex;align-items:flex-start;gap:10px;max-width:100%}.avatar{width:42px;height:42px;flex:none;border-radius:50%;display:grid;place-items:center;background:#314b40;border:1px solid #54745e;font-size:1.45rem;cursor:pointer}.bubble{min-width:0;max-width:min(650px,calc(100% - 52px));background:#202e2c;border:1px solid #34564a;border-radius:4px 15px 15px 15px;padding:10px 13px;overflow-wrap:anywhere}.message-name{font-size:.82rem;color:var(--gold);font-weight:800;cursor:pointer;background:none;border:0;padding:0}.message-text{white-space:pre-wrap;line-height:1.6;margin:4px 0}.message-time{font-size:.68rem;color:var(--muted);text-align:right}
+.composer{border-top:1px solid var(--line);padding-top:14px;display:flex;gap:9px;align-items:flex-end}.composer textarea,.field{width:100%;border:1px solid var(--line);border-radius:13px;background:#111c1b;color:var(--text);padding:12px;outline:none}.composer textarea{resize:vertical;min-height:48px;max-height:140px}.composer textarea:focus,.field:focus{border-color:var(--gold)}.send{min-width:76px;height:46px}
+.hint{color:var(--muted);font-size:.78rem;line-height:1.6;margin:10px 2px 0}.hidden{display:none!important}
+.overlay{position:fixed;inset:0;z-index:10;background:#050b0bee;backdrop-filter:blur(7px);display:grid;place-items:center;padding:16px}.dialog{width:min(480px,100%);max-height:92vh;overflow:auto;border:1px solid var(--gold);border-radius:20px;background:#172720;padding:22px;box-shadow:0 20px 70px #0009}.dialog h2{margin:0 0 7px;color:var(--gold)}.dialog p{color:var(--muted);font-size:.86rem;line-height:1.6}.field-label{display:block;color:var(--muted);font-size:.8rem;margin:14px 0 6px}.avatar-picker{display:flex;gap:8px;flex-wrap:wrap}.avatar-choice{width:44px;height:44px;border:1px solid var(--line);border-radius:50%;background:#203d31;font-size:1.4rem}.avatar-choice[aria-pressed=true]{border:2px solid var(--gold);background:#4b472c}.dialog-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:18px}.profile-top{display:flex;align-items:center;gap:14px}.profile-big{width:66px;height:66px;border-radius:50%;display:grid;place-items:center;background:#314b40;font-size:2.2rem;border:1px solid #54745e}.profile-name{font-size:1.2rem;font-weight:850}.profile-bio{white-space:pre-wrap;overflow-wrap:anywhere;color:var(--muted);line-height:1.7;margin-top:16px}.profile-quote{border-top:1px solid var(--line);margin-top:16px;padding-top:14px}.muted{color:var(--muted);font-size:.82rem}
+@media(max-width:520px){main{padding-top:20px}.panel{padding:13px}.messages{height:58vh}.composer{gap:6px}.send{min-width:58px;padding:8px}}
+</style>
+</head>
+<body>
+<main>
+  <div class="top"><a class="back" href="./">← MEIGENに戻る</a><span class="brand">MEMBER SPACE</span></div>
+  <div class="brand">✦ MEIGEN COMMUNITY ✦</div>
+  <h1>みんなのチャット</h1>
+  <p class="lead">ここは全員共通のチャットルームです。</p>
+  <section class="panel">
+    <div class="toolbar">
+      <div><div class="room-title">COMMUNITY ROOM</div><div class="status" id="roomStatus">接続を確認しています</div></div>
+      <div style="display:flex;gap:8px;align-items:center"><button class="btn" id="editProfile" disabled>プロフィール</button><button class="btn" id="logout" hidden>ログアウト</button></div>
+    </div>
+    <div id="authBox" class="authbox">
+      <h2>チャットに参加する</h2>
+      <p>Googleログイン後、チャット専用プロフィールを作成すると参加できます。<br>MEIGEN本体のログインと同じアカウントを使います。</p>
+      <button class="btn primary" id="login">Googleでログイン</button>
+    </div>
+    <div id="chatArea" class="hidden">
+      <div class="messages" id="messages" aria-live="polite"></div>
+      <form class="composer" id="messageForm">
+        <textarea id="messageInput" maxlength="500" placeholder="メッセージを入力（500文字まで）" aria-label="メッセージ"></textarea>
+        <button class="btn primary send" id="send" type="submit">送信</button>
+      </form>
+      <p class="hint">本名・住所・電話番号などの個人情報は書き込まないでください。相手を傷つける投稿や迷惑行為は禁止です。</p>
+    </div>
+  </section>
+  <p class="hint">メッセージはログインしたメンバーに表示されます。プロフィールのアイコンまたは名前を押すと、プロフィールを確認できます。</p>
+</main>
+
+<div class="overlay hidden" id="setupOverlay">
+  <section class="dialog" role="dialog" aria-modal="true" aria-labelledby="setupTitle">
+    <h2 id="setupTitle">チャットプロフィール</h2>
+    <p>チャットで使う名前とアイコンを設定してください。Googleアカウントの名前とは別に設定できます。</p>
+    <label class="field-label" for="displayName">表示名（1〜20文字）</label>
+    <input class="field" id="displayName" maxlength="20" placeholder="チャットで使う名前">
+    <span class="field-label">アイコンを選択</span>
+    <div class="avatar-picker" id="avatarPicker"></div>
+    <label class="field-label" for="bio">ひとことプロフィール（80文字まで）</label>
+    <textarea class="field" id="bio" maxlength="80" rows="3" placeholder="好きなこと・ひとことなど"></textarea>
+    <div class="dialog-actions"><button class="btn primary" id="saveProfile">保存して参加</button></div>
+    <p id="setupStatus" class="muted" aria-live="polite"></p>
+  </section>
+</div>
+
+<div class="overlay hidden" id="profileOverlay">
+  <section class="dialog" role="dialog" aria-modal="true" aria-labelledby="memberName">
+    <div class="profile-top"><div class="profile-big" id="memberAvatar">🙂</div><div><div class="profile-name" id="memberName"></div><div class="muted">MEIGEN COMMUNITY MEMBER</div></div></div>
+    <div class="profile-bio" id="memberBio"></div>
+    <div class="profile-quote hidden" id="memberQuote"></div>
+    <div class="dialog-actions"><button class="btn" id="closeMember">閉じる</button></div>
+  </section>
+</div>
+
+<script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
+import {getAuth,GoogleAuthProvider,signInWithPopup,onAuthStateChanged,signOut} from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
+import {getFirestore,doc,getDoc,setDoc,addDoc,collection,query,orderBy,limit,onSnapshot,serverTimestamp} from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
+
+const firebaseConfig={
+ apiKey:"AIzaSyDAYvEyrmT7UNuiKENh0u5pk3gpCsEpQPM",
+ authDomain:"meigen-fd06c.firebaseapp.com",
+ projectId:"meigen-fd06c",
+ storageBucket:"meigen-fd06c.firebasestorage.app",
+ messagingSenderId:"383479604993",
+ appId:"1:383479604993:web:999a260975b9e95aa9dd00",
+ measurementId:"G-PL22D34BH5"
+};
+const app=initializeApp(firebaseConfig);
+const auth=getAuth(app);
+const db=getFirestore(app);
+const provider=new GoogleAuthProvider();
+const $=id=>document.getElementById(id);
+const icons=["🙂","🐱","🐶","🐼","🐧","🦊","🐸","🐻","🐰","🦉","🌸","⭐","🎷","🎵","🍀","🌙"];
+let selectedIcon="🙂",currentProfile=null,unsubscribeMessages=null;
+const picker=$("avatarPicker");
+icons.forEach(icon=>{
+ const b=document.createElement("button");b.type="button";b.className="avatar-choice";b.textContent=icon;b.setAttribute("aria-pressed",String(icon===selectedIcon));
+ b.addEventListener("click",()=>{selectedIcon=icon;picker.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",String(x.textContent===icon)))});
+ picker.appendChild(b);
+});
+function showSetup(profile){
+ $("setupOverlay").classList.remove("hidden");
+ $("displayName").value=profile?.displayName||auth.currentUser?.displayName||"";
+ $("bio").value=profile?.bio||"";
+ selectedIcon=profile?.avatar||"🙂";
+ picker.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",String(x.textContent===selectedIcon)));
+ $("setupTitle").textContent=profile?"プロフィールを編集":"チャットプロフィール";
+ $("saveProfile").textContent=profile?"変更を保存":"保存して参加";
+ $("setupStatus").textContent="";
+}
+function closeSetup(){$("setupOverlay").classList.add("hidden")}
+function setStatus(message){$("roomStatus").textContent=message}
+function formatTime(value){
+ if(!value?.toDate)return "送信直後";
+ return value.toDate().toLocaleString("ja-JP",{month:"numeric",day:"numeric",hour:"2-digit",minute:"2-digit"});
+}
+async function showMember(uid){
+ try{
+  const snap=await getDoc(doc(db,"chatProfiles",uid));
+  if(!snap.exists())return;
+  const p=snap.data();
+  $("memberAvatar").textContent=p.avatar||"🙂";
+  $("memberName").textContent=p.displayName||"メンバー";
+  $("memberBio").textContent=p.bio||"自己紹介はまだありません。";
+  // 名言との紐付けは管理者が後から設定できるよう、現段階では未表示。
+  $("memberQuote").classList.add("hidden");
+  $("profileOverlay").classList.remove("hidden");
+ }catch(e){console.error(e);alert("プロフィールを読み込めませんでした。")}
+}
+function renderMessages(snapshot){
+ const box=$("messages");box.replaceChildren();
+ if(snapshot.empty){
+  const p=document.createElement("p");p.className="muted";p.textContent="まだメッセージはありません。最初のメッセージを送ってみよう。";box.append(p);return;
+ }
+ const docs=snapshot.docs.slice().reverse();
+ docs.forEach(item=>{
+  const m=item.data(),row=document.createElement("article");row.className="message";
+  const avatar=document.createElement("button");avatar.type="button";avatar.className="avatar";avatar.textContent=m.avatar||"🙂";avatar.setAttribute("aria-label",m.displayName+"のプロフィール");
+  avatar.addEventListener("click",()=>showMember(m.uid));
+  const bubble=document.createElement("div");bubble.className="bubble";
+  const name=document.createElement("button");name.type="button";name.className="message-name";name.textContent=m.displayName||"メンバー";name.addEventListener("click",()=>showMember(m.uid));
+  const body=document.createElement("p");body.className="message-text";body.textContent=m.text||"";
+  const time=document.createElement("div");time.className="message-time";time.textContent=formatTime(m.createdAt);
+  bubble.append(name,body,time);row.append(avatar,bubble);box.append(row);
+ });
+ box.scrollTop=box.scrollHeight;
+}
+function startMessages(){
+ if(unsubscribeMessages)unsubscribeMessages();
+ const q=query(collection(db,"chatMessages"),orderBy("createdAt","desc"),limit(100));
+ unsubscribeMessages=onSnapshot(q,renderMessages,error=>{
+  console.error("chat listener:",error);setStatus("チャットを読み込めません（Firestoreルールを確認）");
+ });
+}
+async function enterChat(user){
+ $("authBox").classList.add("hidden");$("chatArea").classList.remove("hidden");$("logout").hidden=false;$("editProfile").disabled=false;
+ try{
+  const ref=doc(db,"chatProfiles",user.uid),snap=await getDoc(ref);
+  if(!snap.exists()){showSetup(null);$("chatArea").classList.add("hidden");setStatus("プロフィール登録が必要です");return}
+  currentProfile=snap.data();setStatus("リアルタイム接続中");startMessages();
+ }catch(e){console.error(e);setStatus("プロフィールを読み込めません（Firestoreルールを確認）");$("chatArea").classList.add("hidden")}
+}
+$("login").addEventListener("click",async()=>{
+ try{await signInWithPopup(auth,provider)}catch(e){console.error(e);setStatus("ログインできませんでした: "+(e.code||e.message))}
+});
+$("logout").addEventListener("click",async()=>{if(unsubscribeMessages)unsubscribeMessages();unsubscribeMessages=null;await signOut(auth)});
+$("editProfile").addEventListener("click",()=>showSetup(currentProfile));
+$("saveProfile").addEventListener("click",async()=>{
+ const user=auth.currentUser,name=$("displayName").value.trim(),bio=$("bio").value.trim();
+ if(!user)return;
+ if(name.length<1||name.length>20){$("setupStatus").textContent="表示名は1〜20文字で入力してください。";return}
+ $("saveProfile").disabled=true;$("setupStatus").textContent="保存しています…";
+ try{
+  const ref=doc(db,"chatProfiles",user.uid),existing=await getDoc(ref);
+  const profile={displayName:name,avatar:selectedIcon,bio,updatedAt:serverTimestamp()};
+  if(!existing.exists())profile.createdAt=serverTimestamp();
+  await setDoc(ref,profile,{merge:true});
+  currentProfile={displayName:name,avatar:selectedIcon,bio};
+  closeSetup();$("authBox").classList.add("hidden");$("chatArea").classList.remove("hidden");$("logout").hidden=false;$("editProfile").disabled=false;setStatus("リアルタイム接続中");startMessages();
+ }catch(e){console.error(e);$("setupStatus").textContent="保存できませんでした。Firestoreのルール設定が必要です。"}
+ finally{$("saveProfile").disabled=false}
+});
+$("messageForm").addEventListener("submit",async e=>{
+ e.preventDefault();
+ const text=$("messageInput").value.trim(),user=auth.currentUser;
+ if(!text||!user||!currentProfile)return;
+ if(text.length>500)return;
+ $("send").disabled=true;
+ try{
+  await addDoc(collection(db,"chatMessages"),{uid:user.uid,text,createdAt:serverTimestamp()});
+  $("messageInput").value="";
+ }catch(e){console.error(e);setStatus("送信できませんでした。Firestoreルールを確認してください。")}
+ finally{$("send").disabled=false}
+});
+$("closeMember").addEventListener("click",()=>$("profileOverlay").classList.add("hidden"));
+$("profileOverlay").addEventListener("click",e=>{if(e.target===$("profileOverlay"))$("profileOverlay").classList.add("hidden")});
+onAuthStateChanged(auth,user=>{
+ if(!user){
+  if(unsubscribeMessages)unsubscribeMessages();unsubscribeMessages=null;currentProfile=null;
+  $("authBox").classList.remove("hidden");$("chatArea").classList.add("hidden");$("logout").hidden=true;$("editProfile").disabled=true;setStatus("ログインしてください");
+ }else{enterChat(user)}
+});
+</script>
+</body>
+</html>
