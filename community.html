@@ -129,11 +129,12 @@ async function showMember(uid){
   $("memberName").textContent=p.displayName||"メンバー";
   $("memberBio").textContent=p.bio||"自己紹介はまだありません。";
   // 獲得済み称号を名言サイトの報酬記録から読み込む。
-  const titleSnap=await getDoc(doc(db,"secretCards",uid));
+  let titleSnap=null;
+  try{titleSnap=await getDoc(doc(db,"secretCards",uid));}catch(titleError){console.warn("称号の読み込みにはFirestoreルールの公開読取許可が必要です。",titleError)}
   const titleList=$("memberTitleList");
   titleList.replaceChildren();
   const titles=[];
-  if(titleSnap.exists() && typeof titleSnap.data().title==="string" && titleSnap.data().title.trim()) titles.push(titleSnap.data().title.trim());
+  if(titleSnap?.exists() && typeof titleSnap.data().title==="string" && titleSnap.data().title.trim()) titles.push(titleSnap.data().title.trim());
   if(titles.length){
    titles.forEach(title=>{const chip=document.createElement("span");chip.className="title-chip";chip.textContent="✦ "+title;titleList.appendChild(chip)});
    $("memberTitles").classList.remove("hidden");
