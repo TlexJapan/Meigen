@@ -566,6 +566,16 @@ async function loadAdminQuotes(){
       const item=saved.data();
       if(typeof item.author==="string"&&typeof item.quote==="string"){
         data.push([item.author,item.quote]);
+
+        // NEW WORDにも管理者が追加した名言を表示
+        const word=document.createElement("div");
+        word.className="new-word";
+        const p=document.createElement("p");
+        p.textContent="「"+item.quote+"」";
+        const by=document.createElement("span");
+        by.textContent="— "+item.author;
+        word.append(p,by);
+        newWordsList.prepend(word);
       }
     });
     const known=new Set([...filters.querySelectorAll("button")].map(b=>b.textContent));
