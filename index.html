@@ -112,7 +112,7 @@ footer{margin-top:56px;padding-top:20px;border-top:1px solid var(--line);color:v
 <section class="news" aria-label="お知らせ" style="border-color:#8b5550;background:linear-gradient(110deg,rgba(145,48,48,.24),rgba(35,83,59,.35))"><span class="news-label">NEWS</span><p>クリスマス仕様、投票機能、おみくじ機能搭載！</p></section>
 
 <section class="release-panel" aria-label="新しい名言の公開">
-  <h2>明日20:00 解放！新たな名言！</h2>
+  <h2>今日20:00 解放！新たな名言！</h2>
   <div class="release-time" id="releaseCountdown">--:--:--</div>
   <p class="release-note" id="releaseNote">公開時刻までカウントダウン中</p>
   <button class="release-open" id="releaseOpen" type="button" hidden>新しい名言を開く！</button>
@@ -351,8 +351,8 @@ secretClaim.addEventListener("click",async()=>{
   }
 });
 
-const RELEASE_AT = new Date("2026-12-16T20:00:00+09:00");
-const RELEASE_QUOTE = ["まきこ","オオと待て"];
+const RELEASE_AT = new Date("2026-12-17T20:00:00+09:00");
+const RELEASE_QUOTE = ["あつと","右に行くと言うことは、左には行かない"];
 let releaseAdded = false;
 const releaseCountdown = document.getElementById("releaseCountdown");
 const releaseNote = document.getElementById("releaseNote");
@@ -366,7 +366,7 @@ function updateReleaseCountdown(){
     const minutes = Math.floor((total%3600)/60);
     const seconds = total%60;
     releaseCountdown.textContent = (days ? days+"日 " : "") + [hours,minutes,seconds].map(v=>String(v).padStart(2,"0")).join(":");
-    releaseNote.textContent = "2026年12月16日 20:00 公開";
+    releaseNote.textContent = "2026年12月17日 20:00 公開";
     releaseOpen.hidden = true;
   }else{
     releaseCountdown.textContent = "公開中！";
