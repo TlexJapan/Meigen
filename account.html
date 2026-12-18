@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#101b1b">
+<title>MEIGEN ACCOUNT</title>
+<style>
+:root{color-scheme:dark;--bg:#101b1b;--panel:#192b28;--line:#34564a;--text:#f5f4e9;--muted:#b8c9bc;--gold:#e7c66d;--green:#2f7655}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 12% 0%,#b9474730,transparent 35%),radial-gradient(ellipse at 90% 12%,#2f765530,transparent 34%),var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Noto Sans JP",sans-serif}
+main{width:min(480px,calc(100% - 28px));margin:auto;padding:38px 0 60px}.brand{text-align:center;color:var(--gold);font-size:.75rem;font-weight:900;letter-spacing:.24em}.logo{text-align:center;font-size:2.7rem;font-weight:950;letter-spacing:-.07em;margin:8px 0 2px}.sub{text-align:center;color:var(--muted);font-size:.82rem;margin:0 0 24px}
+.panel{border:1px solid var(--line);border-radius:20px;background:linear-gradient(145deg,#1c302b,#171d30);padding:22px;box-shadow:0 18px 55px #0004}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:20px}.tab{border:1px solid var(--line);border-radius:12px;padding:11px;background:#111c1b;color:var(--muted);font:inherit}.tab[aria-pressed=true]{background:#31533e;border-color:var(--gold);color:#fff;font-weight:800}
+h1{font-size:1.35rem;margin:0 0 6px}.desc{color:var(--muted);font-size:.84rem;line-height:1.65;margin:0 0 18px}
+label{display:block;margin:14px 0 6px;color:var(--muted);font-size:.82rem}input{width:100%;padding:13px 14px;border:1px solid var(--line);border-radius:12px;background:#111c1b;color:var(--text);font:inherit;outline:none}input:focus{border-color:var(--gold)}input::placeholder{color:#77877d}
+.avatars{display:flex;gap:8px;flex-wrap:wrap}.avatar{width:43px;height:43px;border:1px solid var(--line);border-radius:50%;background:#203d31;font-size:1.35rem}.avatar[aria-pressed=true]{border:2px solid var(--gold);background:#4b472c}
+.primary{width:100%;margin-top:20px;border:1px solid #e4c56e;border-radius:999px;padding:13px;background:linear-gradient(135deg,#d7b65d,#a77b2e);color:#241b0d;font:inherit;font-weight:900;cursor:pointer}.primary:disabled{opacity:.55;cursor:wait}
+.status{min-height:1.6em;margin:14px 0 0;color:var(--gold);font-size:.83rem;line-height:1.6;overflow-wrap:anywhere}.hidden{display:none!important}.result{margin-top:16px;padding:15px;border:1px solid #9d813e;border-radius:14px;background:#2b3326;text-align:center}.result small{color:var(--muted);letter-spacing:.12em}.result strong{display:block;font-size:2.1rem;letter-spacing:.18em;color:var(--gold);margin:5px 0}.note{color:var(--muted);font-size:.75rem;line-height:1.65;margin:18px 2px 0}footer{text-align:center;margin-top:24px;font-size:.8rem}a{color:var(--gold);text-decoration:none}
+</style>
+</head>
+<body>
+<main>
+<div class="brand">✦ MEMBER ACCOUNT SYSTEM ✦</div>
+<div class="logo">MEIGEN.</div>
+<p class="sub">クラスメンバー専用アカウント</p>
+<section class="panel">
+<div class="tabs">
+<button class="tab" id="registerTab" type="button" aria-pressed="true">新規登録</button>
+<button class="tab" id="loginTab" type="button" aria-pressed="false">ログイン</button>
+</div>
+<section id="registerPane">
+<h1>アカウントを作成</h1>
+<p class="desc">名前・アイコン・パスワードを設定すると、4桁のMEIGEN IDが発行されます。</p>
+<label for="regName">名前（1〜20文字）</label>
+<input id="regName" maxlength="20" autocomplete="nickname" placeholder="表示する名前">
+<label>アイコン</label>
+<div class="avatars" id="avatars"></div>
+<label for="regPassword">パスワード（8文字以上）</label>
+<input id="regPassword" type="password" minlength="8" autocomplete="new-password" placeholder="パスワードを設定">
+<label for="regPassword2">パスワード（確認）</label>
+<input id="regPassword2" type="password" minlength="8" autocomplete="new-password" placeholder="もう一度入力">
+<button class="primary" id="createBtn" type="button">IDを発行して登録</button>
+<div class="result hidden" id="issuedBox"><small>あなたのMEIGEN ID</small><strong id="issuedId">0000</strong><span>この4桁を必ず控えてください。</span></div>
+</section>
+<section id="loginPane" class="hidden">
+<h1>ログイン</h1>
+<p class="desc">発行された4桁のIDとパスワードを入力してください。</p>
+<label for="loginId">MEIGEN ID（4桁）</label>
+<input id="loginId" inputmode="numeric" maxlength="4" autocomplete="username" placeholder="例：0382">
+<label for="loginPassword">パスワード</label>
+<input id="loginPassword" type="password" autocomplete="current-password" placeholder="パスワード">
+<button class="primary" id="loginBtn" type="button">ログイン</button>
+</section>
+<p class="status" id="status" role="status" aria-live="polite"></p>
+</section>
+<p class="note">※IDは4桁の数字です。先頭の0も大切なIDの一部です。パスワードとIDは他人に教えないでください。パスワードを忘れた場合の再設定機能は、別途管理者による対応が必要です。</p>
+<footer><a href="./">← MEIGENトップへ戻る</a></footer>
+</main>
+<script type="module">
+import{initializeApp}from"https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
+import{getAuth,createUserWithEmailAndPassword,signInWithEmailAndPassword,deleteUser}from"https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
+import{getFirestore,doc,getDoc,setDoc,runTransaction,serverTimestamp}from"https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
+const firebaseConfig={apiKey:"AIzaSyDAYvEyrmT7UNuiKENh0u5pk3gpCsEpQPM",authDomain:"meigen-fd06c.firebaseapp.com",projectId:"meigen-fd06c",storageBucket:"meigen-fd06c.firebasestorage.app",messagingSenderId:"383479604993",appId:"1:383479604993:web:999a260975b9e95aa9dd00",measurementId:"G-PL22D34BH5"};
+const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app);
+const $=id=>document.getElementById(id),icons=["🙂","🐱","🐶","🐼","🐧","🦊","🐸","🐻","🐰","🦉","🌸","⭐","🎷","🎵","🍀","🌙"];
+let selectedIcon="🙂";
+const avatarBox=$("avatars");
+icons.forEach(icon=>{const b=document.createElement("button");b.type="button";b.className="avatar";b.textContent=icon;b.setAttribute("aria-pressed",String(icon===selectedIcon));b.addEventListener("click",()=>{selectedIcon=icon;avatarBox.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",String(x.textContent===icon)))});avatarBox.append(b)});
+function status(t){$("status").textContent=t}
+function setMode(mode){const reg=mode==="register";$("registerPane").classList.toggle("hidden",!reg);$("loginPane").classList.toggle("hidden",reg);$("registerTab").setAttribute("aria-pressed",String(reg));$("loginTab").setAttribute("aria-pressed",String(!reg));$("issuedBox").classList.add("hidden");status("")}
+$("registerTab").addEventListener("click",()=>setMode("register"));$("loginTab").addEventListener("click",()=>setMode("login"));
+function internalEmail(id){return id+"@meigen-id.com"}
+async function reserveId(uid,email){
+ for(let attempt=0;attempt<40;attempt++){
+  const id=String(Math.floor(Math.random()*10000)).padStart(4,"0"),ref=doc(db,"accountIds",id);
+  try{
+   await runTransaction(db,async tx=>{const existing=await tx.get(ref);if(existing.exists())throw new Error("ID_TAKEN");tx.set(ref,{uid,email,createdAt:serverTimestamp()})});
+   return id;
+  }catch(e){if(e.message==="ID_TAKEN")continue;throw e}
+ }
+ throw new Error("ID_FULL");
+}
+$("createBtn").addEventListener("click",async()=>{
+ const name=$("regName").value.trim(),password=$("regPassword").value,password2=$("regPassword2").value,btn=$("createBtn");
+ if(!name||name.length>20){status("名前は1〜20文字で入力してください。");return}
+ if(password.length<8){status("パスワードは8文字以上にしてください。");return}
+ if(password!==password2){status("確認用パスワードが一致しません。");return}
+ btn.disabled=true;status("アカウントを作成しています…");
+ let credential=null;
+ try{
+  // First create a temporary Firebase account, then atomically reserve one unique four-digit ID.
+  const tempEmail="member-"+crypto.randomUUID()+"@meigen-id.com";
+  credential=await createUserWithEmailAndPassword(auth,tempEmail,password);
+  const id=await reserveId(credential.user.uid,internalEmail("")); 
+  // Replace the temporary auth email with the permanent synthetic ID email.
+  const {updateEmail}=await import("https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js");
+  await updateEmail(credential.user,internalEmail(id));
+  await setDoc(doc(db,"memberAccounts",credential.user.uid),{meigenId:id,displayName:name,avatar:selectedIcon,createdAt:serverTimestamp(),updatedAt:serverTimestamp()});
+  await setDoc(doc(db,"chatProfiles",credential.user.uid),{displayName:name,avatar:selectedIcon,bio:"",createdAt:serverTimestamp(),updatedAt:serverTimestamp()});
+  $("issuedId").textContent=id;$("issuedBox").classList.remove("hidden");
+  status("登録できました。IDを必ず控えてください。");
+ }catch(e){
+  console.error(e);
+  if(credential?.user){try{await deleteUser(credential.user)}catch(cleanupError){console.error("cleanup",cleanupError)}}
+  const messages={"auth/email-already-in-use":"登録処理が重複しました。もう一度お試しください。","auth/weak-password":"パスワードを見直してください。","permission-denied":"Firestoreのセキュリティルールが未設定か、登録を許可していません。","ID_FULL":"4桁IDの空きがありません。管理者に連絡してください。"};
+  status(messages[e.code]||messages[e.message]||("登録できませんでした："+(e.code||e.message)));
+ }finally{btn.disabled=false}
+});
+$("loginBtn").addEventListener("click",async()=>{
+ const id=$("loginId").value.trim(),password=$("loginPassword").value,btn=$("loginBtn");
+ if(!/^\d{4}$/.test(id)){status("IDは4桁の数字で入力してください。");return}
+ if(!password){status("パスワードを入力してください。");return}
+ btn.disabled=true;status("ログインしています…");
+ try{
+  const snap=await getDoc(doc(db,"accountIds",id));
+  if(!snap.exists()){status("IDまたはパスワードが違います。");return}
+  await signInWithEmailAndPassword(auth,snap.data().email,password);
+  status("ログインしました。MEIGENトップへ移動します…");
+  location.href="./";
+ }catch(e){console.error(e);status("ログインできませんでした。IDまたはパスワードを確認してください。")}
+ finally{btn.disabled=false}
+});
+</script>
+</body>
+</html>
