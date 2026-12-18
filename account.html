@@ -30,96 +30,58 @@ label{display:block;margin:14px 0 6px;color:var(--muted);font-size:.82rem}input{
 </div>
 <section id="registerPane">
 <h1>アカウントを作成</h1>
-<p class="desc">名前・アイコン・パスワードを設定すると、4桁のMEIGEN IDが発行されます。</p>
+<p class="desc">名前とアイコンを登録すると、4桁のMEIGEN IDが発行されます。</p>
 <label for="regName">名前（1〜20文字）</label>
 <input id="regName" maxlength="20" autocomplete="nickname" placeholder="表示する名前">
 <label>アイコン</label>
 <div class="avatars" id="avatars"></div>
-<label for="regPassword">パスワード（8文字以上）</label>
-<input id="regPassword" type="password" minlength="8" autocomplete="new-password" placeholder="パスワードを設定">
-<label for="regPassword2">パスワード（確認）</label>
-<input id="regPassword2" type="password" minlength="8" autocomplete="new-password" placeholder="もう一度入力">
 <button class="primary" id="createBtn" type="button">IDを発行して登録</button>
 <div class="result hidden" id="issuedBox"><small>あなたのMEIGEN ID</small><strong id="issuedId">0000</strong><span>この4桁を必ず控えてください。</span></div>
 </section>
 <section id="loginPane" class="hidden">
 <h1>ログイン</h1>
-<p class="desc">発行された4桁のIDとパスワードを入力してください。</p>
+<p class="desc">発行された4桁のIDを入力してください。</p>
 <label for="loginId">MEIGEN ID（4桁）</label>
 <input id="loginId" inputmode="numeric" maxlength="4" autocomplete="username" placeholder="例：0382">
-<label for="loginPassword">パスワード</label>
-<input id="loginPassword" type="password" autocomplete="current-password" placeholder="パスワード">
 <button class="primary" id="loginBtn" type="button">ログイン</button>
 </section>
 <p class="status" id="status" role="status" aria-live="polite"></p>
 </section>
-<p class="note">※IDは4桁の数字です。先頭の0も大切なIDの一部です。パスワードとIDは他人に教えないでください。パスワードを忘れた場合の再設定機能は、別途管理者による対応が必要です。</p>
+<p class="note">※パスワードはありません。IDを知っている人は他人としてログインできます。投票やチャットでなりすましが起きる可能性があります。</p>
 <footer><a href="./">← MEIGENトップへ戻る</a></footer>
 </main>
 <script type="module">
 import{initializeApp}from"https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
-import{getAuth,createUserWithEmailAndPassword,signInWithEmailAndPassword,deleteUser,updateEmail}from"https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
-import{getFirestore,doc,getDoc,setDoc,deleteDoc,runTransaction,serverTimestamp}from"https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
+import{getAuth,signInAnonymously}from"https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
+import{getFirestore,doc,getDoc,runTransaction,serverTimestamp}from"https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
 const firebaseConfig={apiKey:"AIzaSyDAYvEyrmT7UNuiKENh0u5pk3gpCsEpQPM",authDomain:"meigen-fd06c.firebaseapp.com",projectId:"meigen-fd06c",storageBucket:"meigen-fd06c.firebasestorage.app",messagingSenderId:"383479604993",appId:"1:383479604993:web:999a260975b9e95aa9dd00",measurementId:"G-PL22D34BH5"};
-const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app);
-const $=id=>document.getElementById(id),icons=["🙂","🐱","🐶","🐼","🐧","🦊","🐸","🐻","🐰","🦉","🌸","⭐","🎷","🎵","🍀","🌙"];
-let selectedIcon="🙂";
-const avatarBox=$("avatars");
-icons.forEach(icon=>{const b=document.createElement("button");b.type="button";b.className="avatar";b.textContent=icon;b.setAttribute("aria-pressed",String(icon===selectedIcon));b.addEventListener("click",()=>{selectedIcon=icon;avatarBox.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",String(x.textContent===icon)))});avatarBox.append(b)});
+const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app),$=id=>document.getElementById(id);
+const icons=["🙂","🐱","🐶","🐼","🐧","🦊","🐸","🐻","🐰","🦉","🌸","⭐","🎷","🎵","🍀","🌙"];let selectedIcon="🙂",busy=false;
+icons.forEach(icon=>{const b=document.createElement("button");b.type="button";b.className="avatar";b.textContent=icon;b.setAttribute("aria-pressed",String(icon===selectedIcon));b.onclick=()=>{selectedIcon=icon;document.querySelectorAll(".avatar").forEach(x=>x.setAttribute("aria-pressed",String(x.textContent===icon)))};$("avatars").append(b)});
 function status(t){$("status").textContent=t}
-function setMode(mode){const reg=mode==="register";$("registerPane").classList.toggle("hidden",!reg);$("loginPane").classList.toggle("hidden",reg);$("registerTab").setAttribute("aria-pressed",String(reg));$("loginTab").setAttribute("aria-pressed",String(!reg));$("issuedBox").classList.add("hidden");status("")}
-$("registerTab").addEventListener("click",()=>setMode("register"));$("loginTab").addEventListener("click",()=>setMode("login"));
-function internalEmail(id){return id+"@meigen-id.com"}
-async function reserveId(uid,email){
- for(let attempt=0;attempt<40;attempt++){
-  const id=String(Math.floor(Math.random()*10000)).padStart(4,"0"),ref=doc(db,"accountIds",id);
-  try{
-   await runTransaction(db,async tx=>{const existing=await tx.get(ref);if(existing.exists())throw new Error("ID_TAKEN");tx.set(ref,{uid,createdAt:serverTimestamp()})});
-   return id;
-  }catch(e){if(e.message==="ID_TAKEN")continue;throw e}
- }
- throw new Error("ID_FULL");
-}
-$("createBtn").addEventListener("click",async()=>{
- const name=$("regName").value.trim(),password=$("regPassword").value,password2=$("regPassword2").value,btn=$("createBtn");
- if(!name||name.length>20){status("名前は1〜20文字で入力してください。");return}
- if(password.length<8){status("パスワードは8文字以上にしてください。");return}
- if(password!==password2){status("確認用パスワードが一致しません。");return}
- btn.disabled=true;status("アカウントを作成しています…");
- let credential=null,reservedId=null;
- try{
-  // First create a temporary Firebase account, then atomically reserve one unique four-digit ID.
-  const tempEmail="member-"+crypto.randomUUID()+"@meigen-id.com";
-  credential=await createUserWithEmailAndPassword(auth,tempEmail,password);
-  const id=await reserveId(credential.user.uid,internalEmail(""));reservedId=id; 
-  // Replace the temporary auth email with the permanent synthetic ID email.
-  await updateEmail(credential.user,internalEmail(id));
-  await setDoc(doc(db,"memberAccounts",credential.user.uid),{meigenId:id,displayName:name,avatar:selectedIcon,createdAt:serverTimestamp(),updatedAt:serverTimestamp()});
-  await setDoc(doc(db,"chatProfiles",credential.user.uid),{displayName:name,avatar:selectedIcon,bio:"",createdAt:serverTimestamp(),updatedAt:serverTimestamp()});
-  $("issuedId").textContent=id;$("issuedBox").classList.remove("hidden");
-  status("登録できました。IDを必ず控えてください。");
- }catch(e){
-  console.error(e);
-  if(reservedId){try{await deleteDoc(doc(db,"accountIds",reservedId))}catch(cleanupError){console.error("ID cleanup",cleanupError)}}
-  if(credential?.user){try{await deleteUser(credential.user)}catch(cleanupError){console.error("account cleanup",cleanupError)}}
-  const messages={"auth/email-already-in-use":"登録処理が重複しました。もう一度お試しください。","auth/weak-password":"パスワードを見直してください。","permission-denied":"Firestoreのセキュリティルールが未設定か、登録を許可していません。","ID_FULL":"4桁IDの空きがありません。管理者に連絡してください。"};
-  status(messages[e.code]||messages[e.message]||("登録できませんでした："+(e.code||e.message)));
- }finally{btn.disabled=false}
-});
-$("loginBtn").addEventListener("click",async()=>{
- const id=$("loginId").value.trim(),password=$("loginPassword").value,btn=$("loginBtn");
- if(!/^\d{4}$/.test(id)){status("IDは4桁の数字で入力してください。");return}
- if(!password){status("パスワードを入力してください。");return}
- btn.disabled=true;status("ログインしています…");
- try{
-  const snap=await getDoc(doc(db,"accountIds",id));
-  if(!snap.exists()){status("IDまたはパスワードが違います。");return}
-  await signInWithEmailAndPassword(auth,internalEmail(id),password);
-  status("ログインしました。MEIGENトップへ移動します…");
-  location.href="./";
- }catch(e){console.error(e);status("ログインできませんでした。IDまたはパスワードを確認してください。")}
- finally{btn.disabled=false}
-});
+function mode(reg){$("registerPane").classList.toggle("hidden",!reg);$("loginPane").classList.toggle("hidden",reg);$("registerTab").setAttribute("aria-pressed",String(reg));$("loginTab").setAttribute("aria-pressed",String(!reg));$("issuedBox").classList.add("hidden");status("")}
+$("registerTab").onclick=()=>mode(true);$("loginTab").onclick=()=>mode(false);
+async function ready(){if(!auth.currentUser)await signInAnonymously(auth);return auth.currentUser}
+$("createBtn").onclick=async()=>{
+ const name=$("regName").value.trim();if(!name||name.length>20){status("名前は1〜20文字で入力してください。");return}
+ if(busy)return;busy=true;$("createBtn").disabled=true;status("IDを発行しています…");
+ try{await ready();let issued=null;
+  for(let i=0;i<80&&!issued;i++){const id=String(Math.floor(Math.random()*10000)).padStart(4,"0"),ref=doc(db,"members",id);
+   try{await runTransaction(db,async tx=>{const old=await tx.get(ref);if(old.exists())throw new Error("TAKEN");tx.set(ref,{meigenId:id,displayName:name,avatar:selectedIcon,createdAt:serverTimestamp(),updatedAt:serverTimestamp()})});issued=id}catch(e){if(e.message!=="TAKEN")throw e}
+  }
+  if(!issued)throw new Error("IDの空きがありません");localStorage.setItem("meigenId",issued);$("issuedId").textContent=issued;$("issuedBox").classList.remove("hidden");status("登録しました。IDを必ず控えてください。");
+ }catch(e){console.error(e);status(e.code==="permission-denied"?"Firestoreのルールが未設定です。管理者による設定が必要です。":"登録できませんでした："+(e.message||e.code))}
+ finally{busy=false;$("createBtn").disabled=false}
+};
+$("loginBtn").onclick=async()=>{
+ const id=$("loginId").value.trim();if(!/^\d{4}$/.test(id)){status("IDは4桁の数字で入力してください。");return}
+ if(busy)return;busy=true;$("loginBtn").disabled=true;status("確認しています…");
+ try{await ready();const snap=await getDoc(doc(db,"members",id));if(!snap.exists()){status("そのIDは見つかりません。");return}
+  localStorage.setItem("meigenId",id);status("ログインしました。トップページへ移動します…");location.href="./";
+ }catch(e){console.error(e);status(e.code==="permission-denied"?"Firestoreの読み取りルールを確認してください。":"ログインできませんでした。")}
+ finally{busy=false;$("loginBtn").disabled=false}
+};
+const saved=localStorage.getItem("meigenId");if(saved&&/^\d{4}$/.test(saved)){$("loginId").value=saved;status("この端末で前回使ったID："+saved)}
 </script>
 </body>
 </html>
