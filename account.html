@@ -58,8 +58,8 @@ label{display:block;margin:14px 0 6px;color:var(--muted);font-size:.82rem}input{
 </main>
 <script type="module">
 import{initializeApp}from"https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
-import{getAuth,createUserWithEmailAndPassword,signInWithEmailAndPassword,deleteUser}from"https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
-import{getFirestore,doc,getDoc,setDoc,runTransaction,serverTimestamp}from"https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
+import{getAuth,createUserWithEmailAndPassword,signInWithEmailAndPassword,deleteUser,updateEmail}from"https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
+import{getFirestore,doc,getDoc,setDoc,deleteDoc,runTransaction,serverTimestamp}from"https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
 const firebaseConfig={apiKey:"AIzaSyDAYvEyrmT7UNuiKENh0u5pk3gpCsEpQPM",authDomain:"meigen-fd06c.firebaseapp.com",projectId:"meigen-fd06c",storageBucket:"meigen-fd06c.firebasestorage.app",messagingSenderId:"383479604993",appId:"1:383479604993:web:999a260975b9e95aa9dd00",measurementId:"G-PL22D34BH5"};
 const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app);
 const $=id=>document.getElementById(id),icons=["🙂","🐱","🐶","🐼","🐧","🦊","🐸","🐻","🐰","🦉","🌸","⭐","🎷","🎵","🍀","🌙"];
@@ -86,14 +86,13 @@ $("createBtn").addEventListener("click",async()=>{
  if(password.length<8){status("パスワードは8文字以上にしてください。");return}
  if(password!==password2){status("確認用パスワードが一致しません。");return}
  btn.disabled=true;status("アカウントを作成しています…");
- let credential=null;
+ let credential=null,reservedId=null;
  try{
   // First create a temporary Firebase account, then atomically reserve one unique four-digit ID.
   const tempEmail="member-"+crypto.randomUUID()+"@meigen-id.com";
   credential=await createUserWithEmailAndPassword(auth,tempEmail,password);
-  const id=await reserveId(credential.user.uid,internalEmail("")); 
+  const id=await reserveId(credential.user.uid,internalEmail(""));reservedId=id; 
   // Replace the temporary auth email with the permanent synthetic ID email.
-  const {updateEmail}=await import("https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js");
   await updateEmail(credential.user,internalEmail(id));
   await setDoc(doc(db,"memberAccounts",credential.user.uid),{meigenId:id,displayName:name,avatar:selectedIcon,createdAt:serverTimestamp(),updatedAt:serverTimestamp()});
   await setDoc(doc(db,"chatProfiles",credential.user.uid),{displayName:name,avatar:selectedIcon,bio:"",createdAt:serverTimestamp(),updatedAt:serverTimestamp()});
@@ -101,7 +100,8 @@ $("createBtn").addEventListener("click",async()=>{
   status("登録できました。IDを必ず控えてください。");
  }catch(e){
   console.error(e);
-  if(credential?.user){try{await deleteUser(credential.user)}catch(cleanupError){console.error("cleanup",cleanupError)}}
+  if(reservedId){try{await deleteDoc(doc(db,"accountIds",reservedId))}catch(cleanupError){console.error("ID cleanup",cleanupError)}}
+  if(credential?.user){try{await deleteUser(credential.user)}catch(cleanupError){console.error("account cleanup",cleanupError)}}
   const messages={"auth/email-already-in-use":"登録処理が重複しました。もう一度お試しください。","auth/weak-password":"パスワードを見直してください。","permission-denied":"Firestoreのセキュリティルールが未設定か、登録を許可していません。","ID_FULL":"4桁IDの空きがありません。管理者に連絡してください。"};
   status(messages[e.code]||messages[e.message]||("登録できませんでした："+(e.code||e.message)));
  }finally{btn.disabled=false}
