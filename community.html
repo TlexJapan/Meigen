@@ -176,7 +176,7 @@ async function enterChat(user){
 }
 $("editProfile").addEventListener("click",()=>showSetup(currentProfile));
 $("saveProfile").addEventListener("click",async()=>{
- const user=auth.currentUser,name=$("displayName").value.trim(),bio=$("bio").value.trim();
+ const user=auth.currentUser,name=$("displayName").value.trim();
  if(!user)return;
  if(name.length<1||name.length>20){$("setupStatus").textContent="表示名は1〜20文字で入力してください。";return}
  $("saveProfile").disabled=true;$("setupStatus").textContent="保存しています…";
@@ -185,8 +185,8 @@ $("saveProfile").addEventListener("click",async()=>{
   const profile={displayName:name,avatar:selectedIcon,bio:"",updatedAt:serverTimestamp()};
   if(!existing.exists())profile.createdAt=serverTimestamp();
   await setDoc(ref,profile,{merge:true});
-  currentProfile={displayName:name,avatar:selectedIcon,bio};
-  closeSetup();$("authBox").classList.add("hidden");$("chatArea").classList.remove("hidden");$("logout").hidden=false;$("editProfile").disabled=false;setStatus("リアルタイム接続中");startMessages();
+  currentProfile={displayName:name,avatar:selectedIcon,bio:""};
+  closeSetup();$("authBox").classList.add("hidden");$("chatArea").classList.remove("hidden");$("editProfile").disabled=false;setStatus("リアルタイム接続中");startMessages();
  }catch(e){console.error(e);$("setupStatus").textContent="保存できませんでした。Firestoreのルール設定が必要です。"}
  finally{$("saveProfile").disabled=false}
 });
