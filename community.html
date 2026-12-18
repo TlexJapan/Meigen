@@ -33,12 +33,11 @@ button,input,textarea{font:inherit}button{cursor:pointer}.btn{border:1px solid v
   <section class="panel">
     <div class="toolbar">
       <div><div class="room-title">COMMUNITY ROOM</div><div class="status" id="roomStatus">接続を確認しています</div></div>
-      <div style="display:flex;gap:8px;align-items:center"><button class="btn" id="editProfile" disabled>プロフィール</button><button class="btn" id="logout" hidden>ログアウト</button></div>
+      <div style="display:flex;gap:8px;align-items:center"><button class="btn" id="editProfile" disabled>プロフィール</button></div>
     </div>
     <div id="authBox" class="authbox">
       <h2>チャットに参加する</h2>
-      <p>Googleログイン後、チャット専用プロフィールを作成すると参加できます。<br>MEIGEN本体のログインと同じアカウントを使います。</p>
-      <button class="btn primary" id="login">Googleでログイン</button>
+      <p>接続しています…<br>名前とアイコンを設定するだけで参加できます。</p>
     </div>
     <div id="chatArea" class="hidden">
       <div class="messages" id="messages" aria-live="polite"></div>
@@ -49,7 +48,7 @@ button,input,textarea{font:inherit}button{cursor:pointer}.btn{border:1px solid v
       <p class="hint">本名・住所・電話番号などの個人情報は書き込まないでください。相手を傷つける投稿や迷惑行為は禁止です。</p>
     </div>
   </section>
-  <p class="hint">メッセージはログインしたメンバーに表示されます。プロフィールのアイコンまたは名前を押すと、プロフィールを確認できます。</p>
+  <p class="hint">メッセージは参加メンバーに表示されます。プロフィールのアイコンまたは名前を押すと、プロフィールを確認できます。</p>
 </main>
 
 <div class="overlay hidden" id="setupOverlay">
@@ -60,8 +59,6 @@ button,input,textarea{font:inherit}button{cursor:pointer}.btn{border:1px solid v
     <input class="field" id="displayName" maxlength="20" placeholder="チャットで使う名前">
     <span class="field-label">アイコンを選択</span>
     <div class="avatar-picker" id="avatarPicker"></div>
-    <label class="field-label" for="bio">ひとことプロフィール（80文字まで）</label>
-    <textarea class="field" id="bio" maxlength="80" rows="3" placeholder="好きなこと・ひとことなど"></textarea>
     <div class="dialog-actions"><button class="btn primary" id="saveProfile">保存して参加</button></div>
     <p id="setupStatus" class="muted" aria-live="polite"></p>
   </section>
@@ -79,7 +76,7 @@ button,input,textarea{font:inherit}button{cursor:pointer}.btn{border:1px solid v
 
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
-import {getAuth,GoogleAuthProvider,signInWithPopup,onAuthStateChanged,signOut} from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
+import {getAuth,signInAnonymously,onAuthStateChanged} from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
 import {getFirestore,doc,getDoc,setDoc,addDoc,collection,query,orderBy,limit,onSnapshot,serverTimestamp} from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
 
 const firebaseConfig={
@@ -94,10 +91,9 @@ const firebaseConfig={
 const app=initializeApp(firebaseConfig);
 const auth=getAuth(app);
 const db=getFirestore(app);
-const provider=new GoogleAuthProvider();
 const $=id=>document.getElementById(id);
 const icons=["🙂","🐱","🐶","🐼","🐧","🦊","🐸","🐻","🐰","🦉","🌸","⭐","🎷","🎵","🍀","🌙"];
-let selectedIcon="🙂",currentProfile=null,unsubscribeMessages=null;
+let selectedIcon="🙂",currentProfile=null,unsubscribeMessages=null,anonymousLoginStarted=false;
 const picker=$("avatarPicker");
 icons.forEach(icon=>{
  const b=document.createElement("button");b.type="button";b.className="avatar-choice";b.textContent=icon;b.setAttribute("aria-pressed",String(icon===selectedIcon));
@@ -106,9 +102,8 @@ icons.forEach(icon=>{
 });
 function showSetup(profile){
  $("setupOverlay").classList.remove("hidden");
- $("displayName").value=profile?.displayName||auth.currentUser?.displayName||"";
- $("bio").value=profile?.bio||"";
- selectedIcon=profile?.avatar||"🙂";
+ $("displayName").value=profile?.displayName||"";
+  selectedIcon=profile?.avatar||"🙂";
  picker.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",String(x.textContent===selectedIcon)));
  $("setupTitle").textContent=profile?"プロフィールを編集":"チャットプロフィール";
  $("saveProfile").textContent=profile?"変更を保存":"保存して参加";
@@ -172,17 +167,13 @@ function startMessages(){
  });
 }
 async function enterChat(user){
- $("authBox").classList.add("hidden");$("chatArea").classList.remove("hidden");$("logout").hidden=false;$("editProfile").disabled=false;
+ $("authBox").classList.add("hidden");$("chatArea").classList.remove("hidden");$("editProfile").disabled=false;
  try{
   const ref=doc(db,"chatProfiles",user.uid),snap=await getDoc(ref);
   if(!snap.exists()){showSetup(null);$("chatArea").classList.add("hidden");setStatus("プロフィール登録が必要です");return}
   currentProfile=snap.data();setStatus("リアルタイム接続中");startMessages();
  }catch(e){console.error(e);setStatus("プロフィールを読み込めません（Firestoreルールを確認）");$("chatArea").classList.add("hidden")}
 }
-$("login").addEventListener("click",async()=>{
- try{await signInWithPopup(auth,provider)}catch(e){console.error(e);setStatus("ログインできませんでした: "+(e.code||e.message))}
-});
-$("logout").addEventListener("click",async()=>{if(unsubscribeMessages)unsubscribeMessages();unsubscribeMessages=null;await signOut(auth)});
 $("editProfile").addEventListener("click",()=>showSetup(currentProfile));
 $("saveProfile").addEventListener("click",async()=>{
  const user=auth.currentUser,name=$("displayName").value.trim(),bio=$("bio").value.trim();
@@ -191,7 +182,7 @@ $("saveProfile").addEventListener("click",async()=>{
  $("saveProfile").disabled=true;$("setupStatus").textContent="保存しています…";
  try{
   const ref=doc(db,"chatProfiles",user.uid),existing=await getDoc(ref);
-  const profile={displayName:name,avatar:selectedIcon,bio,updatedAt:serverTimestamp()};
+  const profile={displayName:name,avatar:selectedIcon,bio:"",updatedAt:serverTimestamp()};
   if(!existing.exists())profile.createdAt=serverTimestamp();
   await setDoc(ref,profile,{merge:true});
   currentProfile={displayName:name,avatar:selectedIcon,bio};
@@ -216,7 +207,15 @@ $("profileOverlay").addEventListener("click",e=>{if(e.target===$("profileOverlay
 onAuthStateChanged(auth,user=>{
  if(!user){
   if(unsubscribeMessages)unsubscribeMessages();unsubscribeMessages=null;currentProfile=null;
-  $("authBox").classList.remove("hidden");$("chatArea").classList.add("hidden");$("logout").hidden=true;$("editProfile").disabled=true;setStatus("ログインしてください");
+  $("authBox").classList.remove("hidden");$("chatArea").classList.add("hidden");$("editProfile").disabled=true;setStatus("参加準備中…");
+  if(!anonymousLoginStarted){
+   anonymousLoginStarted=true;
+   signInAnonymously(auth).catch(error=>{
+    console.error("匿名参加エラー:",error);
+    $("authBox").querySelector("p").textContent="参加できませんでした。Firebaseの匿名ログイン設定を確認してください。";
+    setStatus("接続できません");
+   });
+  }
  }else{enterChat(user)}
 });
 </script>
