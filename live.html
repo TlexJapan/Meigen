@@ -83,12 +83,20 @@ body{padding-bottom:68px}
 <p class="status">音声はこのページを開いている端末ごとに有効化が必要です。ミュート中も画面の速報・結果は更新されます。</p>
 </section>
 </div>
-<footer class="hint" style="margin-top:24px;border-top:1px solid var(--line);padding-top:16px">MEIGEN LIVE — リアルタイム速報システム</footer>
+
+<section class="panel" id="radioListener">
+<h2>MEIGEN RADIO — 音声ライブ</h2>
+<p class="status" id="radioLiveStatus">配信状況を確認しています...</p>
+<audio id="radioAudio" autoplay playsinline controls style="width:100%;margin:10px 0"></audio>
+<div class="controls"><button class="btn primary" id="radioJoin" type="button" disabled>ラジオに参加する</button><button class="btn" id="radioLeave" type="button" disabled>退出</button></div>
+<p class="status">音が出ない場合は、参加後にプレーヤーの再生ボタンを押してください。</p>
+</section>
+\n<footer class="hint" style="margin-top:24px;border-top:1px solid var(--line);padding-top:16px">MEIGEN LIVE — リアルタイム速報システム</footer>
 </main>
 <script type="module">
 import{initializeApp}from"https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
 import{getAuth,signInAnonymously,GoogleAuthProvider,signInWithPopup}from"https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
-import{getFirestore,collection,onSnapshot,query,orderBy,limit,doc,setDoc,serverTimestamp}from"https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
+import{getFirestore,collection,onSnapshot,query,orderBy,limit,doc,setDoc,serverTimestamp,addDoc,updateDoc,deleteDoc}from"https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
 const firebaseConfig={apiKey:"AIzaSyDAYvEyrmT7UNuiKENh0u5pk3gpCsEpQPM",authDomain:"meigen-fd06c.firebaseapp.com",projectId:"meigen-fd06c",storageBucket:"meigen-fd06c.firebasestorage.app",messagingSenderId:"383479604993",appId:"1:383479604993:web:999a260975b9e95aa9dd00",measurementId:"G-PL22D34BH5"};
 const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app),$=id=>document.getElementById(id);
 const baseQuotes=[
@@ -277,6 +285,48 @@ auth.onAuthStateChanged(user=>{
  if(user){refreshAdmin(user);watchBroadcast()}
 });
 try{if(!auth.currentUser)await signInAnonymously(auth)}catch(e){$("connection").textContent="認証エラー";$("broadcastStatus").textContent="ログインできません："+(e.code||e.message);console.error(e)}
-</script>
+
+/* MEIGEN RADIO listener */
+const listenerRtcConfig={iceServers:[{urls:"stun:stun.l.google.com:19302"},{urls:"stun:stun1.l.google.com:19302"}]};
+let listenerPc=null,listenerSessionRef=null,listenerUnsubs=[],roomActive=false;
+const listenerRoomRef=doc(db,"radioRooms","current");
+function radioLiveStatus(t){$("radioLiveStatus").textContent=t}
+onSnapshot(listenerRoomRef,snap=>{
+ roomActive=!!snap.exists()&&snap.data().active===true;
+ radioLiveStatus(roomActive?"配信中です。参加ボタンを押してください。":"現在ラジオは配信していません。");
+ $("radioJoin").disabled=!roomActive||!auth.currentUser;
+});
+$("radioJoin").addEventListener("click",async()=>{
+ if(!roomActive||!auth.currentUser)return;
+ $("radioJoin").disabled=true;
+ try{
+  listenerPc=new RTCPeerConnection(listenerRtcConfig);
+  listenerPc.ontrack=e=>{ $("radioAudio").srcObject=e.streams[0];$("radioAudio").play().catch(()=>radioLiveStatus("プレーヤーの再生ボタンを押してください。")) };
+  listenerPc.onconnectionstatechange=()=>radioLiveStatus("接続状態："+listenerPc.connectionState);
+  listenerSessionRef=doc(collection(listenerRoomRef,"sessions"));
+  await setDoc(listenerSessionRef,{listenerUid:auth.currentUser.uid,createdAt:serverTimestamp()});
+  const hostCandidates=onSnapshot(collection(listenerSessionRef,"hostCandidates"),snap=>snap.docChanges().forEach(async ch=>{if(ch.type==="added")try{await listenerPc.addIceCandidate(new RTCIceCandidate(ch.doc.data()))}catch(e){console.warn(e)}}));
+  listenerUnsubs.push(hostCandidates);
+  listenerPc.onicecandidate=async e=>{if(e.candidate)try{await addDoc(collection(listenerSessionRef,"listenerCandidates"),e.candidate.toJSON())}catch(err){console.warn(err)}};
+  const offerWatch=onSnapshot(listenerSessionRef,async snap=>{
+   const d=snap.data();if(!d)return;
+   if(d.offer&&!listenerPc.currentRemoteDescription){
+    await listenerPc.setRemoteDescription(new RTCSessionDescription(d.offer));
+    const answer=await listenerPc.createAnswer();await listenerPc.setLocalDescription(answer);
+    await updateDoc(listenerSessionRef,{answer:{type:answer.type,sdp:answer.sdp}});
+   }
+  });
+  listenerUnsubs.push(offerWatch);
+  $("radioLeave").disabled=false;radioLiveStatus("配信者へ接続しています...");
+ }catch(e){radioLiveStatus("参加できません："+(e.code||e.message));$("radioJoin").disabled=false}
+});
+$("radioLeave").addEventListener("click",async()=>{
+ listenerUnsubs.forEach(u=>u());listenerUnsubs=[];
+ listenerPc?.close();listenerPc=null;
+ if(listenerSessionRef)try{await deleteDoc(listenerSessionRef)}catch(e){}
+ listenerSessionRef=null;$("radioAudio").srcObject=null;$("radioLeave").disabled=true;$("radioJoin").disabled=!roomActive;
+ radioLiveStatus(roomActive?"退出しました。":"現在ラジオは配信していません。");
+});
+\n</script>
 </body>
 </html>
