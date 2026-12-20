@@ -40,22 +40,15 @@ h1{font-size:clamp(2rem,8vw,4rem);letter-spacing:-.06em;margin:8px 0}.lead{color
 body{padding-bottom:68px}
 
 
-/* RADIO audience visual refresh */
-:root{--bg:#070d18;--panel:#101c30;--line:#263852;--text:#edf5ff;--muted:#9aacc4;--gold:#73d9ff;--green:#31c7a0}
-body{background:radial-gradient(ellipse at 50% -10%,#174c70 0,transparent 40%),radial-gradient(circle at 95% 35%,#38256a44,transparent 30%),#070d18}
-.live-head{border-color:#27658a;background:linear-gradient(110deg,#0d3047,#102b35);box-shadow:0 12px 35px #0004}
-.dot{background:#ff4c75;box-shadow:0 0 14px #ff4c75}
-.panel{border-color:#263e5d;background:linear-gradient(145deg,#14243b,#0c1729);box-shadow:0 14px 38px #0004}
-.panel h2{color:#a8eaff;letter-spacing:.025em}
-#radioListener{position:relative;overflow:hidden;border:1px solid #278bb5;border-radius:22px;background:radial-gradient(ellipse at 80% 0%,#12658b66,transparent 52%),linear-gradient(145deg,#102f49,#0a1729);box-shadow:0 0 0 1px #37b8ec22,0 18px 50px #0006;padding:24px}
-#radioListener:before{content:'MEIGEN RADIO / LIVE AUDIO';display:block;color:#73d9ff;font-size:.7rem;font-weight:950;letter-spacing:.22em;margin-bottom:12px}
-#radioListener h2{font-size:1.35rem;color:#e9f8ff}
-#radioLiveStatus{padding:12px 14px;border-radius:12px;background:#071522;border:1px solid #24435d;color:#bceeff;font-weight:800}
-#radioAudio{width:100%;height:48px;accent-color:#73d9ff;filter:drop-shadow(0 5px 12px #0005)}
-#radioJoin{min-height:50px;padding:12px 24px;background:linear-gradient(135deg,#72e5ff,#318acb);border:1px solid #a5efff;color:#061523;font-weight:950;box-shadow:0 7px 24px #35b9ec33}
-#radioLeave{min-height:50px;border-color:#8b455a;background:#341d2b;color:#ffdce5}
-.btn{border-radius:12px}.field{border-radius:12px}
-@media(max-width:760px){#radioListener{padding:19px}}
+/* 音声ライブ欄だけのデザイン */
+#radioListener{position:relative;overflow:hidden;border:1px solid #39708a;border-radius:20px;background:radial-gradient(ellipse at 85% 0%,#28647a33,transparent 55%),linear-gradient(145deg,#1c302b,#142331);box-shadow:0 10px 28px #0003;padding:22px}
+#radioListener:before{content:'MEIGEN RADIO / LIVE AUDIO';display:block;color:#73d9ff;font-size:.7rem;font-weight:950;letter-spacing:.2em;margin-bottom:10px}
+#radioListener h2{font-size:1.2rem;color:var(--gold)}
+#radioListener #radioLiveStatus{padding:12px 14px;border-radius:12px;background:#101b1b;border:1px solid #34564a;color:#bceeff;font-weight:800}
+#radioListener #radioAudio{width:100%;height:48px;accent-color:#73d9ff}
+#radioListener #radioJoin{min-height:48px;padding:11px 22px;background:linear-gradient(135deg,#d7b65d,#a77b2e);border:1px solid #e4c56e;color:#241b0d;font-weight:850}
+#radioListener #radioLeave{min-height:48px;border-color:#8b5555;background:#3b2529;color:#ffdce5}
+@media(max-width:760px){#radioListener{padding:18px}}
 </style>
 </head>
 <body>
