@@ -26,6 +26,19 @@ h1{font-size:clamp(2rem,8vw,4rem);letter-spacing:-.06em;margin:8px 0}.lead{color
 .broadcast-bar.active{display:block;animation:pop .35s ease-out}.broadcast-label{font-size:.7rem;font-weight:950;letter-spacing:.18em;color:#f4d77a;margin-bottom:5px}.broadcast-text{font-size:clamp(1.05rem,3vw,1.45rem);font-weight:850;line-height:1.55;overflow-wrap:anywhere}.broadcast-controls{display:flex;gap:9px;flex-wrap:wrap;margin-top:10px}
 .admin-broadcast{margin-top:14px;padding:14px;border:1px dashed #98783e;border-radius:14px}.admin-broadcast[hidden]{display:none}.admin-broadcast textarea{width:100%;min-height:85px;padding:11px;border:1px solid var(--line);border-radius:12px;background:#111c1b;color:var(--text);font:inherit;resize:vertical}
 @media(max-width:760px){.layout{grid-template-columns:1fr}.feed{height:270px}.clock{font-size:1rem}}
+
+/* 全視聴者向け速報テロップ */
+.broadcast-bar.active{display:none}
+.live-ticker{display:none;position:fixed;z-index:50;left:0;right:0;bottom:0;height:54px;background:linear-gradient(90deg,#7f1d1d,#b91c1c 48%,#7f1d1d);border-top:2px solid #f4d77a;box-shadow:0 -8px 28px #0008;overflow:hidden;align-items:center}
+.live-ticker.active{display:flex}
+.ticker-label{height:100%;display:flex;align-items:center;gap:7px;padding:0 17px;background:#f4d77a;color:#271b0b;font-weight:950;white-space:nowrap;flex:none}
+.ticker-track{min-width:0;overflow:hidden;flex:1}
+.ticker-runner{display:flex;width:max-content;align-items:center;animation:ticker-scroll 24s linear infinite}
+.ticker-message{padding-left:42px;padding-right:42px;color:#fff;font-weight:850;font-size:1rem;white-space:nowrap}
+@keyframes ticker-scroll{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+@media(prefers-reduced-motion:reduce){.ticker-runner{animation:none;transform:none}}
+body{padding-bottom:68px}
+
 </style>
 </head>
 <body>
@@ -36,6 +49,7 @@ h1{font-size:clamp(2rem,8vw,4rem);letter-spacing:-.06em;margin:8px 0}.lead{color
 <p class="lead">投票速報・順位変動・みんなのコメントをリアルタイムでお届け。</p>
 <section class="live-head"><div class="live-dot"><span class="dot"></span> ON AIR</div><div><span class="status">現在時刻</span> <span class="clock" id="clock">--:--:--</span></div><div class="status" id="connection">接続中...</div></section>
 <section class="broadcast-bar" id="broadcastBar" aria-live="assertive"><div class="broadcast-label">● LIVE ANNOUNCEMENT</div><div class="broadcast-text" id="broadcastText"></div><div class="broadcast-controls"><button class="btn" id="readBroadcast" type="button">もう一度読み上げ</button></div></section>
+<section class="live-ticker" id="liveTicker" aria-live="polite" aria-label="ライブ速報テロップ"><div class="ticker-label">● 速報</div><div class="ticker-track"><div class="ticker-runner" id="tickerRunner"><span class="ticker-message" id="tickerMessage"></span><span class="ticker-message" id="tickerMessageCopy" aria-hidden="true"></span></div></div></section>
 <div class="layout">
 <section class="panel">
 <h2>✦ LIVE RANKING — 投票結果</h2>
@@ -62,9 +76,9 @@ h1{font-size:clamp(2rem,8vw,4rem);letter-spacing:-.06em;margin:8px 0}.lead{color
 </section>
 <section class="panel">
 <h2>✦ BROADCAST INFO</h2>
-<p class="status">管理者はここから全視聴者へリアルタイムアナウンスを配信できます。</p>
+<p class="status">管理者が配信した文章は、全視聴者の画面下にニュース速報テロップとして流れます。</p>
 <div class="controls"><button class="btn" id="adminLogin" type="button">管理者ログイン</button><span class="status" id="adminState">管理者未ログイン</span></div>
-<div class="admin-broadcast" id="adminBroadcast" hidden><label class="status" for="broadcastInput">配信する文章</label><textarea id="broadcastInput" maxlength="300" placeholder="例：ただいま順位が大きく変動しました！"></textarea><div class="controls"><button class="btn primary" id="startBroadcast" type="button">アナウンスを配信</button><button class="btn" id="endBroadcast" type="button">配信終了</button></div><p class="status" id="broadcastStatus" aria-live="polite"></p></div>
+<div class="admin-broadcast" id="adminBroadcast" hidden><label class="status" for="broadcastInput">テロップに流す文章</label><textarea id="broadcastInput" maxlength="300" placeholder="例：ただいま順位が大きく変動しました！"></textarea><p class="status">公開すると、全員の画面下に赤い速報テロップが横に流れます。</p><div class="controls"><button class="btn primary" id="startBroadcast" type="button">アナウンスを配信</button><button class="btn" id="endBroadcast" type="button">配信終了</button></div><p class="status" id="broadcastStatus" aria-live="polite"></p></div>
 <p class="status">投票数と順位はFirebaseから自動更新されます。投票が入ると速報の吹き出しと音声アナウンスが流れます。</p>
 <p class="status">音声はこのページを開いている端末ごとに有効化が必要です。ミュート中も画面の速報・結果は更新されます。</p>
 </section>
@@ -88,8 +102,11 @@ let currentBroadcast="",quotes=[],counts=new Map(),unsubs=[],firstSnapshots=0,re
 
 function showBroadcast(text,active,shouldSpeak=false){
  currentBroadcast=active?(text||""):"";
- $("broadcastBar").classList.toggle("active",!!currentBroadcast);
+ $("broadcastBar").classList.remove("active");
  $("broadcastText").textContent=currentBroadcast;
+ $("liveTicker").classList.toggle("active",!!currentBroadcast);
+ $("tickerMessage").textContent=currentBroadcast;
+ $("tickerMessageCopy").textContent=currentBroadcast;
  if(currentBroadcast&&shouldSpeak&&audioEnabled&&!muted){tone("rank");setTimeout(()=>say(currentBroadcast),220)}
 }
 let broadcastListenerStarted=false;
