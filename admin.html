@@ -3,24 +3,23 @@
 <style>
 :root{color-scheme:dark;--bg:#101b1b;--line:#34564a;--text:#f5f4e9;--muted:#b8c9bc;--gold:#e7c66d}*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 12% 0%,#713b3b55,transparent 38%),radial-gradient(ellipse at 90% 12%,#2f765544,transparent 34%),var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Noto Sans JP",sans-serif}main{width:min(720px,calc(100% - 32px));margin:auto;padding:48px 0 80px}a{color:var(--gold)}.eyebrow{color:var(--gold);font-size:.75rem;letter-spacing:.2em;font-weight:800}h1{font-size:clamp(2.4rem,9vw,4rem);margin:10px 0}.muted{color:var(--muted);font-size:.88rem;line-height:1.7}.panel{margin-top:22px;padding:22px;border:1px solid var(--line);border-radius:18px;background:#192b28dd}label{display:block;margin:16px 0 7px;color:var(--muted);font-size:.85rem}input,textarea{width:100%;padding:13px 14px;border:1px solid var(--line);border-radius:12px;background:#111d1b;color:var(--text);font:inherit}textarea{min-height:110px;resize:vertical}button{border:1px solid #a88a4b;border-radius:999px;padding:11px 17px;background:linear-gradient(135deg,#d7b65d,#a77b2e);color:#241b0d;font:inherit;font-weight:800;cursor:pointer}button:disabled{opacity:.5;cursor:wait}.secondary{background:transparent;color:var(--text);border-color:var(--line)}.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:16px}#status{min-height:1.5em;color:var(--gold);font-size:.85rem;margin-top:12px}.quote-item{padding:14px 0;border-top:1px solid var(--line);display:flex;justify-content:space-between;gap:12px;align-items:center}.quote-item p{margin:0;line-height:1.6;overflow-wrap:anywhere}.quote-item small{display:block;color:var(--gold);margin-top:5px}.delete{background:transparent;color:#f3aaaa;border-color:#8b5555;padding:7px 12px;font-size:.8rem;flex:none}#app[hidden],#loginPanel[hidden]{display:none}
 
-/* CONTROL ROOM visual refresh */
-:root{--bg:#070d18;--line:#263852;--text:#edf5ff;--muted:#9aacc4;--gold:#73d9ff;--panel:#101c30}
-body{background:radial-gradient(ellipse at 50% -15%,#174c70 0,transparent 42%),radial-gradient(circle at 90% 20%,#38256a55,transparent 30%),#070d18}
-main{width:min(1120px,calc(100% - 30px));padding:30px 0 70px}
-.eyebrow{color:#73d9ff;letter-spacing:.24em}
-h1{font-size:clamp(2rem,6vw,3.4rem);letter-spacing:.04em}
-.panel{position:relative;overflow:hidden;margin-top:18px;padding:22px;border:1px solid #2b4564;border-radius:18px;background:linear-gradient(145deg,#13243b,#0c1628);box-shadow:0 14px 38px #0005}
-.panel h2{color:#a8eaff;letter-spacing:.03em}
-#radioPanel{border-color:#277ca2;background:radial-gradient(ellipse at 90% 0%,#145b7955,transparent 48%),linear-gradient(145deg,#102c43,#0a1729);box-shadow:0 0 0 1px #2b8bb533,0 18px 55px #0007}
-#radioPanel:before{content:'BROADCAST CONTROL';display:block;color:#73d9ff;font-size:.68rem;font-weight:900;letter-spacing:.24em;margin-bottom:10px}
-#radioPanel h2{font-size:1.45rem}
-#radioStart,#radioStop{min-height:48px;padding:12px 24px;border-radius:12px;letter-spacing:.04em}
-#radioStart{background:linear-gradient(135deg,#72e5ff,#318acb);border:1px solid #a5efff;color:#061523;box-shadow:0 7px 24px #35b9ec33}
-#radioStop{background:#341d2b;border-color:#8b455a;color:#ffdce5}
-#radioStatus{padding:13px 15px;border-radius:12px;background:#071522;border:1px solid #24435d;color:#bceeff;font-weight:750}
-#radioListeners{font-size:1.1rem;font-weight:900;color:#73d9ff;font-variant-numeric:tabular-nums}
-button{transition:filter .18s,transform .18s}button:not(:disabled):active{transform:scale(.98)}
-@media(min-width:850px){#app{display:grid;grid-template-columns:1fr 1fr;gap:4px 18px}#radioPanel{grid-column:1/-1;grid-row:1}#app>.panel{min-width:0}}
+/* 音声ライブ操作盤のみの追加デザイン */
+#radioPanel{border:1px solid #39708a;background:linear-gradient(145deg,#172b36,#14231f);box-shadow:0 8px 24px #0002}
+#radioPanel h2{letter-spacing:.03em}
+#radioPanel .radio-meter-wrap{margin:18px 0 12px;padding:16px;border:1px solid #34564a;border-radius:14px;background:#0d1918}
+#radioPanel .radio-meter-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px}
+#radioPanel .radio-meter-label{font-size:.76rem;font-weight:800;letter-spacing:.12em;color:var(--muted)}
+#radioPanel #radioLevelValue{font-size:1.6rem;font-weight:850;font-variant-numeric:tabular-nums;color:#8ee0b8}
+#radioPanel .radio-meter{display:grid;grid-template-columns:repeat(24,minmax(0,1fr));gap:4px;align-items:end;height:38px}
+#radioPanel .radio-meter span{height:100%;border-radius:3px;background:#30463d;opacity:.55;transition:background .08s,opacity .08s}
+#radioPanel .radio-meter span.active{opacity:1;background:#54d69a}
+#radioPanel .radio-meter span.warn{background:#e7c66d}
+#radioPanel .radio-meter span.peak{background:#e87969}
+#radioPanel #radioLevelHint{font-size:.8rem;color:var(--muted);margin-top:10px;min-height:1.2em}
+#radioPanel .radio-console-row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+#radioPanel #radioListeners{font-weight:800;color:var(--gold)}
+#radioPanel #radioMute{background:transparent;color:var(--text);border:1px solid var(--line);border-radius:10px}
+#radioPanel #radioMute[aria-pressed="true"]{background:#512d32;border-color:#a65c62;color:#ffd9d9}
 </style></head><body><main>
 <div class="eyebrow">✦ MEIGEN. / PRIVATE ✦</div><h1>ADMIN STUDIO<span style="color:var(--gold)">.</span></h1><p class="muted">管理者専用の名言投稿室。ここで公開した名言は、MEIGENのトップページに自動で追加されます。</p>
 <section class="panel" id="loginPanel"><h2>管理者ログイン</h2><p class="muted">登録された管理者アカウントでログインしてください。</p><button id="login" type="button">Googleでログイン</button><p id="loginStatus" class="muted" role="status" aria-live="polite"></p></section>
@@ -39,7 +38,12 @@ button{transition:filter .18s,transform .18s}button:not(:disabled):active{transf
 <button id="radioStop" class="secondary" type="button">配信終了</button>
 </div>
 <p id="radioStatus" role="status" aria-live="polite" class="muted">配信していません。</p>
-<p id="radioListeners" class="muted">接続リスナー：0人</p>
+<div class="radio-meter-wrap">
+ <div class="radio-meter-head"><span class="radio-meter-label">MICROPHONE INPUT LEVEL</span><strong id="radioLevelValue">0%</strong></div>
+ <div id="radioLevelMeter" class="radio-meter" role="meter" aria-label="マイク入力音量" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
+ <div id="radioLevelHint" aria-live="polite">配信を開始するとマイク音量をリアルタイム表示します。</div>
+</div>
+<div class="radio-console-row"><p id="radioListeners" class="muted">接続リスナー：0人</p><button id="radioMute" type="button" aria-pressed="false" disabled>マイク ミュート</button></div>
 </section></div>
 <p class="muted" style="margin-top:24px"><a href="./">← MEIGENトップへ戻る</a></p></main>
 <script type="module">
@@ -139,6 +143,54 @@ async function loadMonthlyRanking(){
 /* MEIGEN RADIO: WebRTC audio mesh + Firestore signaling */
 const radioConfig={iceServers:[{urls:"stun:stun.l.google.com:19302"},{urls:"stun:stun1.l.google.com:19302"}]};
 let radioMic=null,radioPeers=new Map(),radioSessionUnsub=null,radioRoomUnsub=null;
+let radioAudioContext=null,radioAnalyser=null,radioMeterFrame=0,radioMeterData=null,radioMuted=false;
+const radioMeterBars=[...document.querySelectorAll("#radioLevelMeter span")];
+const radioLevelValue=document.getElementById("radioLevelValue");
+const radioLevelHint=document.getElementById("radioLevelHint");
+const radioMuteButton=document.getElementById("radioMute");
+function stopRadioMeter(){
+ if(radioMeterFrame)cancelAnimationFrame(radioMeterFrame);
+ radioMeterFrame=0;
+ if(radioAudioContext){radioAudioContext.close().catch(()=>{});radioAudioContext=null}
+ radioAnalyser=null;radioMeterData=null;
+ radioMeterBars.forEach(bar=>bar.className="");
+ radioLevelValue.textContent="0%";
+ document.getElementById("radioLevelMeter").setAttribute("aria-valuenow","0");
+ radioLevelHint.textContent="配信を開始するとマイク音量をリアルタイム表示します。";
+ radioMuteButton.disabled=true;radioMuteButton.setAttribute("aria-pressed","false");radioMuteButton.textContent="マイク ミュート";radioMuted=false;
+}
+async function startRadioMeter(stream){
+ stopRadioMeter();
+ const AudioContextClass=window.AudioContext||window.webkitAudioContext;
+ if(!AudioContextClass){radioLevelHint.textContent="このブラウザでは音量メーターを利用できません。";return}
+ radioAudioContext=new AudioContextClass();
+ await radioAudioContext.resume();
+ radioAnalyser=radioAudioContext.createAnalyser();radioAnalyser.fftSize=1024;
+ radioMeterData=new Uint8Array(radioAnalyser.fftSize);
+ radioAudioContext.createMediaStreamSource(stream).connect(radioAnalyser);
+ radioMuteButton.disabled=false;
+ const draw=()=>{
+  if(!radioAnalyser||!radioMeterData)return;
+  radioAnalyser.getByteTimeDomainData(radioMeterData);
+  let sum=0;for(const sample of radioMeterData){const v=(sample-128)/128;sum+=v*v}
+  const rms=Math.sqrt(sum/radioMeterData.length);
+  const level=Math.min(100,Math.round(rms*220));
+  const lit=Math.round(level/100*radioMeterBars.length);
+  radioLevelValue.textContent=level+"%";
+  document.getElementById("radioLevelMeter").setAttribute("aria-valuenow",String(level));
+  radioMeterBars.forEach((bar,i)=>{bar.className=i<lit?(i>=20?"peak":i>=16?"warn":"active"):""});
+  radioLevelHint.textContent=radioMuted?"マイクはミュート中です。":level<3?"音声を検知していません。マイクとの距離や入力設定を確認してください。":level>82?"入力が大きめです。少しマイクから離れてください。":"マイク入力を検知しています。";
+  radioMeterFrame=requestAnimationFrame(draw);
+ };
+ draw();
+}
+radioMuteButton.addEventListener("click",()=>{
+ if(!radioMic)return;
+ radioMuted=!radioMuted;radioMic.getAudioTracks().forEach(track=>track.enabled=!radioMuted);
+ radioMuteButton.setAttribute("aria-pressed",String(radioMuted));
+ radioMuteButton.textContent=radioMuted?"ミュート解除":"マイク ミュート";
+ radioLevelHint.textContent=radioMuted?"マイクはミュート中です。":"マイク入力を再開しました。";
+});
 const radioRoomRef=doc(db,"radioRooms","current");
 function radioStatus(t){const el=document.getElementById("radioStatus");if(el)el.textContent=t}
 function updateRadioListenerCount(){const el=document.getElementById("radioListeners");if(el)el.textContent="接続リスナー："+[...radioPeers.values()].filter(p=>p.pc.connectionState==="connected").length+"人"}
@@ -161,20 +213,21 @@ document.getElementById("radioStart").addEventListener("click",async()=>{
  const btn=document.getElementById("radioStart");btn.disabled=true;
  try{
   radioMic=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true},video:false});
+  await startRadioMeter(radioMic);
   await setDoc(radioRoomRef,{active:true,hostUid:auth.currentUser.uid,startedAt:serverTimestamp()});
   radioSessionUnsub=onSnapshot(collection(radioRoomRef,"sessions"),snap=>{
    snap.docChanges().forEach(ch=>{if(ch.type==="added")connectRadioListener(ch.doc)});
    updateRadioListenerCount();
   },e=>radioStatus("接続監視エラー："+e.message));
   radioStatus("配信中。マイクに話してください。");
- }catch(e){radioMic?.getTracks().forEach(t=>t.stop());radioMic=null;radioStatus("開始できません："+(e.name==="NotAllowedError"?"マイクの使用を許可してください。":e.message))}
+ }catch(e){radioMic?.getTracks().forEach(t=>t.stop());radioMic=null;stopRadioMeter();radioStatus("開始できません："+(e.name==="NotAllowedError"?"マイクの使用を許可してください。":e.message))}
  finally{btn.disabled=false}
 });
 document.getElementById("radioStop").addEventListener("click",async()=>{
  if(!isAdmin(auth.currentUser))return;
  radioSessionUnsub?.();radioSessionUnsub=null;
  radioPeers.forEach((_,id)=>closeRadioPeer(id));
- radioMic?.getTracks().forEach(t=>t.stop());radioMic=null;
+ radioMic?.getTracks().forEach(t=>t.stop());radioMic=null;stopRadioMeter();
  try{await setDoc(radioRoomRef,{active:false,hostUid:auth.currentUser.uid,startedAt:serverTimestamp()});radioStatus("配信を終了しました。");document.getElementById("radioListeners").textContent="接続リスナー：0人"}
  catch(e){radioStatus("終了処理エラー："+e.message)}
 });
