@@ -75,7 +75,7 @@ const baseQuotes=[
 ["はるひと","明日何時集合だってよ！"],["はるひと","リンゴジュースを搾り取る"],["はるひと","エロい君も大好きだよ"],["かい","英語教室って遊べるの？校庭とかで"],["白石","1個2個3個うんこ✨"],["るな","俺ん家の天井の高さ250mなのね"],["るな","限界を超えてこそが実力"],["カボチャ","ゴマが脂質？"],["そら","シャー芯の芯"],["そら","1人で〇る"],["あいく","人生は短い。でも幸せはたくさん"]
 ];
 const releaseAt=new Date("2026-12-16T20:00:00+09:00"),releaseQuote=["まきこ","オオと待て"];
-let quotes=[],counts=new Map(),unsubs=[],firstSnapshots=0,ready=false,audioEnabled=false,muted=false,audioContext=null,lastRanks=new Map(),seenVoteCounts=new Map(),voiceList=[];
+let quotes=[],counts=new Map(),unsubs=[],firstSnapshots=0,ready=false,audioEnabled=false,muted=false,audioContext=null,lastRanks=new Map(),chatInitialized=false;
 function updateClock(){$("clock").textContent=new Date().toLocaleTimeString("ja-JP",{hour:"2-digit",minute:"2-digit",second:"2-digit"})}
 setInterval(updateClock,1000);updateClock();
 function addNotice(title,body,type=""){
@@ -180,10 +180,11 @@ onSnapshot(query(collection(db,"chatMessages"),orderBy("createdAt","desc"),limit
   const time=document.createElement("time");time.textContent=m.createdAt?.toDate?m.createdAt.toDate().toLocaleTimeString("ja-JP",{hour:"2-digit",minute:"2-digit"}):"送信直後";
   line.append(name,p,time);box.append(line);
  });
- if(snap.docChanges().some(x=>x.type==="added")&&snap.metadata.fromCache===false){
+ if(chatInitialized&&snap.docChanges().some(x=>x.type==="added")&&snap.metadata.fromCache===false){
   const newest=snap.docs[0]?.data();
   if(newest?.text){addNotice("新着コメント",(newest.displayName||"メンバー")+"：「"+newest.text+"」","chat");}
  }
+ chatInitialized=true;
 },error=>{$("chatList").textContent="コメントを読み込めません: "+(error.code||error.message);console.error(error)});
 $("enableAudio").addEventListener("click",async()=>{
  try{
