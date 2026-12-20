@@ -9,6 +9,8 @@
 <label for="author">作者・発言者</label><input id="author" maxlength="50" placeholder="例：あいく"><label for="quote">名言</label><textarea id="quote" maxlength="500" placeholder="名言を入力..."></textarea>
 <div class="row"><button id="publish" type="button">公開する</button><button class="secondary" id="preview" type="button">プレビュー</button></div><div id="previewBox" class="muted" hidden></div><div id="status" role="status" aria-live="polite"></div></section>
 <section class="panel"><h2>投稿履歴</h2><div id="history" class="muted">読み込み中...</div></section>
+
+<section class="panel" id="announcementPanel"><h2>サイト全体にアナウンス</h2><p class="muted">ここに入力して公開すると、トップページを開いている全員にリアルタイムで表示されます。</p><label for="announcementText">アナウンス内容</label><textarea id="announcementText" maxlength="300" placeholder="例：まもなく新しい名言を公開します！"></textarea><div class="row"><button id="publishAnnouncement" type="button">アナウンスを流す</button><span class="muted">最大300文字</span></div><div id="announcementStatus" class="muted" role="status" aria-live="polite"></div><h3>配信中・過去のアナウンス</h3><div id="announcementHistory" class="muted">読み込み中...</div></section>
 <section class="panel"><h2>月間投票ランキング</h2><p class="muted">選択した月に投票された名言を、票数順に表示します。</p><div class="row"><input id="rankingMonth" type="month" aria-label="ランキング対象月" style="max-width:210px"><button class="secondary" id="refreshRanking" type="button">ランキング更新</button></div><div id="rankingStatus" class="muted" style="margin-top:12px" aria-live="polite">読み込み待ち...</div><div id="rankingList"></div></section></div>
 <p class="muted" style="margin-top:24px"><a href="./">← MEIGENトップへ戻る</a></p></main>
 <script type="module">
@@ -21,10 +23,39 @@ const loginPanel=document.getElementById("loginPanel"),appPanel=document.getElem
 function isAdmin(user){return!!user&&user.email===ADMIN_EMAIL&&user.emailVerified}function setStatus(message){status.textContent=message}
 document.getElementById("login").addEventListener("click",async()=>{try{await signInWithPopup(auth,provider)}catch(e){setStatus("ログインできませんでした："+(e.code||e.message))}});
 document.getElementById("logout").addEventListener("click",()=>signOut(auth));
-onAuthStateChanged(auth,user=>{if(user&&!isAdmin(user)){loginPanel.hidden=false;appPanel.hidden=true;loginPanel.querySelector("p").textContent="このGoogleアカウントは管理者として登録されていません。";setStatus("管理者アカウントでログインしてください。");signOut(auth);return}loginPanel.hidden=!!user;appPanel.hidden=!user;if(user){document.getElementById("who").textContent="ログイン中："+user.email;loadHistory();loadMonthlyRanking()}});
+onAuthStateChanged(auth,user=>{if(user&&!isAdmin(user)){loginPanel.hidden=false;appPanel.hidden=true;loginPanel.querySelector("p").textContent="このGoogleアカウントは管理者として登録されていません。";setStatus("管理者アカウントでログインしてください。");signOut(auth);return}loginPanel.hidden=!!user;appPanel.hidden=!user;if(user){document.getElementById("who").textContent="ログイン中："+user.email;loadHistory();loadAnnouncements();loadMonthlyRanking()}});
 document.getElementById("preview").addEventListener("click",()=>{const author=document.getElementById("author").value.trim(),quote=document.getElementById("quote").value.trim(),box=document.getElementById("previewBox");if(!author||!quote){setStatus("作者と名言の両方を入力してください。");return}box.hidden=false;box.textContent="「"+quote+"」 — "+author});
 document.getElementById("publish").addEventListener("click",async()=>{if(!isAdmin(auth.currentUser)){setStatus("管理者ログインが必要です。");return}const author=document.getElementById("author").value.trim(),quote=document.getElementById("quote").value.trim(),button=document.getElementById("publish");if(!author||!quote){setStatus("作者と名言の両方を入力してください。");return}button.disabled=true;setStatus("公開しています...");try{await addDoc(collection(db,"communityQuotes"),{author,quote,createdAt:serverTimestamp(),createdBy:auth.currentUser.uid});document.getElementById("author").value="";document.getElementById("quote").value="";document.getElementById("previewBox").hidden=true;setStatus("公開しました。MEIGENトップページに反映されます。");await loadHistory()}catch(e){console.error(e);setStatus("公開できませんでした："+(e.code||e.message)+"。Firestoreルールを確認してください。")}finally{button.disabled=false}});
 async function loadHistory(){try{const snap=await getDocs(query(collection(db,"communityQuotes"),orderBy("createdAt","desc")));history.replaceChildren();if(snap.empty){history.textContent="まだ投稿はありません。";return}snap.forEach(s=>{const d=s.data(),item=document.createElement("div");item.className="quote-item";const content=document.createElement("div"),p=document.createElement("p"),small=document.createElement("small");p.textContent="「"+d.quote+"」";small.textContent="— "+d.author;content.append(p,small);const del=document.createElement("button");del.className="delete";del.textContent="削除";del.addEventListener("click",async()=>{if(!isAdmin(auth.currentUser)||!confirm("この名言を削除しますか？"))return;del.disabled=true;try{await deleteDoc(doc(db,"communityQuotes",s.id));await loadHistory();setStatus("削除しました。")}catch(e){del.disabled=false;setStatus("削除できませんでした："+(e.code||e.message))}});item.append(content,del);history.append(item)})}catch(e){console.error(e);history.textContent="履歴を読み込めません。Firestoreルールを確認してください。"}}
+
+
+const announcementStatus=document.getElementById("announcementStatus");
+document.getElementById("publishAnnouncement").addEventListener("click",async()=>{
+ const text=document.getElementById("announcementText").value.trim(),button=document.getElementById("publishAnnouncement");
+ if(!isAdmin(auth.currentUser)){announcementStatus.textContent="管理者ログインが必要です。";return}
+ if(!text){announcementStatus.textContent="アナウンス内容を入力してください。";return}
+ button.disabled=true;announcementStatus.textContent="配信しています...";
+ try{await addDoc(collection(db,"announcements"),{text,createdAt:serverTimestamp(),createdBy:auth.currentUser.uid});document.getElementById("announcementText").value="";announcementStatus.textContent="公開しました。サイトにリアルタイムで流れます。";await loadAnnouncements()}
+ catch(e){announcementStatus.textContent="配信できませんでした："+(e.code||e.message)}
+ finally{button.disabled=false}
+});
+async function loadAnnouncements(){
+ const box=document.getElementById("announcementHistory");
+ try{
+  const snap=await getDocs(query(collection(db,"announcements"),orderBy("createdAt","desc")));
+  box.replaceChildren();
+  if(snap.empty){box.textContent="まだアナウンスはありません。";return}
+  snap.forEach(s=>{
+   const d=s.data(),item=document.createElement("div");item.className="quote-item";
+   const p=document.createElement("p");p.textContent=d.text||"";
+   const small=document.createElement("small");small.textContent=d.createdAt?.toDate?d.createdAt.toDate().toLocaleString("ja-JP"):"配信日時";
+   const content=document.createElement("div");content.append(p,small);
+   const del=document.createElement("button");del.className="delete";del.textContent="削除";
+   del.addEventListener("click",async()=>{if(!isAdmin(auth.currentUser)||!confirm("このアナウンスを削除しますか？"))return;del.disabled=true;try{await deleteDoc(doc(db,"announcements",s.id));await loadAnnouncements();announcementStatus.textContent="削除しました。"}catch(e){del.disabled=false;announcementStatus.textContent="削除できませんでした："+(e.code||e.message)}});
+   item.append(content,del);box.append(item);
+  });
+ }catch(e){box.textContent="読み込めません："+(e.code||e.message)}
+}
 
 const baseQuotes=[
 ["かなた","16人でメンバー行くの？"],["かなた","カタカナの物って全部カタカナ？"],["かなた","名言（by びーわん）"],["かなた","ラーメンのスープスマホで飲んでそう"],["かなた","寿司フーフーして食べる"],["かなた","カエルが学校から帰る 下校下校（ゲコウ）"],
