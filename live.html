@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#101b1b">
+<title>MEIGEN LIVE — リアルタイム速報</title>
+<style>
+:root{color-scheme:dark;--bg:#101b1b;--panel:#192b28;--line:#34564a;--text:#f5f4e9;--muted:#b8c9bc;--gold:#e7c66d;--green:#2f7655}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 12% 0%,#b9474730,transparent 35%),radial-gradient(ellipse at 90% 12%,#2f765530,transparent 34%),var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Noto Sans JP",sans-serif}
+main{width:min(1120px,calc(100% - 28px));margin:auto;padding:24px 0 60px}
+a{color:var(--gold);text-decoration:none}.top{display:flex;justify-content:space-between;align-items:center;gap:12px}.brand{font-size:.72rem;letter-spacing:.2em;color:var(--gold);font-weight:900}
+h1{font-size:clamp(2rem,8vw,4rem);letter-spacing:-.06em;margin:8px 0}.lead{color:var(--muted);margin:0 0 20px}
+.live-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:14px 17px;border:1px solid #774b4b;border-radius:16px;background:linear-gradient(110deg,#682f343d,#183e2e88)}
+.live-dot{display:inline-flex;align-items:center;gap:8px;font-weight:900;letter-spacing:.12em}.dot{width:10px;height:10px;background:#ff5757;border-radius:50%;box-shadow:0 0 12px #ff5757;animation:pulse 1.3s infinite}@keyframes pulse{50%{opacity:.35}}
+.clock{font-variant-numeric:tabular-nums;font-size:1.2rem;font-weight:850}
+.layout{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(280px,.75fr);gap:16px;margin-top:16px}
+.panel{border:1px solid var(--line);border-radius:18px;background:linear-gradient(145deg,#1c302b,#171d30);padding:17px;min-width:0}
+.panel h2{margin:0 0 14px;font-size:1.05rem;color:var(--gold)}
+.results{display:grid;gap:10px}.result{display:grid;grid-template-columns:42px minmax(0,1fr) auto;align-items:center;gap:10px;padding:11px;border-radius:13px;background:#101b1b99;border:1px solid #34564a}.rank{font-weight:950;font-size:1.2rem;color:var(--gold);text-align:center}.result-name{font-weight:800;overflow-wrap:anywhere}.result-quote{font-size:.78rem;color:var(--muted);margin-top:3px;overflow-wrap:anywhere}.votes{font-weight:900;white-space:nowrap}
+.feed{height:360px;overflow:auto;display:flex;flex-direction:column;gap:10px;padding:2px}.notice{padding:11px 13px;border-radius:15px 15px 15px 4px;background:#243c32;border:1px solid #4b795c;animation:pop .25s ease-out}.notice.rank-change{background:#3c3420;border-color:#b7974d}.notice.chat{background:#202e3b;border-color:#48637d}.notice small{display:block;color:var(--muted);font-size:.68rem;margin-bottom:4px}.notice strong{line-height:1.55;overflow-wrap:anywhere}@keyframes pop{from{opacity:0;transform:translateY(7px) scale(.97)}to{opacity:1;transform:none}}
+.chat-list{height:300px;overflow:auto;display:flex;flex-direction:column;gap:9px}.chat-line{padding:9px 11px;border-radius:12px;background:#101b1b99;border:1px solid #34564a;overflow-wrap:anywhere}.chat-line b{color:var(--gold);font-size:.82rem}.chat-line p{margin:3px 0 0;line-height:1.5;white-space:pre-wrap}.chat-line time{display:block;text-align:right;color:var(--muted);font-size:.65rem}
+.controls{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin-top:14px}.btn,select,input{font:inherit}.btn{border:1px solid var(--line);border-radius:999px;padding:10px 14px;background:#203d31;color:var(--text);cursor:pointer}.btn.primary{background:linear-gradient(135deg,#d7b65d,#a77b2e);color:#241b0d;border-color:#e4c56e;font-weight:850}.btn:disabled{opacity:.5}.field{border:1px solid var(--line);border-radius:999px;padding:9px 12px;background:#111c1b;color:var(--text);max-width:100%}.status,.hint{color:var(--muted);font-size:.78rem;line-height:1.6}.status{margin-top:10px}.sound-note{padding:12px;border:1px dashed #92763e;border-radius:12px;color:var(--muted);font-size:.78rem;line-height:1.6;margin-top:12px}
+@media(max-width:760px){.layout{grid-template-columns:1fr}.feed{height:270px}.clock{font-size:1rem}}
+</style>
+</head>
+<body>
+<main>
+<div class="top"><a href="./">← MEIGENに戻る</a><span class="brand">MEIGEN BROADCAST</span></div>
+<div class="brand">✦ REALTIME VOTING SHOW ✦</div>
+<h1>MEIGEN LIVE<span style="color:var(--gold)">.</span></h1>
+<p class="lead">投票速報・順位変動・みんなのコメントをリアルタイムでお届け。</p>
+<section class="live-head"><div class="live-dot"><span class="dot"></span> ON AIR</div><div><span class="status">現在時刻</span> <span class="clock" id="clock">--:--:--</span></div><div class="status" id="connection">接続中...</div></section>
+<div class="layout">
+<section class="panel">
+<h2>✦ LIVE RANKING — 投票結果</h2>
+<div class="results" id="results"><p class="status">投票データを読み込んでいます...</p></div>
+<div class="controls">
+<button class="btn primary" id="enableAudio" type="button">音声・効果音を有効にする</button>
+<label class="status" for="voiceType">アナウンス</label>
+<select class="field" id="voiceType"><option value="female">女性の声</option><option value="male">男性の声</option></select>
+<label class="status" for="volume">音量</label><input id="volume" type="range" min="0" max="100" value="65" style="width:105px">
+<button class="btn" id="mute" type="button">ミュート</button>
+</div>
+<div class="sound-note" id="audioStatus">最初に「音声・効果音を有効にする」を押すと、ブラウザの音声読み上げと効果音を利用できます。端末によって選べる声は異なります。</div>
+<p class="status" id="dataStatus">投票情報を待っています。</p>
+</section>
+<section class="panel">
+<h2>✦ BREAKING NEWS — 速報</h2>
+<div class="feed" id="feed" aria-live="polite"><div class="notice"><small>MEIGEN LIVE</small><strong>まもなく速報をお届けします！</strong></div></div>
+</section>
+<section class="panel">
+<h2>✦ COMMUNITY CHAT — コメント</h2>
+<div class="chat-list" id="chatList"><p class="status">コメントを読み込んでいます...</p></div>
+<p class="hint">コメントはコミュニティページから投稿できます。</p>
+<a href="./community.html">チャットに参加する →</a>
+</section>
+<section class="panel">
+<h2>✦ BROADCAST INFO</h2>
+<p class="status">投票数と順位はFirebaseから自動更新されます。投票が入ると速報の吹き出しと音声アナウンスが流れます。</p>
+<p class="status">音声はこのページを開いている端末ごとに有効化が必要です。ミュート中も画面の速報・結果は更新されます。</p>
+</section>
+</div>
+<footer class="hint" style="margin-top:24px;border-top:1px solid var(--line);padding-top:16px">MEIGEN LIVE — リアルタイム速報システム</footer>
+</main>
+<script type="module">
+import{initializeApp}from"https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
+import{getAuth,signInAnonymously}from"https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
+import{getFirestore,collection,onSnapshot,query,orderBy,limit}from"https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
+const firebaseConfig={apiKey:"AIzaSyDAYvEyrmT7UNuiKENh0u5pk3gpCsEpQPM",authDomain:"meigen-fd06c.firebaseapp.com",projectId:"meigen-fd06c",storageBucket:"meigen-fd06c.firebasestorage.app",messagingSenderId:"383479604993",appId:"1:383479604993:web:999a260975b9e95aa9dd00",measurementId:"G-PL22D34BH5"};
+const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app),$=id=>document.getElementById(id);
+const baseQuotes=[
+["かなた","16人でメンバー行くの？"],["かなた","カタカナの物って全部カタカナ？"],["かなた","名言（by びーわん）"],["かなた","ラーメンのスープスマホで飲んでそう"],["かなた","寿司フーフーして食べる"],["かなた","カエルが学校から帰る 下校下校（ゲコウ）"],
+["あつと","チョコボールは食べれる"],["あつと","たんぽぽって綿毛になるんだよ✨"],["あつと","先生と1v1?"],["あつと","根っこがあるから葉がある"],["あつと","背骨おったら賠償金"],["あつと","黙レンコンチップス食う？"],["あつと","たまんげーな"],["あつと","こっちは時間ねぇんだよ、しね✨"],
+["はるひと","明日何時集合だってよ！"],["はるひと","リンゴジュースを搾り取る"],["はるひと","エロい君も大好きだよ"],["かい","英語教室って遊べるの？校庭とかで"],["白石","1個2個3個うんこ✨"],["るな","俺ん家の天井の高さ250mなのね"],["るな","限界を超えてこそが実力"],["カボチャ","ゴマが脂質？"],["そら","シャー芯の芯"],["そら","1人で〇る"],["あいく","人生は短い。でも幸せはたくさん"]
+];
+const releaseAt=new Date("2026-12-16T20:00:00+09:00"),releaseQuote=["まきこ","オオと待て"];
+let quotes=[],counts=new Map(),unsubs=[],firstSnapshots=0,ready=false,audioEnabled=false,muted=false,audioContext=null,lastRanks=new Map(),seenVoteCounts=new Map(),voiceList=[];
+function updateClock(){$("clock").textContent=new Date().toLocaleTimeString("ja-JP",{hour:"2-digit",minute:"2-digit",second:"2-digit"})}
+setInterval(updateClock,1000);updateClock();
+function addNotice(title,body,type=""){
+ const el=document.createElement("div");el.className="notice "+type;
+ const time=document.createElement("small");time.textContent=new Date().toLocaleTimeString("ja-JP",{hour:"2-digit",minute:"2-digit",second:"2-digit"})+" ／ "+title;
+ const strong=document.createElement("strong");strong.textContent=body;el.append(time,strong);$("feed").prepend(el);
+ while($("feed").children.length>35)$("feed").lastElementChild.remove();
+}
+function currentRows(){return quotes.map((q,i)=>({author:q[0],quote:q[1],votes:counts.get("q"+i)||0,index:i})).sort((a,b)=>b.votes-a.votes||a.index-b.index)}
+function render(){
+ const rows=currentRows(),box=$("results");box.replaceChildren();
+ rows.slice(0,8).forEach((item,i)=>{
+  const row=document.createElement("div");row.className="result";
+  const rank=document.createElement("div");rank.className="rank";rank.textContent=String(i+1).padStart(2,"0");
+  const body=document.createElement("div"),name=document.createElement("div"),quote=document.createElement("div"),votes=document.createElement("div");
+  name.className="result-name";name.textContent=item.author;quote.className="result-quote";quote.textContent="「"+item.quote+"」";votes.className="votes";votes.textContent=item.votes+"票";
+  body.append(name,quote);row.append(rank,body,votes);box.append(row);
+ });
+ $("dataStatus").textContent=ready?"リアルタイム更新中 ／ "+quotes.length+"件の名言を監視中":"投票データを同期しています...";
+}
+function say(text){
+ if(!audioEnabled||muted||!window.speechSynthesis)return;
+ window.speechSynthesis.cancel();
+ const utter=new SpeechSynthesisUtterance(text);utter.lang="ja-JP";utter.rate=1.08;utter.pitch=$("voiceType").value==="female"?1.18:.92;utter.volume=Number($("volume").value)/100;
+ const voices=window.speechSynthesis.getVoices().filter(v=>v.lang&&v.lang.toLowerCase().startsWith("ja"));
+ if(voices.length){
+  const female=voices.find(v=>/female|woman|kyoko|haruka|nanami/i.test(v.name));
+  const male=voices.find(v=>/male|man|ichiro|takumi|keita/i.test(v.name));
+  utter.voice=$("voiceType").value==="female"?(female||voices[0]):(male||voices.find(v=>v!==female)||voices[0]);
+ }
+ window.speechSynthesis.speak(utter);
+}
+function tone(kind="vote"){
+ if(!audioEnabled||muted)return;
+ try{
+  audioContext=audioContext||new(window.AudioContext||window.webkitAudioContext)();
+  if(audioContext.state==="suspended")audioContext.resume();
+  const now=audioContext.currentTime,osc=audioContext.createOscillator(),gain=audioContext.createGain();
+  osc.connect(gain);gain.connect(audioContext.destination);
+  const vol=Number($("volume").value)/100;
+  const freq=kind==="rank"?[660,880,1175]:[880,1175];
+  osc.type="sine";osc.frequency.setValueAtTime(freq[0],now);
+  if(freq[1])osc.frequency.setValueAtTime(freq[1],now+.11);
+  if(freq[2])osc.frequency.setValueAtTime(freq[2],now+.22);
+  gain.gain.setValueAtTime(.0001,now);gain.gain.exponentialRampToValueAtTime(.16*vol,now+.025);gain.gain.exponentialRampToValueAtTime(.0001,now+(kind==="rank"?.42:.24));
+  osc.start(now);osc.stop(now+(kind==="rank"?.44:.26));
+ }catch(e){console.warn("効果音を再生できません",e)}
+}
+function announceVote(item){
+ const msg=item.author+"の名言に1票入りました！";
+ addNotice("投票速報",msg);tone("vote");setTimeout(()=>say(msg),180);
+}
+function announceRank(item,rank){
+ const msg="順位が入れ替わりました！ "+item.author+"の名言が"+rank+"位です！";
+ addNotice("順位変動",msg,"rank-change");tone("rank");setTimeout(()=>say(msg),180);
+}
+function stopVotes(){unsubs.forEach(fn=>fn());unsubs=[];counts.clear();seenVoteCounts.clear();firstSnapshots=0;ready=false}
+function watchVotes(){
+ stopVotes();
+ quotes.forEach((item,i)=>{
+  const id="q"+i;
+  const unsub=onSnapshot(collection(db,"votes",id,"users"),snap=>{
+   const old=counts.get(id)||0,newCount=snap.size;counts.set(id,newCount);
+   if(firstSnapshots>=quotes.length){
+    if(newCount>old)announceVote(item);
+   }
+   firstSnapshots++;
+   if(firstSnapshots>=quotes.length&&!ready){ready=true;render();checkRanks(true);return}
+   render();
+   if(ready&&newCount>old)checkRanks(false);
+  },error=>{$("connection").textContent="投票データの読み込みエラー";$("dataStatus").textContent=error.code||error.message;console.error(error)});
+  unsubs.push(unsub);
+ });
+ if(!quotes.length){ready=true;render()}
+}
+function checkRanks(initial){
+ const rows=currentRows(),next=new Map(rows.map((x,i)=>[x.index,i+1]));
+ if(!initial){
+  for(const item of rows.slice(0,8)){
+   const before=lastRanks.get(item.index),after=next.get(item.index);
+   if(before&&after&&before!==after&&item.votes>0){announceRank(item,after);break}
+  }
+ }
+ lastRanks=next;
+}
+function rebuild(community){
+ quotes=[...baseQuotes,...community];
+ if(Date.now()>=releaseAt.getTime())quotes.push(releaseQuote);
+ watchVotes();
+}
+onSnapshot(query(collection(db,"communityQuotes"),orderBy("createdAt","asc")),snap=>{
+ const community=[];snap.forEach(d=>{const x=d.data();if(typeof x.author==="string"&&typeof x.quote==="string")community.push([x.author,x.quote])});
+ $("connection").textContent="Firebase接続中";rebuild(community);
+},error=>{$("connection").textContent="接続エラー";$("dataStatus").textContent="名言を読み込めません: "+(error.code||error.message);console.error(error)});
+onSnapshot(query(collection(db,"chatMessages"),orderBy("createdAt","desc"),limit(40)),snap=>{
+ const box=$("chatList");box.replaceChildren();
+ const docs=snap.docs.slice().reverse();
+ docs.forEach(d=>{
+  const m=d.data(),line=document.createElement("div");line.className="chat-line";
+  const name=document.createElement("b");name.textContent=(m.avatar||"")+" "+(m.displayName||"メンバー");
+  const p=document.createElement("p");p.textContent=m.text||"";
+  const time=document.createElement("time");time.textContent=m.createdAt?.toDate?m.createdAt.toDate().toLocaleTimeString("ja-JP",{hour:"2-digit",minute:"2-digit"}):"送信直後";
+  line.append(name,p,time);box.append(line);
+ });
+ if(snap.docChanges().some(x=>x.type==="added")&&snap.metadata.fromCache===false){
+  const newest=snap.docs[0]?.data();
+  if(newest?.text){addNotice("新着コメント",(newest.displayName||"メンバー")+"：「"+newest.text+"」","chat");}
+ }
+},error=>{$("chatList").textContent="コメントを読み込めません: "+(error.code||error.message);console.error(error)});
+$("enableAudio").addEventListener("click",async()=>{
+ try{
+  audioEnabled=true;muted=false;
+  if(window.speechSynthesis){window.speechSynthesis.getVoices();window.speechSynthesis.cancel()}
+  audioContext=audioContext||new(window.AudioContext||window.webkitAudioContext)();await audioContext.resume();
+  $("audioStatus").textContent="音声・効果音が有効です。投票速報を待っています。";
+  $("enableAudio").textContent="音声 有効";
+  tone("vote");setTimeout(()=>say("MEIGENライブへようこそ！投票速報をお届けします！"),300);
+ }catch(e){$("audioStatus").textContent="このブラウザでは音声を有効にできませんでした。"}
+});
+$("mute").addEventListener("click",()=>{
+ muted=!muted;$("mute").textContent=muted?"ミュート解除":"ミュート";
+ if(muted&&window.speechSynthesis)window.speechSynthesis.cancel();
+});
+try{await signInAnonymously(auth)}catch(e){$("connection").textContent="認証エラー";console.error(e)}
+</script>
+</body>
+</html>
