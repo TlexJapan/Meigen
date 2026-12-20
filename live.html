@@ -21,6 +21,10 @@ h1{font-size:clamp(2rem,8vw,4rem);letter-spacing:-.06em;margin:8px 0}.lead{color
 .feed{height:360px;overflow:auto;display:flex;flex-direction:column;gap:10px;padding:2px}.notice{padding:11px 13px;border-radius:15px 15px 15px 4px;background:#243c32;border:1px solid #4b795c;animation:pop .25s ease-out}.notice.rank-change{background:#3c3420;border-color:#b7974d}.notice.chat{background:#202e3b;border-color:#48637d}.notice small{display:block;color:var(--muted);font-size:.68rem;margin-bottom:4px}.notice strong{line-height:1.55;overflow-wrap:anywhere}@keyframes pop{from{opacity:0;transform:translateY(7px) scale(.97)}to{opacity:1;transform:none}}
 .chat-list{height:300px;overflow:auto;display:flex;flex-direction:column;gap:9px}.chat-line{padding:9px 11px;border-radius:12px;background:#101b1b99;border:1px solid #34564a;overflow-wrap:anywhere}.chat-line b{color:var(--gold);font-size:.82rem}.chat-line p{margin:3px 0 0;line-height:1.5;white-space:pre-wrap}.chat-line time{display:block;text-align:right;color:var(--muted);font-size:.65rem}
 .controls{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin-top:14px}.btn,select,input{font:inherit}.btn{border:1px solid var(--line);border-radius:999px;padding:10px 14px;background:#203d31;color:var(--text);cursor:pointer}.btn.primary{background:linear-gradient(135deg,#d7b65d,#a77b2e);color:#241b0d;border-color:#e4c56e;font-weight:850}.btn:disabled{opacity:.5}.field{border:1px solid var(--line);border-radius:999px;padding:9px 12px;background:#111c1b;color:var(--text);max-width:100%}.status,.hint{color:var(--muted);font-size:.78rem;line-height:1.6}.status{margin-top:10px}.sound-note{padding:12px;border:1px dashed #92763e;border-radius:12px;color:var(--muted);font-size:.78rem;line-height:1.6;margin-top:12px}
+
+.broadcast-bar{display:none;margin:16px 0;padding:16px 18px;border:1px solid #d4ae58;border-radius:15px;background:linear-gradient(100deg,#4b3519,#24513b);box-shadow:0 8px 28px #0005;overflow:hidden}
+.broadcast-bar.active{display:block;animation:pop .35s ease-out}.broadcast-label{font-size:.7rem;font-weight:950;letter-spacing:.18em;color:#f4d77a;margin-bottom:5px}.broadcast-text{font-size:clamp(1.05rem,3vw,1.45rem);font-weight:850;line-height:1.55;overflow-wrap:anywhere}.broadcast-controls{display:flex;gap:9px;flex-wrap:wrap;margin-top:10px}
+.admin-broadcast{margin-top:14px;padding:14px;border:1px dashed #98783e;border-radius:14px}.admin-broadcast[hidden]{display:none}.admin-broadcast textarea{width:100%;min-height:85px;padding:11px;border:1px solid var(--line);border-radius:12px;background:#111c1b;color:var(--text);font:inherit;resize:vertical}
 @media(max-width:760px){.layout{grid-template-columns:1fr}.feed{height:270px}.clock{font-size:1rem}}
 </style>
 </head>
@@ -31,6 +35,7 @@ h1{font-size:clamp(2rem,8vw,4rem);letter-spacing:-.06em;margin:8px 0}.lead{color
 <h1>MEIGEN LIVE<span style="color:var(--gold)">.</span></h1>
 <p class="lead">投票速報・順位変動・みんなのコメントをリアルタイムでお届け。</p>
 <section class="live-head"><div class="live-dot"><span class="dot"></span> ON AIR</div><div><span class="status">現在時刻</span> <span class="clock" id="clock">--:--:--</span></div><div class="status" id="connection">接続中...</div></section>
+<section class="broadcast-bar" id="broadcastBar" aria-live="assertive"><div class="broadcast-label">● LIVE ANNOUNCEMENT</div><div class="broadcast-text" id="broadcastText"></div><div class="broadcast-controls"><button class="btn" id="readBroadcast" type="button">もう一度読み上げ</button></div></section>
 <div class="layout">
 <section class="panel">
 <h2>✦ LIVE RANKING — 投票結果</h2>
@@ -57,6 +62,9 @@ h1{font-size:clamp(2rem,8vw,4rem);letter-spacing:-.06em;margin:8px 0}.lead{color
 </section>
 <section class="panel">
 <h2>✦ BROADCAST INFO</h2>
+<p class="status">管理者はここから全視聴者へリアルタイムアナウンスを配信できます。</p>
+<div class="controls"><button class="btn" id="adminLogin" type="button">管理者ログイン</button><span class="status" id="adminState">管理者未ログイン</span></div>
+<div class="admin-broadcast" id="adminBroadcast" hidden><label class="status" for="broadcastInput">配信する文章</label><textarea id="broadcastInput" maxlength="300" placeholder="例：ただいま順位が大きく変動しました！"></textarea><div class="controls"><button class="btn primary" id="startBroadcast" type="button">アナウンスを配信</button><button class="btn" id="endBroadcast" type="button">配信終了</button></div><p class="status" id="broadcastStatus" aria-live="polite"></p></div>
 <p class="status">投票数と順位はFirebaseから自動更新されます。投票が入ると速報の吹き出しと音声アナウンスが流れます。</p>
 <p class="status">音声はこのページを開いている端末ごとに有効化が必要です。ミュート中も画面の速報・結果は更新されます。</p>
 </section>
@@ -65,8 +73,8 @@ h1{font-size:clamp(2rem,8vw,4rem);letter-spacing:-.06em;margin:8px 0}.lead{color
 </main>
 <script type="module">
 import{initializeApp}from"https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
-import{getAuth,signInAnonymously}from"https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
-import{getFirestore,collection,onSnapshot,query,orderBy,limit}from"https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
+import{getAuth,signInAnonymously,GoogleAuthProvider,signInWithPopup}from"https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
+import{getFirestore,collection,onSnapshot,query,orderBy,limit,doc,setDoc,serverTimestamp}from"https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
 const firebaseConfig={apiKey:"AIzaSyDAYvEyrmT7UNuiKENh0u5pk3gpCsEpQPM",authDomain:"meigen-fd06c.firebaseapp.com",projectId:"meigen-fd06c",storageBucket:"meigen-fd06c.firebasestorage.app",messagingSenderId:"383479604993",appId:"1:383479604993:web:999a260975b9e95aa9dd00",measurementId:"G-PL22D34BH5"};
 const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app),$=id=>document.getElementById(id);
 const baseQuotes=[
@@ -75,7 +83,47 @@ const baseQuotes=[
 ["はるひと","明日何時集合だってよ！"],["はるひと","リンゴジュースを搾り取る"],["はるひと","エロい君も大好きだよ"],["かい","英語教室って遊べるの？校庭とかで"],["白石","1個2個3個うんこ✨"],["るな","俺ん家の天井の高さ250mなのね"],["るな","限界を超えてこそが実力"],["カボチャ","ゴマが脂質？"],["そら","シャー芯の芯"],["そら","1人で〇る"],["あいく","人生は短い。でも幸せはたくさん"]
 ];
 const releaseAt=new Date("2026-12-16T20:00:00+09:00"),releaseQuote=["まきこ","オオと待て"];
-let quotes=[],counts=new Map(),unsubs=[],firstSnapshots=0,ready=false,audioEnabled=false,muted=false,audioContext=null,lastRanks=new Map(),chatInitialized=false;
+const ADMIN_EMAIL="ruiasahi176@gmail.com",provider=new GoogleAuthProvider();
+let currentBroadcast="",quotes=[],counts=new Map(),unsubs=[],firstSnapshots=0,ready=false,audioEnabled=false,muted=false,audioContext=null,lastRanks=new Map(),chatInitialized=false;
+
+function showBroadcast(text,active,shouldSpeak=false){
+ currentBroadcast=active?(text||""):"";
+ $("broadcastBar").classList.toggle("active",!!currentBroadcast);
+ $("broadcastText").textContent=currentBroadcast;
+ if(currentBroadcast&&shouldSpeak&&audioEnabled&&!muted){tone("rank");setTimeout(()=>say(currentBroadcast),220)}
+}
+onSnapshot(doc(db,"liveAnnouncements","current"),snap=>{
+ if(!snap.exists()){showBroadcast("",false);return}
+ const d=snap.data();
+ const fresh=d.updatedAt?.toMillis&&d.updatedAt.toMillis()>Date.now()-8000;
+ showBroadcast(d.text,d.active===true,!!d.active&&!!fresh);
+},error=>console.warn("配信アナウンス取得エラー",error));
+function refreshAdmin(user){
+ const ok=!!user&&user.email===ADMIN_EMAIL&&user.emailVerified;
+ $("adminBroadcast").hidden=!ok;
+ $("adminLogin").textContent=ok?"管理者ログイン済み":"管理者ログイン";
+ $("adminState").textContent=ok?"管理者として配信できます":(user?.email?"管理者アカウントではありません":"管理者未ログイン");
+}
+$("adminLogin").addEventListener("click",async()=>{
+ try{const result=await signInWithPopup(auth,provider);refreshAdmin(result.user)}
+ catch(e){$("broadcastStatus").textContent="管理者ログインできませんでした："+(e.code||e.message)}
+});
+$("startBroadcast").addEventListener("click",async()=>{
+ const text=$("broadcastInput").value.trim();
+ if(auth.currentUser?.email!==ADMIN_EMAIL||!auth.currentUser.emailVerified){$("broadcastStatus").textContent="管理者ログインが必要です。";return}
+ if(!text){$("broadcastStatus").textContent="配信する文章を入力してください。";return}
+ $("startBroadcast").disabled=true;
+ try{await setDoc(doc(db,"liveAnnouncements","current"),{text,active:true,updatedAt:serverTimestamp(),updatedBy:auth.currentUser.uid});$("broadcastInput").value="";$("broadcastStatus").textContent="全視聴者へ配信しました。"}
+ catch(e){$("broadcastStatus").textContent="配信できません："+(e.code||e.message)+"。Firestoreルールを確認してください。"}
+ finally{$("startBroadcast").disabled=false}
+});
+$("endBroadcast").addEventListener("click",async()=>{
+ if(auth.currentUser?.email!==ADMIN_EMAIL||!auth.currentUser.emailVerified){$("broadcastStatus").textContent="管理者ログインが必要です。";return}
+ try{await setDoc(doc(db,"liveAnnouncements","current"),{text:"",active:false,updatedAt:serverTimestamp(),updatedBy:auth.currentUser.uid});$("broadcastStatus").textContent="配信を終了しました。"}
+ catch(e){$("broadcastStatus").textContent="終了できません："+(e.code||e.message)}
+});
+$("readBroadcast").addEventListener("click",()=>{if(currentBroadcast){tone("rank");say(currentBroadcast)}});
+
 function updateClock(){$("clock").textContent=new Date().toLocaleTimeString("ja-JP",{hour:"2-digit",minute:"2-digit",second:"2-digit"})}
 setInterval(updateClock,1000);updateClock();
 function addNotice(title,body,type=""){
@@ -200,7 +248,7 @@ $("mute").addEventListener("click",()=>{
  muted=!muted;$("mute").textContent=muted?"ミュート解除":"ミュート";
  if(muted&&window.speechSynthesis)window.speechSynthesis.cancel();
 });
-try{await signInAnonymously(auth)}catch(e){$("connection").textContent="認証エラー";console.error(e)}
+try{await signInAnonymously(auth);auth.onAuthStateChanged(user=>refreshAdmin(user))}catch(e){$("connection").textContent="認証エラー";console.error(e)}
 </script>
 </body>
 </html>
