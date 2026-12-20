@@ -127,9 +127,9 @@ async function connectRadioListener(sessionDoc){
  const id=sessionDoc.id;if(radioPeers.has(id)||!radioMic)return;
  const pc=new RTCPeerConnection(radioConfig),sessionRef=doc(db,"radioRooms","current","sessions",id);
  radioMic.getTracks().forEach(track=>pc.addTrack(track,radioMic));
- pc.onicecandidate=async e=>{if(e.candidate)try{await addDoc(collection(sessionRef,"hostCandidates"),e.candidate.toJSON())}catch(err){console.warn(err)}};
+ pc.onicecandidate=async e=>{if(e.candidate)try{await addDoc(collection(sessionRef,"hostCandidates"),{candidate:JSON.stringify(e.candidate.toJSON())})}catch(err){console.warn(err)}};
  pc.onconnectionstatechange=()=>{if(["failed","closed","disconnected"].includes(pc.connectionState)&&pc.connectionState!=="disconnected")closeRadioPeer(id)};
- const unsub=onSnapshot(collection(sessionRef,"listenerCandidates"),snap=>snap.docChanges().forEach(async ch=>{if(ch.type==="added")try{await pc.addIceCandidate(new RTCIceCandidate(ch.doc.data()))}catch(e){console.warn(e)}}));
+ const unsub=onSnapshot(collection(sessionRef,"listenerCandidates"),snap=>snap.docChanges().forEach(async ch=>{if(ch.type==="added")try{await pc.addIceCandidate(new RTCIceCandidate(JSON.parse(ch.doc.data().candidate)))}catch(e){console.warn(e)}}));
  radioPeers.set(id,{pc,unsub});
  try{const offer=await pc.createOffer();await pc.setLocalDescription(offer);await updateDoc(sessionRef,{offer:{type:offer.type,sdp:offer.sdp},offerAt:serverTimestamp()});
  const answerWatch=onSnapshot(sessionRef,async snap=>{const d=snap.data();if(d?.answer&&!pc.currentRemoteDescription){try{await pc.setRemoteDescription(new RTCSessionDescription(d.answer))}catch(e){console.warn(e)}}if(!snap.exists())closeRadioPeer(id)});
