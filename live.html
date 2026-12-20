@@ -95,7 +95,7 @@ body{padding-bottom:68px}
 </main>
 <script type="module">
 import{initializeApp}from"https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
-import{getAuth,signInAnonymously,GoogleAuthProvider,signInWithPopup}from"https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
+import{getAuth,signInAnonymously,GoogleAuthProvider,signInWithPopup,onAuthStateChanged}from"https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
 import{getFirestore,collection,onSnapshot,query,orderBy,limit,doc,setDoc,serverTimestamp,addDoc,updateDoc,deleteDoc}from"https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
 const firebaseConfig={apiKey:"AIzaSyDAYvEyrmT7UNuiKENh0u5pk3gpCsEpQPM",authDomain:"meigen-fd06c.firebaseapp.com",projectId:"meigen-fd06c",storageBucket:"meigen-fd06c.firebasestorage.app",messagingSenderId:"383479604993",appId:"1:383479604993:web:999a260975b9e95aa9dd00",measurementId:"G-PL22D34BH5"};
 const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app),$=id=>document.getElementById(id);
@@ -281,7 +281,7 @@ $("mute").addEventListener("click",()=>{
  muted=!muted;$("mute").textContent=muted?"ミュート解除":"ミュート";
  if(muted&&window.speechSynthesis)window.speechSynthesis.cancel();
 });
-auth.onAuthStateChanged(user=>{
+onAuthStateChanged(auth,user=>{
  $("radioJoin").disabled=!roomActive||!user;
  if(user){refreshAdmin(user);watchBroadcast()}
 });
