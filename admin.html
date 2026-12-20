@@ -122,15 +122,16 @@ const radioConfig={iceServers:[{urls:"stun:stun.l.google.com:19302"},{urls:"stun
 let radioMic=null,radioPeers=new Map(),radioSessionUnsub=null,radioRoomUnsub=null;
 const radioRoomRef=doc(db,"radioRooms","current");
 function radioStatus(t){const el=document.getElementById("radioStatus");if(el)el.textContent=t}
-function closeRadioPeer(id){const p=radioPeers.get(id);if(p){p.unsub?.();p.pc.close();radioPeers.delete(id)}}
+function updateRadioListenerCount(){const el=document.getElementById("radioListeners");if(el)el.textContent="接続リスナー："+radioPeers.size+"人"}
+function closeRadioPeer(id){const p=radioPeers.get(id);if(p){p.unsub?.();p.answerWatch?.();p.pc.close();radioPeers.delete(id);updateRadioListenerCount()}}
 async function connectRadioListener(sessionDoc){
  const id=sessionDoc.id;if(radioPeers.has(id)||!radioMic)return;
  const pc=new RTCPeerConnection(radioConfig),sessionRef=doc(db,"radioRooms","current","sessions",id);
  radioMic.getTracks().forEach(track=>pc.addTrack(track,radioMic));
  pc.onicecandidate=async e=>{if(e.candidate)try{await addDoc(collection(sessionRef,"hostCandidates"),{candidate:JSON.stringify(e.candidate.toJSON())})}catch(err){console.warn(err)}};
- pc.onconnectionstatechange=()=>{if(["failed","closed","disconnected"].includes(pc.connectionState)&&pc.connectionState!=="disconnected")closeRadioPeer(id)};
+ let disconnectTimer=null;pc.onconnectionstatechange=()=>{if(pc.connectionState==="connected"){if(disconnectTimer)clearTimeout(disconnectTimer);disconnectTimer=null}else if(["failed","closed","disconnected"].includes(pc.connectionState)){if(disconnectTimer)clearTimeout(disconnectTimer);disconnectTimer=setTimeout(()=>closeRadioPeer(id),pc.connectionState==="disconnected"?10000:0)}};
  const unsub=onSnapshot(collection(sessionRef,"listenerCandidates"),snap=>snap.docChanges().forEach(async ch=>{if(ch.type==="added")try{await pc.addIceCandidate(new RTCIceCandidate(JSON.parse(ch.doc.data().candidate)))}catch(e){console.warn(e)}}));
- radioPeers.set(id,{pc,unsub});
+ radioPeers.set(id,{pc,unsub});updateRadioListenerCount();
  try{const offer=await pc.createOffer();await pc.setLocalDescription(offer);await updateDoc(sessionRef,{offer:{type:offer.type,sdp:offer.sdp},offerAt:serverTimestamp()});
  const answerWatch=onSnapshot(sessionRef,async snap=>{const d=snap.data();if(d?.answer&&!pc.currentRemoteDescription){try{await pc.setRemoteDescription(new RTCSessionDescription(d.answer))}catch(e){console.warn(e)}}if(!snap.exists())closeRadioPeer(id)});
  radioPeers.get(id).answerWatch=answerWatch;
@@ -144,7 +145,7 @@ document.getElementById("radioStart").addEventListener("click",async()=>{
   await setDoc(radioRoomRef,{active:true,hostUid:auth.currentUser.uid,startedAt:serverTimestamp()});
   radioSessionUnsub=onSnapshot(collection(radioRoomRef,"sessions"),snap=>{
    snap.docChanges().forEach(ch=>{if(ch.type==="added")connectRadioListener(ch.doc)});
-   document.getElementById("radioListeners").textContent="接続リスナー："+snap.size+"人";
+   updateRadioListenerCount();
   },e=>radioStatus("接続監視エラー："+e.message));
   radioStatus("配信中。マイクに話してください。");
  }catch(e){radioMic?.getTracks().forEach(t=>t.stop());radioMic=null;radioStatus("開始できません："+(e.name==="NotAllowedError"?"マイクの使用を許可してください。":e.message))}
