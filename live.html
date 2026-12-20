@@ -92,12 +92,20 @@ function showBroadcast(text,active,shouldSpeak=false){
  $("broadcastText").textContent=currentBroadcast;
  if(currentBroadcast&&shouldSpeak&&audioEnabled&&!muted){tone("rank");setTimeout(()=>say(currentBroadcast),220)}
 }
-onSnapshot(doc(db,"liveAnnouncements","current"),snap=>{
- if(!snap.exists()){showBroadcast("",false);return}
- const d=snap.data();
- const fresh=d.updatedAt?.toMillis&&d.updatedAt.toMillis()>Date.now()-8000;
- showBroadcast(d.text,d.active===true,!!d.active&&!!fresh);
-},error=>console.warn("配信アナウンス取得エラー",error));
+let broadcastListenerStarted=false;
+function watchBroadcast(){
+ if(broadcastListenerStarted)return;
+ broadcastListenerStarted=true;
+ onSnapshot(doc(db,"liveAnnouncements","current"),snap=>{
+  if(!snap.exists()){showBroadcast("",false);return}
+  const d=snap.data();
+  const fresh=d.updatedAt?.toMillis&&d.updatedAt.toMillis()>Date.now()-8000;
+  showBroadcast(d.text,d.active===true,!!d.active&&!!fresh);
+ },error=>{
+  $("broadcastStatus").textContent="アナウンス受信エラー："+(error.code||error.message);
+  console.warn("配信アナウンス取得エラー",error);
+ });
+}
 function refreshAdmin(user){
  const ok=!!user&&user.email===ADMIN_EMAIL&&user.emailVerified;
  $("adminBroadcast").hidden=!ok;
@@ -248,7 +256,10 @@ $("mute").addEventListener("click",()=>{
  muted=!muted;$("mute").textContent=muted?"ミュート解除":"ミュート";
  if(muted&&window.speechSynthesis)window.speechSynthesis.cancel();
 });
-try{await signInAnonymously(auth);auth.onAuthStateChanged(user=>refreshAdmin(user))}catch(e){$("connection").textContent="認証エラー";console.error(e)}
+auth.onAuthStateChanged(user=>{
+ if(user){refreshAdmin(user);watchBroadcast()}
+});
+try{if(!auth.currentUser)await signInAnonymously(auth)}catch(e){$("connection").textContent="認証エラー";$("broadcastStatus").textContent="ログインできません："+(e.code||e.message);console.error(e)}
 </script>
 </body>
 </html>
