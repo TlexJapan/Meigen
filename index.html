@@ -533,6 +533,7 @@ loginButton.addEventListener("click",()=>{location.href="./account.html";});
 async function initializeMemberSession(){
   try{
     if(!auth.currentUser)await signInAnonymously(auth);
+    startVoteListeners();
     currentMemberId=localStorage.getItem("meigenId")||"";
     if(/^\d{4}$/.test(currentMemberId)){
       const snap=await getDoc(doc(db,"members",currentMemberId));
@@ -549,7 +550,6 @@ async function initializeMemberSession(){
   }catch(error){console.error(error);authStatus.textContent="接続できません。Firebaseの設定を確認してください。"}
 }
 initializeMemberSession();
-startVoteListeners();
 
 async function loadAdminQuotes(){
   try{
