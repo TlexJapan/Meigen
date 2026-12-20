@@ -16,7 +16,7 @@
 <script type="module">
 import{initializeApp}from"https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
 import{getAuth,GoogleAuthProvider,signInWithPopup,onAuthStateChanged,signOut}from"https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
-import{getFirestore,collection,addDoc,getDocs,deleteDoc,doc,serverTimestamp,query,orderBy}from"https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
+import{getFirestore,collection,addDoc,getDocs,deleteDoc,doc,serverTimestamp,query,orderBy,onSnapshot,setDoc,updateDoc}from"https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
 const firebaseConfig={apiKey:"AIzaSyDAYvEyrmT7UNuiKENh0u5pk3gpCsEpQPM",authDomain:"meigen-fd06c.firebaseapp.com",projectId:"meigen-fd06c",storageBucket:"meigen-fd06c.firebasestorage.app",messagingSenderId:"383479604993",appId:"1:383479604993:web:999a260975b9e95aa9dd00",measurementId:"G-PL22D34BH5"};
 const ADMIN_EMAIL="ruiasahi176@gmail.com",app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app),provider=new GoogleAuthProvider();
 const loginPanel=document.getElementById("loginPanel"),appPanel=document.getElementById("app"),status=document.getElementById("status"),history=document.getElementById("history");
@@ -106,4 +106,46 @@ async function loadMonthlyRanking(){
   }catch(e){console.error(e);rankingStatus.textContent="集計できませんでした："+(e.code||e.message)+"。Firestoreの読み取りルールを確認してください。"}
 }
 
-</script></body></html>
+
+/* MEIGEN RADIO: WebRTC audio mesh + Firestore signaling */
+const radioConfig={iceServers:[{urls:"stun:stun.l.google.com:19302"},{urls:"stun:stun1.l.google.com:19302"}]};
+let radioMic=null,radioPeers=new Map(),radioSessionUnsub=null,radioRoomUnsub=null;
+const radioRoomRef=doc(db,"radioRooms","current");
+function radioStatus(t){const el=document.getElementById("radioStatus");if(el)el.textContent=t}
+function closeRadioPeer(id){const p=radioPeers.get(id);if(p){p.unsub?.();p.pc.close();radioPeers.delete(id)}}
+async function connectRadioListener(sessionDoc){
+ const id=sessionDoc.id;if(radioPeers.has(id)||!radioMic)return;
+ const pc=new RTCPeerConnection(radioConfig),sessionRef=doc(db,"radioRooms","current","sessions",id);
+ radioMic.getTracks().forEach(track=>pc.addTrack(track,radioMic));
+ pc.onicecandidate=async e=>{if(e.candidate)try{await addDoc(collection(sessionRef,"hostCandidates"),e.candidate.toJSON())}catch(err){console.warn(err)}};
+ pc.onconnectionstatechange=()=>{if(["failed","closed","disconnected"].includes(pc.connectionState)&&pc.connectionState!=="disconnected")closeRadioPeer(id)};
+ const unsub=onSnapshot(collection(sessionRef,"listenerCandidates"),snap=>snap.docChanges().forEach(async ch=>{if(ch.type==="added")try{await pc.addIceCandidate(new RTCIceCandidate(ch.doc.data()))}catch(e){console.warn(e)}}));
+ radioPeers.set(id,{pc,unsub});
+ try{const offer=await pc.createOffer();await pc.setLocalDescription(offer);await updateDoc(sessionRef,{offer:{type:offer.type,sdp:offer.sdp},offerAt:serverTimestamp()});
+ const answerWatch=onSnapshot(sessionRef,async snap=>{const d=snap.data();if(d?.answer&&!pc.currentRemoteDescription){try{await pc.setRemoteDescription(new RTCSessionDescription(d.answer))}catch(e){console.warn(e)}}if(!snap.exists())closeRadioPeer(id)});
+ radioPeers.get(id).answerWatch=answerWatch;
+ }catch(e){radioStatus("接続準備に失敗："+(e.code||e.message));closeRadioPeer(id)}
+}
+document.getElementById("radioStart").addEventListener("click",async()=>{
+ if(!isAdmin(auth.currentUser)){radioStatus("管理者ログインが必要です。");return}
+ const btn=document.getElementById("radioStart");btn.disabled=true;
+ try{
+  radioMic=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true},video:false});
+  await setDoc(radioRoomRef,{active:true,hostUid:auth.currentUser.uid,startedAt:serverTimestamp()});
+  radioSessionUnsub=onSnapshot(collection(radioRoomRef,"sessions"),snap=>{
+   snap.docChanges().forEach(ch=>{if(ch.type==="added")connectRadioListener(ch.doc)});
+   document.getElementById("radioListeners").textContent="接続リスナー："+snap.size+"人";
+  },e=>radioStatus("接続監視エラー："+e.message));
+  radioStatus("配信中。マイクに話してください。");
+ }catch(e){radioMic?.getTracks().forEach(t=>t.stop());radioMic=null;radioStatus("開始できません："+(e.name==="NotAllowedError"?"マイクの使用を許可してください。":e.message))}
+ finally{btn.disabled=false}
+});
+document.getElementById("radioStop").addEventListener("click",async()=>{
+ if(!isAdmin(auth.currentUser))return;
+ radioSessionUnsub?.();radioSessionUnsub=null;
+ radioPeers.forEach((_,id)=>closeRadioPeer(id));
+ radioMic?.getTracks().forEach(t=>t.stop());radioMic=null;
+ try{await setDoc(radioRoomRef,{active:false,hostUid:auth.currentUser.uid,startedAt:serverTimestamp()});radioStatus("配信を終了しました。");document.getElementById("radioListeners").textContent="接続リスナー：0人"}
+ catch(e){radioStatus("終了処理エラー："+e.message)}
+});
+\n</script></body></html>
