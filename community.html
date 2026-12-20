@@ -54,7 +54,7 @@ button,input,textarea{font:inherit}button{cursor:pointer}.btn{border:1px solid v
 <div class="overlay hidden" id="setupOverlay">
   <section class="dialog" role="dialog" aria-modal="true" aria-labelledby="setupTitle">
     <h2 id="setupTitle">チャットプロフィール</h2>
-    <p>チャットで使う名前とアイコンを設定してください。Googleアカウントの名前とは別に設定できます。</p>
+    <p>アカウントに登録した名前とアイコンを変更できます。</p>
     <label class="field-label" for="displayName">表示名（1〜20文字）</label>
     <input class="field" id="displayName" maxlength="20" placeholder="チャットで使う名前">
     <span class="field-label">アイコンを選択</span>
@@ -76,7 +76,7 @@ button,input,textarea{font:inherit}button{cursor:pointer}.btn{border:1px solid v
 
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
-import {getAuth,signInAnonymously,onAuthStateChanged} from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
+import {getAuth,signInAnonymously} from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
 import {getFirestore,doc,getDoc,setDoc,addDoc,collection,query,orderBy,limit,onSnapshot,serverTimestamp} from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
 
 const firebaseConfig={
@@ -93,7 +93,7 @@ const auth=getAuth(app);
 const db=getFirestore(app);
 const $=id=>document.getElementById(id);
 const icons=["🙂","🐱","🐶","🐼","🐧","🦊","🐸","🐻","🐰","🦉","🌸","⭐","🎷","🎵","🍀","🌙"];
-let selectedIcon="🙂",currentProfile=null,unsubscribeMessages=null,anonymousLoginStarted=false;
+let selectedIcon="🙂",currentProfile=null,unsubscribeMessages=null,currentMemberId=localStorage.getItem("meigenId")||"";
 const picker=$("avatarPicker");
 icons.forEach(icon=>{
  const b=document.createElement("button");b.type="button";b.className="avatar-choice";b.textContent=icon;b.setAttribute("aria-pressed",String(icon===selectedIcon));
@@ -117,7 +117,7 @@ function formatTime(value){
 }
 async function showMember(uid){
  try{
-  const snap=await getDoc(doc(db,"chatProfiles",uid));
+  const snap=await getDoc(doc(db,"members",uid));
   if(!snap.exists())return;
   const p=snap.data();
   $("memberAvatar").textContent=p.avatar||"🙂";
@@ -150,9 +150,9 @@ function renderMessages(snapshot){
  docs.forEach(item=>{
   const m=item.data(),row=document.createElement("article");row.className="message";
   const avatar=document.createElement("button");avatar.type="button";avatar.className="avatar";avatar.textContent=m.avatar||"🙂";avatar.setAttribute("aria-label",m.displayName+"のプロフィール");
-  avatar.addEventListener("click",()=>showMember(m.uid));
+  avatar.addEventListener("click",()=>showMember(m.memberId));
   const bubble=document.createElement("div");bubble.className="bubble";
-  const name=document.createElement("button");name.type="button";name.className="message-name";name.textContent=m.displayName||"メンバー";name.addEventListener("click",()=>showMember(m.uid));
+  const name=document.createElement("button");name.type="button";name.className="message-name";name.textContent=m.displayName||"メンバー";name.addEventListener("click",()=>showMember(m.memberId));
   const body=document.createElement("p");body.className="message-text";body.textContent=m.text||"";
   const time=document.createElement("div");time.className="message-time";time.textContent=formatTime(m.createdAt);
   bubble.append(name,body,time);row.append(avatar,bubble);box.append(row);
@@ -166,58 +166,63 @@ function startMessages(){
   console.error("chat listener:",error);setStatus("チャットを読み込めません（Firestoreルールを確認）");
  });
 }
-async function enterChat(user){
+async function enterChat(){
  $("authBox").classList.add("hidden");$("chatArea").classList.remove("hidden");$("editProfile").disabled=false;
  try{
-  const ref=doc(db,"chatProfiles",user.uid),snap=await getDoc(ref);
-  if(!snap.exists()){showSetup(null);$("chatArea").classList.add("hidden");setStatus("プロフィール登録が必要です");return}
-  currentProfile=snap.data();setStatus("リアルタイム接続中");startMessages();
+  const snap=await getDoc(doc(db,"members",currentMemberId));
+  if(!snap.exists()){ $("chatArea").classList.add("hidden");setStatus("IDが見つかりません");return; }
+  currentProfile=snap.data();selectedIcon=currentProfile.avatar||"🙂";
+  setStatus("ID "+currentMemberId+" で接続中");startMessages();
  }catch(e){console.error(e);setStatus("プロフィールを読み込めません（Firestoreルールを確認）");$("chatArea").classList.add("hidden")}
 }
 $("editProfile").addEventListener("click",()=>showSetup(currentProfile));
 $("saveProfile").addEventListener("click",async()=>{
- const user=auth.currentUser,name=$("displayName").value.trim();
- if(!user)return;
+ const name=$("displayName").value.trim();
+ if(!/^\d{4}$/.test(currentMemberId))return;
  if(name.length<1||name.length>20){$("setupStatus").textContent="表示名は1〜20文字で入力してください。";return}
  $("saveProfile").disabled=true;$("setupStatus").textContent="保存しています…";
  try{
-  const ref=doc(db,"chatProfiles",user.uid),existing=await getDoc(ref);
-  const profile={displayName:name,avatar:selectedIcon,bio:"",updatedAt:serverTimestamp()};
-  if(!existing.exists())profile.createdAt=serverTimestamp();
+  const ref=doc(db,"members",currentMemberId),existing=await getDoc(ref);
+  const profile={displayName:name,avatar:selectedIcon,updatedAt:serverTimestamp()};
+  if(!existing.exists())throw new Error("登録IDが見つかりません");
   await setDoc(ref,profile,{merge:true});
-  currentProfile={displayName:name,avatar:selectedIcon,bio:""};
+  currentProfile={...existing.data(),displayName:name,avatar:selectedIcon};
   closeSetup();$("authBox").classList.add("hidden");$("chatArea").classList.remove("hidden");$("editProfile").disabled=false;setStatus("リアルタイム接続中");startMessages();
  }catch(e){console.error(e);$("setupStatus").textContent="保存できませんでした。Firestoreのルール設定が必要です。"}
  finally{$("saveProfile").disabled=false}
 });
 $("messageForm").addEventListener("submit",async e=>{
  e.preventDefault();
- const text=$("messageInput").value.trim(),user=auth.currentUser;
- if(!text||!user||!currentProfile)return;
+ const text=$("messageInput").value.trim();
+ if(!text||!currentMemberId||!currentProfile)return;
  if(text.length>500)return;
  $("send").disabled=true;
  try{
-  await addDoc(collection(db,"chatMessages"),{uid:user.uid,displayName:currentProfile.displayName,avatar:currentProfile.avatar,text,createdAt:serverTimestamp()});
+  await addDoc(collection(db,"chatMessages"),{memberId:currentMemberId,displayName:currentProfile.displayName,avatar:currentProfile.avatar,text,createdAt:serverTimestamp()});
   $("messageInput").value="";
  }catch(e){console.error(e);setStatus("送信できませんでした。Firestoreルールを確認してください。")}
  finally{$("send").disabled=false}
 });
 $("closeMember").addEventListener("click",()=>$("profileOverlay").classList.add("hidden"));
 $("profileOverlay").addEventListener("click",e=>{if(e.target===$("profileOverlay"))$("profileOverlay").classList.add("hidden")});
-onAuthStateChanged(auth,user=>{
- if(!user){
-  if(unsubscribeMessages)unsubscribeMessages();unsubscribeMessages=null;currentProfile=null;
-  $("authBox").classList.remove("hidden");$("chatArea").classList.add("hidden");$("editProfile").disabled=true;setStatus("参加準備中…");
-  if(!anonymousLoginStarted){
-   anonymousLoginStarted=true;
-   signInAnonymously(auth).catch(error=>{
-    console.error("匿名参加エラー:",error);
-    $("authBox").querySelector("p").textContent="参加できませんでした。Firebaseの匿名ログイン設定を確認してください。";
-    setStatus("接続できません");
-   });
+async function initializeChat(){
+ try{
+  if(!auth.currentUser)await signInAnonymously(auth);
+  currentMemberId=localStorage.getItem("meigenId")||"";
+  if(!/^\d{4}$/.test(currentMemberId)){
+   $("authBox").classList.remove("hidden");$("chatArea").classList.add("hidden");
+   $("authBox").querySelector("p").innerHTML='先に<a href="./account.html">アカウントページ</a>で4桁IDを発行・ログインしてください。';
+   setStatus("IDログインが必要です");return;
   }
- }else{enterChat(user)}
-});
+  await enterChat();
+ }catch(error){
+  console.error("チャット接続エラー:",error);
+  $("authBox").classList.remove("hidden");
+  $("authBox").querySelector("p").textContent="接続できません。Firebaseの匿名認証とFirestoreルールを確認してください。";
+  setStatus("接続できません");
+ }
+}
+initializeChat();
 </script>
 </body>
 </html>
