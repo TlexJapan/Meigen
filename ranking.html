@@ -26,6 +26,24 @@ h1{text-align:center;font-size:clamp(2.1rem,8vw,4.2rem);letter-spacing:-.055em;l
 .item:nth-child(2) .rank{color:#c9d2d0}.item:nth-child(3) .rank{color:#c9956b}
 .quote{font-weight:750;line-height:1.65;overflow-wrap:anywhere}.author{margin-top:5px;color:var(--gold);font-size:.78rem}
 .votes{white-space:nowrap;font-weight:850;color:#f2e6c4;font-variant-numeric:tabular-nums}
+.award-section{margin:30px 0 34px}
+.award-heading{text-align:center;margin:0 0 7px;color:var(--gold);font-size:1.35rem;letter-spacing:.08em}
+.award-caption{text-align:center;margin:0 0 20px;color:var(--muted);font-size:.78rem}
+.award-grid{display:grid;grid-template-columns:1fr 1.12fr 1fr;gap:12px;align-items:end}
+.award-card{min-width:0;display:flex;flex-direction:column;align-items:center;text-align:center;padding:17px 12px 0;border:1px solid var(--line);border-radius:16px 16px 0 0;background:linear-gradient(160deg,#22342e,#182421);overflow:hidden}
+.award-card.place-1{border-color:#b99545;background:linear-gradient(160deg,#493b20,#202b24);padding-top:23px}
+.award-medal{font-size:1.65rem;line-height:1.2;margin-bottom:7px}
+.award-place{font-size:.72rem;font-weight:900;letter-spacing:.12em;color:var(--muted)}
+.place-1 .award-place{color:#f1d27a}.place-2 .award-place{color:#d3dcda}.place-3 .award-place{color:#d5a17a}
+.award-quote{font-size:.88rem;font-weight:750;line-height:1.55;overflow-wrap:anywhere;margin:12px 0 7px}
+.award-author{font-size:.76rem;color:var(--gold);font-weight:800;overflow-wrap:anywhere}
+.award-votes{font-size:.82rem;font-weight:900;margin:10px 0 14px;color:#f2e6c4}
+.award-platform{width:calc(100% + 24px);height:var(--platform-height);display:grid;place-items:center;font-size:1.25rem;font-weight:950;color:#17211c;background:var(--platform-color);margin-top:auto}
+.place-1{--platform-height:86px;--platform-color:linear-gradient(#e8cb76,#b78d36)}
+.place-2{--platform-height:65px;--platform-color:linear-gradient(#dce2df,#879692)}
+.place-3{--platform-height:48px;--platform-color:linear-gradient(#d9a77d,#98603c)}
+.award-empty{grid-column:1/-1}
+@media(max-width:520px){.award-grid{gap:6px}.award-card{padding:13px 7px 0}.award-card.place-1{padding-top:17px}.award-quote{font-size:.76rem}.award-author{font-size:.68rem}.award-votes{font-size:.72rem}.award-platform{width:calc(100% + 14px)}.place-1{--platform-height:68px}.place-2{--platform-height:52px}.place-3{--platform-height:38px}.award-medal{font-size:1.35rem}}
 .empty{padding:34px 16px;text-align:center;border:1px dashed var(--line);border-radius:16px;color:var(--muted)}
 .error{color:#f0aaaa}
 footer{margin-top:42px;padding-top:18px;border-top:1px solid var(--line);text-align:center;color:var(--muted);font-size:.78rem}
@@ -40,9 +58,14 @@ footer{margin-top:42px;padding-top:18px;border-top:1px solid var(--line);text-al
 <p class="subtitle">年間投票ランキング</p>
 <div class="live"><span class="live-dot"></span> LIVE RESULTS</div>
 <section class="summary">
-  2026年1月1日から12月31日までの投票を集計しています。<br>
+  これまでに行われたすべての投票を累計で集計しています。<br>
   <strong>新しい投票が入ると、順位と票数が自動で更新されます。</strong>
   <span id="updated">データを読み込んでいます...</span>
+</section>
+<section class="award-section" aria-labelledby="awardHeading">
+  <h2 class="award-heading" id="awardHeading">✦ 年間アワード TOP 3 ✦</h2>
+  <p class="award-caption">これまでに集まった全投票数で決定</p>
+  <div id="awards" class="award-grid" aria-live="polite"><div class="empty award-empty">受賞者を集計しています...</div></div>
 </section>
 <section id="ranking" class="ranking" aria-live="polite"><div class="empty">ランキングを読み込んでいます...</div></section>
 <footer>✦ MEIGEN. — みんなの記憶に残った言葉たち。 ✦<br><a class="back" href="./">← トップページへ戻る</a></footer>
@@ -57,15 +80,15 @@ const baseQuotes=[
 ["あつと","チョコボールは食べれる"],["あつと","たんぽぽって綿毛になるんだよ✨"],["あつと","先生と1v1?"],["あつと","根っこがあるから葉がある"],["あつと","背骨おったら賠償金"],["あつと","黙レンコンチップス食う？"],["あつと","たまんげーな"],["あつと","こっちは時間ねぇんだよ、しね✨"],
 ["はるひと","明日何時集合だってよ！"],["はるひと","リンゴジュースを搾り取る"],["はるひと","エロい君も大好きだよ"],["かい","英語教室って遊べるの？校庭とかで"],["白石","1個2個3個うんこ✨"],["るな","俺ん家の天井の高さ250mなのね"],["るな","限界を超えてこそが実力"],["カボチャ","ゴマが脂質？"],["そら","シャー芯の芯"],["そら","1人で〇る"],["あいく","人生は短い。でも幸せはたくさん"]
 ];
-const releaseAt=new Date("2026-12-16T20:00:00+09:00");
-const releaseQuote=["まきこ","オオと待て"];
-const ranking=document.getElementById("ranking"),updated=document.getElementById("updated");
-const yearStart=new Date("2026-01-01T00:00:00+09:00"),yearEnd=new Date("2027-01-01T00:00:00+09:00");
+const releaseAt=new Date("2026-12-17T20:00:00+09:00");
+const releaseQuote=["あつと","右に行くと言うことは、左には行かない"];
+const ranking=document.getElementById("ranking"),awards=document.getElementById("awards"),updated=document.getElementById("updated");
 let quoteList=[],voteUnsubs=[],voteTotals=new Map(),readyVotes=0,communityReady=false;
 function showError(message){ranking.replaceChildren();const p=document.createElement("div");p.className="empty error";p.textContent=message;ranking.append(p)}
 function render(){
  const rows=quoteList.map((q,i)=>({author:q[0],quote:q[1],votes:voteTotals.get("q"+i)||0,index:i}));
  rows.sort((a,b)=>b.votes-a.votes||a.index-b.index);
+ renderAwards(rows);
  const visible=rows.slice(0,10);
  ranking.replaceChildren();
  if(!visible.length){showError("ランキング対象の名言がありません。");return}
@@ -79,21 +102,28 @@ function render(){
  });
  updated.textContent="最終更新："+new Date().toLocaleTimeString("ja-JP",{hour:"2-digit",minute:"2-digit",second:"2-digit"})+" ／ "+readyVotes+"件の投票データを監視中";
 }
+function renderAwards(rows){
+ awards.replaceChildren();
+ if(!rows.length){const empty=document.createElement("div");empty.className="empty award-empty";empty.textContent="受賞対象の名言がありません。";awards.append(empty);return}
+ rows.slice(0,3).forEach((item,i)=>{
+   const place=i+1;
+   const card=document.createElement("article");card.className="award-card place-"+place;
+   const medal=document.createElement("div");medal.className="award-medal";medal.textContent=["🥇","🥈","🥉"][i];
+   const label=document.createElement("div");label.className="award-place";label.textContent="第"+place+"位";
+   const quote=document.createElement("div");quote.className="award-quote";quote.textContent="「"+item.quote+"」";
+   const author=document.createElement("div");author.className="award-author";author.textContent="— "+item.author;
+   const votes=document.createElement("div");votes.className="award-votes";votes.textContent=item.votes+"票";
+   const platform=document.createElement("div");platform.className="award-platform";platform.textContent=String(place);
+   card.append(medal,label,quote,author,votes,platform);awards.append(card);
+ });
+}
 function stopVoteListeners(){voteUnsubs.forEach(unsub=>unsub());voteUnsubs=[];voteTotals.clear();readyVotes=0}
 function subscribeVotes(){
  stopVoteListeners();
  quoteList.forEach((q,i)=>{
    const id="q"+i;
    const unsub=onSnapshot(collection(db,"votes",id,"users"),snap=>{
-     let count=0;
-     snap.forEach(v=>{
-       const stamp=v.data().createdAt;
-       if(stamp&&typeof stamp.toDate==="function"){
-         const date=stamp.toDate();
-         if(date>=yearStart&&date<yearEnd)count++;
-       }
-     });
-     voteTotals.set(id,count);readyVotes++;
+     voteTotals.set(id,snap.size);readyVotes++;
      render();
    },error=>{console.error(error);showError("投票データを読み込めません。Firestoreの読み取りルールを確認してください。")});
    voteUnsubs.push(unsub);
