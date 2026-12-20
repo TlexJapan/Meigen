@@ -180,7 +180,7 @@ function announceRank(item,rank){
  const msg="順位が入れ替わりました！ "+item.author+"の名言が"+rank+"位です！";
  addNotice("順位変動",msg,"rank-change");tone("rank");setTimeout(()=>say(msg),180);
 }
-function stopVotes(){unsubs.forEach(fn=>fn());unsubs=[];counts.clear();seenVoteCounts.clear();firstSnapshots=0;ready=false}
+function stopVotes(){unsubs.forEach(fn=>fn());unsubs=[];counts.clear();firstSnapshots=0;ready=false}
 function watchVotes(){
  stopVotes();
  quotes.forEach((item,i)=>{
