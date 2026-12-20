@@ -91,7 +91,7 @@ body{padding-bottom:68px}
 <div class="controls"><button class="btn primary" id="radioJoin" type="button" disabled>ラジオに参加する</button><button class="btn" id="radioLeave" type="button" disabled>退出</button></div>
 <p class="status">音が出ない場合は、参加後にプレーヤーの再生ボタンを押してください。</p>
 </section>
-\n<footer class="hint" style="margin-top:24px;border-top:1px solid var(--line);padding-top:16px">MEIGEN LIVE — リアルタイム速報システム</footer>
+<footer class="hint" style="margin-top:24px;border-top:1px solid var(--line);padding-top:16px">MEIGEN LIVE — リアルタイム速報システム</footer>
 </main>
 <script type="module">
 import{initializeApp}from"https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
@@ -327,6 +327,6 @@ $("radioLeave").addEventListener("click",async()=>{
  listenerSessionRef=null;$("radioAudio").srcObject=null;$("radioLeave").disabled=true;$("radioJoin").disabled=!roomActive;
  radioLiveStatus(roomActive?"退出しました。":"現在ラジオは配信していません。");
 });
-\n</script>
+</script>
 </body>
 </html>
