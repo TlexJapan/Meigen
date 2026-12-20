@@ -195,7 +195,7 @@ footer{margin-top:56px;padding-top:20px;border-top:1px solid var(--line);color:v
 
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
-import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
+import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
 import { getFirestore, collection, doc, getDoc, getDocs, setDoc, serverTimestamp, onSnapshot, query, orderBy } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
 
 const firebaseConfig = {
@@ -210,7 +210,8 @@ const firebaseConfig = {
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
 const db = getFirestore(app);
-const provider = new GoogleAuthProvider();
+let currentMemberId = localStorage.getItem("meigenId") || "";
+let currentMember = null;
 
 const data = [
 ["かなた","16人でメンバー行くの？"],
@@ -301,15 +302,15 @@ async function openSecretGift(){
   secretStatus.textContent="";
   secretCard.hidden=true;
   secretClaim.hidden=true;
-  const user=auth.currentUser;
-  if(!user){
-    secretIntro.textContent="このプレゼントを受け取るにはGoogleログインが必要です。";
-    secretStatus.textContent="先にページ上部のGoogleログインをしてください。";
+  const memberId=localStorage.getItem("meigenId")||"";
+  if(!/^\d{4}$/.test(memberId)){
+    secretIntro.textContent="4桁のMEIGEN IDでログインしてください。";
+    secretStatus.textContent="アカウントページからログインできます。";
     return;
   }
   secretIntro.textContent="秘密のプレゼントを確認しています…";
   try{
-    const rewardRef=doc(db,"secretCards",user.uid);
+    const rewardRef=doc(db,"secretCards",memberId);
     const saved=await getDoc(rewardRef);
     if(saved.exists()){
       secretRewardExists=true;
@@ -317,7 +318,7 @@ async function openSecretGift(){
     }else{
       secretRewardExists=false;
       secretIntro.textContent="秘密のプレゼントを発見！一度だけ受け取れます。";
-      secretStatus.textContent="受け取ると、このGoogleアカウントに保存されます。";
+      secretStatus.textContent="受け取ると、この4桁IDに保存されます。";
       secretClaim.hidden=false;
     }
   }catch(error){
@@ -330,18 +331,20 @@ document.getElementById("secretGiftTrigger").addEventListener("click",openSecret
 document.getElementById("secretClose").addEventListener("click",()=>{secretOverlay.hidden=true});
 secretOverlay.addEventListener("click",event=>{if(event.target===secretOverlay)secretOverlay.hidden=true});
 secretClaim.addEventListener("click",async()=>{
-  const user=auth.currentUser;
-  if(!user){secretStatus.textContent="Googleログインが必要です。";return}
+  const memberId=localStorage.getItem("meigenId")||"";
+  if(!/^\d{4}$/.test(memberId)){secretStatus.textContent="4桁のMEIGEN IDでログインしてください。";return}
   secretClaim.disabled=true;
   secretStatus.textContent="プレゼントを保存しています…";
   try{
-    const rewardRef=doc(db,"secretCards",user.uid);
+    const rewardRef=doc(db,"secretCards",memberId);
     const existing=await getDoc(rewardRef);
     if(existing.exists()){
       showSecretCard(existing.data());
       return;
     }
-    const profile={cardId:"christmas-secret-2026",displayName:user.displayName||"MEIGEN MEMBER",title:"秘密の発見者",acquiredAt:serverTimestamp()};
+    const memberSnap=await getDoc(doc(db,"members",memberId));
+    const member=memberSnap.exists()?memberSnap.data():{};
+    const profile={cardId:"christmas-secret-2026",displayName:member.displayName||"MEIGEN MEMBER",title:"秘密の発見者",acquiredAt:serverTimestamp()};
     await setDoc(rewardRef,profile);
     showSecretCard(profile);
   }catch(error){
@@ -403,6 +406,7 @@ newWords.forEach(([name,quote])=>{const item=document.createElement("div");item.
 const names=["すべて",...new Set(data.map(x=>x[0]))];
 let active="すべて";
 let currentUser=null;
+currentMemberId=localStorage.getItem("meigenId")||"";
 const voteSnapshots = {};
 const voteUnsubscribers = {};
 const voteCounts = {};
@@ -423,13 +427,16 @@ document.getElementById("accountBadge").addEventListener("click",openMyPage);
 document.getElementById("profileClose").addEventListener("click",()=>profileOverlay.hidden=true);
 profileOverlay.addEventListener("click",event=>{if(event.target===profileOverlay)profileOverlay.hidden=true});
 async function openMyPage(){
-  if(!auth.currentUser){authStatus.textContent="マイページにはGoogleログインが必要です。";return}
+  currentMemberId=localStorage.getItem("meigenId")||"";
+  if(!/^\d{4}$/.test(currentMemberId)){authStatus.textContent="先に4桁のMEIGEN IDでログインしてください。";return}
   profileOverlay.hidden=false;
-  profileUser.textContent=auth.currentUser.displayName||auth.currentUser.email||"ログイン中";
+  const memberSnap=await getDoc(doc(db,"members",currentMemberId));
+  currentMember=memberSnap.exists()?memberSnap.data():{};
+  profileUser.textContent=(currentMember.displayName||"メンバー")+" / ID "+currentMemberId;
   collectionStatus.textContent="コレクションを読み込んでいます…";
   collectionList.replaceChildren();
   try{
-    const snap=await getDocs(collection(db,"users",auth.currentUser.uid,"collection"));
+    const snap=await getDocs(collection(db,"users",currentMemberId,"collection"));
     if(snap.empty){collectionStatus.textContent="まだ名言がありません。気に入った言葉を追加してみてください。";return}
     snap.forEach(saved=>{
       const item=saved.data();const div=document.createElement("div");div.className="profile-quote";
@@ -440,12 +447,12 @@ async function openMyPage(){
   }catch(error){console.error("コレクション読込失敗:",error);collectionStatus.textContent="読み込めません。Firestoreのルール設定が必要です。"}
 }
 async function addToCollection(index,button){
-  const user=auth.currentUser;
-  if(!user){authStatus.textContent="コレクションへの追加にはGoogleログインが必要です。";return}
+  const memberId=localStorage.getItem("meigenId")||"";
+  if(!/^\d{4}$/.test(memberId)){authStatus.textContent="コレクションには4桁のMEIGEN IDでログインしてください。";return}
   button.disabled=true;
   try{
     const [author,quote]=data[index];
-    const ref=doc(db,"users",user.uid,"collection",quoteId(index));
+    const ref=doc(db,"users",memberId,"collection",quoteId(index));
     const saved=await getDoc(ref);
     if(saved.exists()){button.textContent="追加済み";return;}
     await setDoc(ref,{author,quote,addedAt:serverTimestamp()});
@@ -463,7 +470,7 @@ function updateVoteButtons(){
     const count=document.getElementById("count-"+i);
     if(count) count.textContent=(voteCounts[quoteId(i)]||0)+"票";
     if(button){
-      const already=!!(currentUser && votedUserIds[quoteId(i)] && votedUserIds[quoteId(i)].has(currentUser.uid));
+      const already=!!(currentMemberId && votedUserIds[quoteId(i)] && votedUserIds[quoteId(i)].has(currentMemberId));
       button.disabled=already;
       button.textContent=already?"投票済み":"投票する";
     }
@@ -488,14 +495,14 @@ function startVoteListeners(){
   });
 }
 async function vote(index,button){
-  await auth.authStateReady();
-  const user=auth.currentUser;
-  currentUser=user;
-  if(!user){authStatus.textContent="Firebaseではログイン状態を確認できません。Googleログインをやり直してください。";return}
+  const memberId=localStorage.getItem("meigenId")||"";
+  currentMemberId=memberId;
+  if(!/^\d{4}$/.test(memberId)){authStatus.textContent="投票には4桁のMEIGEN IDでログインしてください。";return}
+  if(!auth.currentUser)await signInAnonymously(auth);
   button.disabled=true;
   authStatus.textContent="投票を送信しています…";
   try{
-    const ref=doc(db,"votes",quoteId(index),"users",user.uid);
+    const ref=doc(db,"votes",quoteId(index),"users",memberId);
     await setDoc(ref,{createdAt:serverTimestamp()});
     authStatus.textContent="投票しました。";
   }catch(error){
@@ -522,47 +529,27 @@ function render(){
   });
   updateVoteButtons();
 }
-loginButton.addEventListener("click",async()=>{
+loginButton.addEventListener("click",()=>{location.href="./account.html";});
+async function initializeMemberSession(){
   try{
-    if(auth.currentUser||currentUser){await signOut(auth)}
-    else{
-      authStatus.textContent="Googleログインを開いています…";
-      const result=await signInWithPopup(auth,provider);
-      currentUser=result.user;
-    }
-  }catch(error){
-    console.error("Googleログイン失敗:",error);
-    authStatus.textContent="Googleログイン失敗: "+(error.code||error.message||"原因不明");
-  }
-});
-onAuthStateChanged(auth,user=>{
-  currentUser=user;
-  stopVoteListeners();
-  startVoteListeners();
-  loginButton.textContent=user?"ログアウト":"Googleでログインして投票";
-  accountBadge.hidden=!user;
-  if(user){
-    const photo=user.photoURL;
-    if(photo){
-      accountPhoto.src=photo;
-      accountPhoto.hidden=false;
-      accountInitial.hidden=true;
-      accountBadge.title=user.displayName||user.email||"ログイン中";
-    }else{
-      accountPhoto.removeAttribute("src");
-      accountPhoto.hidden=true;
-      accountInitial.textContent=(user.displayName||user.email||"U").charAt(0).toUpperCase();
-      accountInitial.hidden=false;
-      accountBadge.title=user.displayName||user.email||"ログイン中";
-    }
-  }else{
-    accountPhoto.removeAttribute("src");
-    accountInitial.hidden=true;
-    accountBadge.title="";
-  }
-  authStatus.textContent=user?"ログイン中："+(user.displayName||user.email):"投票にはGoogleログインが必要です";
-  updateVoteButtons();
-});
+    if(!auth.currentUser)await signInAnonymously(auth);
+    currentMemberId=localStorage.getItem("meigenId")||"";
+    if(/^\d{4}$/.test(currentMemberId)){
+      const snap=await getDoc(doc(db,"members",currentMemberId));
+      currentMember=snap.exists()?snap.data():null;
+    }else currentMember=null;
+    loginButton.textContent=currentMemberId?"ID："+currentMemberId+"（アカウント）":"IDでログイン";
+    accountBadge.hidden=!currentMember;
+    accountPhoto.hidden=true;
+    accountInitial.textContent=currentMember?.avatar||"🙂";
+    accountInitial.hidden=!currentMember;
+    accountBadge.title=currentMember?.displayName||"アカウント";
+    authStatus.textContent=currentMember?"ログイン中："+currentMember.displayName:"投票・保存には4桁IDでログインしてください";
+    updateVoteButtons();
+  }catch(error){console.error(error);authStatus.textContent="接続できません。Firebaseの設定を確認してください。"}
+}
+initializeMemberSession();
+startVoteListeners();
 
 async function loadAdminQuotes(){
   try{
