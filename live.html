@@ -306,13 +306,14 @@ $("radioJoin").addEventListener("click",async()=>{
   listenerPc.onconnectionstatechange=()=>radioLiveStatus("接続状態："+listenerPc.connectionState);
   listenerSessionRef=doc(collection(listenerRoomRef,"sessions"));
   await setDoc(listenerSessionRef,{listenerUid:auth.currentUser.uid,createdAt:serverTimestamp()});
-  const hostCandidates=onSnapshot(collection(listenerSessionRef,"hostCandidates"),snap=>snap.docChanges().forEach(async ch=>{if(ch.type==="added")try{await listenerPc.addIceCandidate(new RTCIceCandidate(JSON.parse(ch.doc.data().candidate)))}catch(e){console.warn(e)}}));
+  const pendingHostCandidates=[];let remoteOfferReady=false;const hostCandidates=onSnapshot(collection(listenerSessionRef,"hostCandidates"),snap=>snap.docChanges().forEach(async ch=>{if(ch.type==="added"){const candidate=new RTCIceCandidate(JSON.parse(ch.doc.data().candidate));if(!remoteOfferReady)pendingHostCandidates.push(candidate);else try{await listenerPc.addIceCandidate(candidate)}catch(e){console.warn("host ICE",e)}}}));
   listenerUnsubs.push(hostCandidates);
   listenerPc.onicecandidate=async e=>{if(e.candidate)try{await addDoc(collection(listenerSessionRef,"listenerCandidates"),{candidate:JSON.stringify(e.candidate.toJSON())})}catch(err){console.warn(err)}};
   const offerWatch=onSnapshot(listenerSessionRef,async snap=>{
    const d=snap.data();if(!d)return;
    if(d.offer&&!listenerPc.currentRemoteDescription){
-    await listenerPc.setRemoteDescription(new RTCSessionDescription(d.offer));
+    await listenerPc.setRemoteDescription(new RTCSessionDescription(d.offer));remoteOfferReady=true;
+    for(const c of pendingHostCandidates.splice(0))await listenerPc.addIceCandidate(c);
     const answer=await listenerPc.createAnswer();await listenerPc.setLocalDescription(answer);
     await updateDoc(listenerSessionRef,{answer:{type:answer.type,sdp:answer.sdp}});
    }
