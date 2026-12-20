@@ -2,6 +2,25 @@
 <html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#101b1b"><title>MEIGEN. — ADMIN STUDIO</title>
 <style>
 :root{color-scheme:dark;--bg:#101b1b;--line:#34564a;--text:#f5f4e9;--muted:#b8c9bc;--gold:#e7c66d}*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 12% 0%,#713b3b55,transparent 38%),radial-gradient(ellipse at 90% 12%,#2f765544,transparent 34%),var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Noto Sans JP",sans-serif}main{width:min(720px,calc(100% - 32px));margin:auto;padding:48px 0 80px}a{color:var(--gold)}.eyebrow{color:var(--gold);font-size:.75rem;letter-spacing:.2em;font-weight:800}h1{font-size:clamp(2.4rem,9vw,4rem);margin:10px 0}.muted{color:var(--muted);font-size:.88rem;line-height:1.7}.panel{margin-top:22px;padding:22px;border:1px solid var(--line);border-radius:18px;background:#192b28dd}label{display:block;margin:16px 0 7px;color:var(--muted);font-size:.85rem}input,textarea{width:100%;padding:13px 14px;border:1px solid var(--line);border-radius:12px;background:#111d1b;color:var(--text);font:inherit}textarea{min-height:110px;resize:vertical}button{border:1px solid #a88a4b;border-radius:999px;padding:11px 17px;background:linear-gradient(135deg,#d7b65d,#a77b2e);color:#241b0d;font:inherit;font-weight:800;cursor:pointer}button:disabled{opacity:.5;cursor:wait}.secondary{background:transparent;color:var(--text);border-color:var(--line)}.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:16px}#status{min-height:1.5em;color:var(--gold);font-size:.85rem;margin-top:12px}.quote-item{padding:14px 0;border-top:1px solid var(--line);display:flex;justify-content:space-between;gap:12px;align-items:center}.quote-item p{margin:0;line-height:1.6;overflow-wrap:anywhere}.quote-item small{display:block;color:var(--gold);margin-top:5px}.delete{background:transparent;color:#f3aaaa;border-color:#8b5555;padding:7px 12px;font-size:.8rem;flex:none}#app[hidden],#loginPanel[hidden]{display:none}
+
+/* CONTROL ROOM visual refresh */
+:root{--bg:#070d18;--line:#263852;--text:#edf5ff;--muted:#9aacc4;--gold:#73d9ff;--panel:#101c30}
+body{background:radial-gradient(ellipse at 50% -15%,#174c70 0,transparent 42%),radial-gradient(circle at 90% 20%,#38256a55,transparent 30%),#070d18}
+main{width:min(1120px,calc(100% - 30px));padding:30px 0 70px}
+.eyebrow{color:#73d9ff;letter-spacing:.24em}
+h1{font-size:clamp(2rem,6vw,3.4rem);letter-spacing:.04em}
+.panel{position:relative;overflow:hidden;margin-top:18px;padding:22px;border:1px solid #2b4564;border-radius:18px;background:linear-gradient(145deg,#13243b,#0c1628);box-shadow:0 14px 38px #0005}
+.panel h2{color:#a8eaff;letter-spacing:.03em}
+#radioPanel{border-color:#277ca2;background:radial-gradient(ellipse at 90% 0%,#145b7955,transparent 48%),linear-gradient(145deg,#102c43,#0a1729);box-shadow:0 0 0 1px #2b8bb533,0 18px 55px #0007}
+#radioPanel:before{content:'BROADCAST CONTROL';display:block;color:#73d9ff;font-size:.68rem;font-weight:900;letter-spacing:.24em;margin-bottom:10px}
+#radioPanel h2{font-size:1.45rem}
+#radioStart,#radioStop{min-height:48px;padding:12px 24px;border-radius:12px;letter-spacing:.04em}
+#radioStart{background:linear-gradient(135deg,#72e5ff,#318acb);border:1px solid #a5efff;color:#061523;box-shadow:0 7px 24px #35b9ec33}
+#radioStop{background:#341d2b;border-color:#8b455a;color:#ffdce5}
+#radioStatus{padding:13px 15px;border-radius:12px;background:#071522;border:1px solid #24435d;color:#bceeff;font-weight:750}
+#radioListeners{font-size:1.1rem;font-weight:900;color:#73d9ff;font-variant-numeric:tabular-nums}
+button{transition:filter .18s,transform .18s}button:not(:disabled):active{transform:scale(.98)}
+@media(min-width:850px){#app{display:grid;grid-template-columns:1fr 1fr;gap:4px 18px}#radioPanel{grid-column:1/-1;grid-row:1}#app>.panel{min-width:0}}
 </style></head><body><main>
 <div class="eyebrow">✦ MEIGEN. / PRIVATE ✦</div><h1>ADMIN STUDIO<span style="color:var(--gold)">.</span></h1><p class="muted">管理者専用の名言投稿室。ここで公開した名言は、MEIGENのトップページに自動で追加されます。</p>
 <section class="panel" id="loginPanel"><h2>管理者ログイン</h2><p class="muted">登録された管理者アカウントでログインしてください。</p><button id="login" type="button">Googleでログイン</button><p id="loginStatus" class="muted" role="status" aria-live="polite"></p></section>
