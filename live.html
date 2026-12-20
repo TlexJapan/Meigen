@@ -282,6 +282,7 @@ $("mute").addEventListener("click",()=>{
  if(muted&&window.speechSynthesis)window.speechSynthesis.cancel();
 });
 auth.onAuthStateChanged(user=>{
+ $("radioJoin").disabled=!roomActive||!user;
  if(user){refreshAdmin(user);watchBroadcast()}
 });
 try{if(!auth.currentUser)await signInAnonymously(auth)}catch(e){$("connection").textContent="認証エラー";$("broadcastStatus").textContent="ログインできません："+(e.code||e.message);console.error(e)}
