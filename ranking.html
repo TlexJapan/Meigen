@@ -105,10 +105,13 @@ function render(){
 function renderAwards(rows){
  awards.replaceChildren();
  if(!rows.length){const empty=document.createElement("div");empty.className="empty award-empty";empty.textContent="受賞対象の名言がありません。";awards.append(empty);return}
+ let previousVotes=null,currentRank=0;
  rows.slice(0,3).forEach((item,i)=>{
-   const place=i+1;
-   const card=document.createElement("article");card.className="award-card place-"+place;
-   const medal=document.createElement("div");medal.className="award-medal";medal.textContent=["🥇","🥈","🥉"][i];
+   if(i===0||item.votes!==previousVotes)currentRank=i+1;
+   previousVotes=item.votes;
+   const place=currentRank,visualPlace=i+1;
+   const card=document.createElement("article");card.className="award-card place-"+visualPlace;
+   const medal=document.createElement("div");medal.className="award-medal";medal.textContent=["🥇","🥈","🥉"][place-1]||"🏅";
    const label=document.createElement("div");label.className="award-place";label.textContent="第"+place+"位";
    const quote=document.createElement("div");quote.className="award-quote";quote.textContent="「"+item.quote+"」";
    const author=document.createElement("div");author.className="award-author";author.textContent="— "+item.author;
