@@ -22,6 +22,17 @@ button,input,textarea{font:inherit}button{cursor:pointer}.btn{border:1px solid v
 .hint{color:var(--muted);font-size:.78rem;line-height:1.6;margin:10px 2px 0}.hidden{display:none!important}
 .overlay{position:fixed;inset:0;z-index:10;background:#050b0bee;backdrop-filter:blur(7px);display:grid;place-items:center;padding:16px}.dialog{width:min(480px,100%);max-height:92vh;overflow:auto;border:1px solid var(--gold);border-radius:20px;background:#172720;padding:22px;box-shadow:0 20px 70px #0009}.dialog h2{margin:0 0 7px;color:var(--gold)}.dialog p{color:var(--muted);font-size:.86rem;line-height:1.6}.field-label{display:block;color:var(--muted);font-size:.8rem;margin:14px 0 6px}.avatar-picker{display:flex;gap:8px;flex-wrap:wrap}.avatar-choice{width:44px;height:44px;border:1px solid var(--line);border-radius:50%;background:#203d31;font-size:1.4rem}.avatar-choice[aria-pressed=true]{border:2px solid var(--gold);background:#4b472c}.dialog-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:18px}.profile-top{display:flex;align-items:center;gap:14px}.profile-big{width:66px;height:66px;border-radius:50%;display:grid;place-items:center;background:#314b40;font-size:2.2rem;border:1px solid #54745e}.profile-name{font-size:1.2rem;font-weight:850}.profile-bio{white-space:pre-wrap;overflow-wrap:anywhere;color:var(--muted);line-height:1.7;margin-top:16px}.profile-titles{border-top:1px solid var(--line);margin-top:16px;padding-top:14px}.title-list{display:flex;flex-wrap:wrap;gap:7px;margin-top:9px}.title-chip{display:inline-flex;align-items:center;gap:6px;border:1px solid #9d813e;background:#3b3420;color:#f5d98b;border-radius:999px;padding:6px 10px;font-size:.82rem;font-weight:800}.profile-quote{border-top:1px solid var(--line);margin-top:16px;padding-top:14px}.muted{color:var(--muted);font-size:.82rem}
 @media(max-width:520px){main{padding-top:20px}.panel{padding:13px}.messages{height:58vh}.composer{gap:6px}.send{min-width:58px;padding:8px}}
+
+/* MEIGEN bottom navigation */
+body{padding-bottom:calc(88px + env(safe-area-inset-bottom,0px))!important}
+.meigen-bottom-nav{position:fixed;z-index:80;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:2px;padding:8px 8px calc(8px + env(safe-area-inset-bottom,0px));background:rgba(17,35,30,.97);border-top:1px solid #456b55;box-shadow:0 -8px 26px #0006;backdrop-filter:blur(14px)}
+.meigen-bottom-nav a{position:relative;display:flex;min-width:0;min-height:54px;flex-direction:column;align-items:center;justify-content:center;gap:3px;border-radius:12px;color:#b8c9bc;text-decoration:none;font-size:.68rem;font-weight:750;line-height:1.2}
+.meigen-bottom-nav a .nav-icon{font-size:1.35rem;line-height:1.15}
+.meigen-bottom-nav a[aria-current=page]{color:#f0d477;background:linear-gradient(180deg,#d5b85a22,#d5b85a08)}
+.meigen-bottom-nav a[aria-current=page]:before{content:"";position:absolute;top:0;left:30%;right:30%;height:2px;border-radius:2px;background:#e7c66d;box-shadow:0 0 9px #e7c66d}
+.meigen-nav-badge{position:absolute;top:3px;right:calc(50% - 24px);min-width:17px;height:17px;padding:0 4px;border-radius:99px;background:#c94b4b;color:#fff;font-size:.62rem;font-weight:900;display:none;align-items:center;justify-content:center;border:1px solid #f4d77a}
+.meigen-nav-badge.show{display:flex}
+@media(min-width:760px){.meigen-bottom-nav{left:50%;right:auto;transform:translateX(-50%);width:min(620px,calc(100% - 32px));border:1px solid #456b55;border-bottom:0;border-radius:18px 18px 0 0}}
 </style>
 </head>
 <body>
@@ -223,6 +234,17 @@ async function initializeChat(){
  }
 }
 initializeChat();
+</script>
+
+<nav class="meigen-bottom-nav" aria-label="メインメニュー">
+<a href="./" ><span class="nav-icon">⌂</span><span>ホーム</span></a>
+<a href="./ranking.html" ><span class="nav-icon">🏆</span><span>ランキング</span></a>
+<a href="./community.html" aria-current="page"><span class="nav-icon">☏</span><span>チャット</span></a>
+<a href="./live.html" ><span class="nav-icon">◉</span><span>ラジオ</span></a>
+<a href="./notifications.html" ><span class="nav-icon">♢</span><span>通知</span><span class="meigen-nav-badge" id="meigenNavBadge"></span></a>
+</nav>
+<script>
+(()=>{try{const list=JSON.parse(localStorage.getItem("meigenNotifications")||"[]");const count=list.filter(x=>!x.read).length;const badge=document.getElementById("meigenNavBadge");if(badge&&count>0){badge.textContent=count>99?"99+":String(count);badge.classList.add("show")}}catch(e){}})();
 </script>
 </body>
 </html>
