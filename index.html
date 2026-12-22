@@ -100,7 +100,7 @@ footer{margin-top:56px;padding-top:20px;border-top:1px solid var(--line);color:v
 
 /* MEIGEN bottom navigation */
 body{padding-bottom:calc(88px + env(safe-area-inset-bottom,0px))!important}
-.meigen-bottom-nav{position:fixed;z-index:80;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:2px;padding:8px 8px calc(8px + env(safe-area-inset-bottom,0px));background:rgba(17,35,30,.97);border-top:1px solid #456b55;box-shadow:0 -8px 26px #0006;backdrop-filter:blur(14px)}
+.meigen-bottom-nav{position:fixed;z-index:80;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:2px;padding:8px 8px calc(8px + env(safe-area-inset-bottom,0px));background:rgba(17,35,30,.97);border-top:1px solid #456b55;box-shadow:0 -8px 26px #0006;backdrop-filter:blur(14px)}
 .meigen-bottom-nav a{position:relative;display:flex;min-width:0;min-height:54px;flex-direction:column;align-items:center;justify-content:center;gap:3px;border-radius:12px;color:#b8c9bc;text-decoration:none;font-size:.68rem;font-weight:750;line-height:1.2}
 .meigen-bottom-nav a .nav-icon{font-size:1.35rem;line-height:1.15}
 .meigen-bottom-nav a[aria-current=page]{color:#f0d477;background:linear-gradient(180deg,#d5b85a22,#d5b85a08)}
@@ -636,6 +636,7 @@ loadAdminQuotes();
 <a href="./ranking.html" ><span class="nav-icon">🏆</span><span>ランキング</span></a>
 <a href="./community.html" ><span class="nav-icon">☏</span><span>チャット</span></a>
 <a href="./live.html" ><span class="nav-icon">◉</span><span>ラジオ</span></a>
+<a href="./blog.html"><span class="nav-icon">✎</span><span>ブログ</span></a>
 <a href="./notifications.html" ><span class="nav-icon">♢</span><span>通知</span><span class="meigen-nav-badge" id="meigenNavBadge"></span></a>
 </nav>
 <script>
