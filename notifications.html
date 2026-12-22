@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#101b1b">
+<title>MEIGEN — 通知</title>
+<style>
+:root{color-scheme:dark;--bg:#101b1b;--panel:#192b28;--line:#34564a;--text:#f5f4e9;--muted:#b8c9bc;--gold:#e7c66d}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 12% 0%,#b9474725,transparent 35%),radial-gradient(ellipse at 90% 12%,#2f765530,transparent 34%),var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Noto Sans JP",sans-serif;padding-bottom:calc(88px + env(safe-area-inset-bottom,0px))}
+main{width:min(760px,calc(100% - 28px));margin:auto;padding:34px 0 32px}
+.eyebrow{color:var(--gold);font-size:.72rem;font-weight:900;letter-spacing:.2em}
+h1{font-size:clamp(2.1rem,8vw,3.5rem);letter-spacing:-.06em;margin:8px 0}.lead{color:var(--muted);margin:0 0 22px;font-size:.88rem}
+.actions{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.count{color:var(--muted);font-size:.8rem}.btn{border:1px solid #8e7542;border-radius:999px;padding:9px 14px;background:#243c32;color:#f5e5b5;font:inherit;font-size:.8rem;font-weight:800;cursor:pointer}.btn:disabled{opacity:.5}
+.list{display:grid;gap:10px}.notice{display:grid;grid-template-columns:40px minmax(0,1fr);gap:12px;padding:15px;border:1px solid var(--line);border-radius:16px;background:linear-gradient(145deg,#1c302b,#171d30);text-decoration:none;color:inherit;min-width:0}.notice.unread{border-color:#987b42;background:linear-gradient(110deg,#3b3422,#1c302b)}.symbol{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;background:#2e4c3b;color:var(--gold);font-size:1.15rem}.notice h2{font-size:.93rem;margin:0 0 4px;color:var(--gold)}.notice p{font-size:.84rem;line-height:1.55;margin:0;overflow-wrap:anywhere}.notice time{display:block;color:var(--muted);font-size:.68rem;margin-top:7px}.unread-dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:#e7c66d;margin-left:7px;vertical-align:middle}.empty{padding:34px 16px;border:1px dashed var(--line);border-radius:16px;text-align:center;color:var(--muted);line-height:1.7}.status{color:var(--muted);font-size:.74rem;margin-top:16px;line-height:1.6}
+.meigen-bottom-nav{position:fixed;z-index:80;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:2px;padding:8px 8px calc(8px + env(safe-area-inset-bottom,0px));background:rgba(17,35,30,.97);border-top:1px solid #456b55;box-shadow:0 -8px 26px #0006;backdrop-filter:blur(14px)}
+.meigen-bottom-nav a{position:relative;display:flex;min-width:0;min-height:54px;flex-direction:column;align-items:center;justify-content:center;gap:3px;border-radius:12px;color:#b8c9bc;text-decoration:none;font-size:.68rem;font-weight:750;line-height:1.2}.meigen-bottom-nav a .nav-icon{font-size:1.35rem;line-height:1.15}.meigen-bottom-nav a[aria-current=page]{color:#f0d477;background:linear-gradient(180deg,#d5b85a22,#d5b85a08)}.meigen-bottom-nav a[aria-current=page]:before{content:"";position:absolute;top:0;left:30%;right:30%;height:2px;border-radius:2px;background:#e7c66d;box-shadow:0 0 9px #e7c66d}.meigen-nav-badge{position:absolute;top:3px;right:calc(50% - 24px);min-width:17px;height:17px;padding:0 4px;border-radius:99px;background:#c94b4b;color:#fff;font-size:.62rem;font-weight:900;display:none;align-items:center;justify-content:center;border:1px solid #f4d77a}.meigen-nav-badge.show{display:flex}
+@media(min-width:760px){.meigen-bottom-nav{left:50%;right:auto;transform:translateX(-50%);width:min(620px,calc(100% - 32px));border:1px solid #456b55;border-bottom:0;border-radius:18px 18px 0 0}}
+</style>
+</head>
+<body>
+<main>
+<div class="eyebrow">✦ MEIGEN NOTIFICATION CENTER ✦</div>
+<h1>通知<span style="color:var(--gold)">.</span></h1>
+<p class="lead">名言の追加、お知らせ、チャット、ラジオの更新をここで確認できます。</p>
+<div class="actions"><span class="count" id="unreadCount">未読 0件</span><button class="btn" id="readAll" type="button">すべて既読にする</button></div>
+<section class="list" id="notificationList" aria-live="polite"><div class="empty">通知を読み込んでいます...</div></section>
+<p class="status" id="status">最新情報を同期しています。</p>
+</main>
+<nav class="meigen-bottom-nav" aria-label="メインメニュー">
+<a href="./"><span class="nav-icon">⌂</span><span>ホーム</span></a>
+<a href="./ranking.html"><span class="nav-icon">🏆</span><span>ランキング</span></a>
+<a href="./community.html"><span class="nav-icon">☏</span><span>チャット</span></a>
+<a href="./live.html"><span class="nav-icon">◉</span><span>ラジオ</span></a>
+<a href="./notifications.html" aria-current="page"><span class="nav-icon">♢</span><span>通知</span><span class="meigen-nav-badge" id="meigenNavBadge"></span></a>
+</nav>
+<script type="module">
+import{initializeApp}from"https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
+import{getAuth,signInAnonymously}from"https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
+import{getFirestore,collection,doc,onSnapshot,query,orderBy,limit}from"https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
+const firebaseConfig={apiKey:"AIzaSyDAYvEyrmT7UNuiKENh0u5pk3gpCsEpQPM",authDomain:"meigen-fd06c.firebaseapp.com",projectId:"meigen-fd06c",storageBucket:"meigen-fd06c.firebasestorage.app",messagingSenderId:"383479604993",appId:"1:383479604993:web:999a260975b9e95aa9dd00",measurementId:"G-PL22D34BH5"};
+const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app),$=id=>document.getElementById(id);
+const KEY="meigenNotifications";let items=load(),initialChat=true,initialQuotes=true,lastAnnouncement="",lastRadio=false;
+function load(){try{const x=JSON.parse(localStorage.getItem(KEY)||"[]");return Array.isArray(x)?x:[]}catch(e){return[]}}
+function save(){localStorage.setItem(KEY,JSON.stringify(items.slice(0,60)));render()}
+function add(id,type,title,body,url,icon){
+ if(items.some(x=>x.id===id))return;
+ items.unshift({id,type,title,body,url,icon,time:Date.now(),read:false});items=items.slice(0,60);save();
+}
+function render(){
+ const box=$("notificationList");box.replaceChildren();const unread=items.filter(x=>!x.read).length;
+ $("unreadCount").textContent="未読 "+unread+"件";const badge=$("meigenNavBadge");
+ if(unread){badge.textContent=unread>99?"99+":String(unread);badge.classList.add("show")}else badge.classList.remove("show");
+ $("readAll").disabled=!unread;
+ if(!items.length){const empty=document.createElement("div");empty.className="empty";empty.textContent="まだ通知はありません。新しい更新があると、ここに表示されます。";box.append(empty);return}
+ items.forEach(item=>{
+  const a=document.createElement("a");a.className="notice"+(item.read?"":" unread");a.href=item.url||"./";a.addEventListener("click",()=>{item.read=true;localStorage.setItem(KEY,JSON.stringify(items))});
+  const symbol=document.createElement("div");symbol.className="symbol";symbol.textContent=item.icon||"✦";
+  const body=document.createElement("div"),h=document.createElement("h2"),p=document.createElement("p"),time=document.createElement("time");
+  h.textContent=item.title;if(!item.read){const dot=document.createElement("span");dot.className="unread-dot";h.append(dot)}
+  p.textContent=item.body;time.textContent=new Date(item.time).toLocaleString("ja-JP",{month:"numeric",day:"numeric",hour:"2-digit",minute:"2-digit"});
+  body.append(h,p,time);a.append(symbol,body);box.append(a);
+ });
+}
+$("readAll").addEventListener("click",()=>{items.forEach(x=>x.read=true);save()});
+render();
+(async()=>{
+ try{
+  if(!auth.currentUser)await signInAnonymously(auth);
+  onSnapshot(query(collection(db,"communityQuotes"),orderBy("createdAt","desc"),limit(30)),snap=>{
+   if(initialQuotes){initialQuotes=false;const seen=JSON.parse(localStorage.getItem("meigenSeenQuotes")||"[]");if(!seen.length){localStorage.setItem("meigenSeenQuotes",JSON.stringify(snap.docs.map(d=>d.id)));return}}
+   const seen=new Set(JSON.parse(localStorage.getItem("meigenSeenQuotes")||"[]"));
+   snap.docChanges().forEach(change=>{if(change.type==="added"&&!seen.has(change.doc.id)){const d=change.doc.data();add("quote-"+change.doc.id,"quote","新しい名言が追加されました",(d.author||"メンバー")+"：「"+(d.quote||"")+"」","./","✦");seen.add(change.doc.id)}});
+   localStorage.setItem("meigenSeenQuotes",JSON.stringify([...seen].slice(-100)));
+  },e=>{$("status").textContent="名言通知を取得できません: "+(e.code||e.message)});
+  onSnapshot(doc(db,"liveAnnouncements","current"),snap=>{
+   if(!snap.exists())return;const d=snap.data(),key=String(d.updatedAt?.seconds||d.text||"");
+   if(d.active&&d.text&&key!==lastAnnouncement){if(lastAnnouncement)add("announcement-"+key,"announcement","新しいお知らせ",d.text,"./","!");lastAnnouncement=key}
+  },e=>{$("status").textContent="お知らせ通知を取得できません: "+(e.code||e.message)});
+  onSnapshot(doc(db,"radioRooms","current"),snap=>{
+   const active=snap.exists()&&snap.data().active===true;
+   if(active&&!lastRadio)add("radio-"+String(snap.data().startedAt?.seconds||Date.now()),"radio","MEIGEN RADIO 配信開始","ラジオのライブ配信が始まりました。","./live.html","◉");
+   lastRadio=active;
+  },e=>{$("status").textContent="ラジオ通知を取得できません: "+(e.code||e.message)});
+  onSnapshot(query(collection(db,"chatMessages"),orderBy("createdAt","desc"),limit(15)),snap=>{
+   if(initialChat){initialChat=false;return}
+   snap.docChanges().forEach(change=>{if(change.type==="added"){const d=change.doc.data();add("chat-"+change.doc.id,"chat","新しいチャットコメント",(d.displayName||"メンバー")+"："+(d.text||""),"./community.html","☏")}});
+  },e=>{$("status").textContent="チャット通知を取得できません: "+(e.code||e.message)});
+  $("status").textContent="リアルタイムで更新を確認しています。";
+ }catch(e){$("status").textContent="通知を同期できません: "+(e.code||e.message)}
+})();
+</script>
+</body>
+</html>
