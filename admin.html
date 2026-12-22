@@ -23,6 +23,7 @@
 
 </style></head><body><main>
 <div class="eyebrow">✦ MEIGEN. / PRIVATE ✦</div><h1>ADMIN STUDIO<span style="color:var(--gold)">.</span></h1><p class="muted">管理者専用の名言投稿室。ここで公開した名言は、MEIGENのトップページに自動で追加されます。</p>
+<section class="panel" id="blogEditorLink"><div style="display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap"><div><div style="font-size:.72rem;letter-spacing:.16em;color:var(--gold);font-weight:850">✦ BLOG STUDIO ✦</div><h2 style="margin:8px 0">ブログ編集</h2><p class="muted" style="margin:0">記事の作成・編集・タグ設定はこちら。</p></div><a href="./blog-admin.html" style="display:inline-block;text-decoration:none;border:1px solid #a88a4b;border-radius:999px;padding:12px 18px;background:linear-gradient(135deg,#d7b65d,#a77b2e);color:#241b0d;font-weight:800">ブログ編集を開く ↗</a></div></section>
 <section class="panel" id="loginPanel"><h2>管理者ログイン</h2><p class="muted">登録された管理者アカウントでログインしてください。</p><button id="login" type="button">Googleでログイン</button><p id="loginStatus" class="muted" role="status" aria-live="polite"></p></section>
 <section class="panel"><div class="row" style="justify-content:space-between;margin-top:0"><h2 style="margin:0">新しい名言を投稿</h2><button class="secondary" id="logout" type="button">ログアウト</button></div><p class="muted" id="who"></p>
 <label for="author">作者・発言者</label><input id="author" maxlength="50" placeholder="例：あいく"><label for="quote">名言</label><textarea id="quote" maxlength="500" placeholder="名言を入力..."></textarea>
