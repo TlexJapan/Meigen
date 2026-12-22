@@ -34,9 +34,8 @@
 </style></head><body><main>
 <div class="eyebrow">✦ MEIGEN. / PRIVATE ✦</div><h1>ADMIN STUDIO<span style="color:var(--gold)">.</span></h1><p class="muted">管理者専用の名言投稿室。ここで公開した名言は、MEIGENのトップページに自動で追加されます。</p>
 <section class="panel" id="loginPanel"><h2>管理者ログイン</h2><p class="muted">登録された管理者アカウントでログインしてください。</p><button id="login" type="button">Googleでログイン</button><p id="loginStatus" class="muted" role="status" aria-live="polite"></p></section>
-<div id="app" hidden><section class="panel" id="blogEditor">
-  <div class="row" style="justify-content:space-between;margin-top:0">
-    <h2 style="margin:0">ブログ記事を作成・編集</h2>
+<section class="panel" id="blogEditor" aria-labelledby="blogEditorHeading">  <div class="row" style="justify-content:space-between;margin-top:0">
+    <h2 id="blogEditorHeading" style="margin:0">ブログ記事を作成・編集</h2>
     <span class="muted">BLOG STUDIO</span>
   </div>
   <p class="muted">ここからブログ記事を公開できます。太字・斜体・リンク・リストにも対応しています。</p>
@@ -64,6 +63,8 @@
   <h3>公開済みブログ</h3>
   <div id="blogHistory" class="muted">読み込み中...</div>
 </section>
+</section>
+<div id="app" hidden>
 
 <section class="panel"><div class="row" style="justify-content:space-between;margin-top:0"><h2 style="margin:0">新しい名言を投稿</h2><button class="secondary" id="logout" type="button">ログアウト</button></div><p class="muted" id="who"></p>
 <label for="author">作者・発言者</label><input id="author" maxlength="50" placeholder="例：あいく"><label for="quote">名言</label><textarea id="quote" maxlength="500" placeholder="名言を入力..."></textarea>
@@ -98,10 +99,16 @@ import{getFirestore,collection,addDoc,getDocs,deleteDoc,doc,serverTimestamp,quer
 const firebaseConfig={apiKey:"AIzaSyDAYvEyrmT7UNuiKENh0u5pk3gpCsEpQPM",authDomain:"meigen-fd06c.firebaseapp.com",projectId:"meigen-fd06c",storageBucket:"meigen-fd06c.firebasestorage.app",messagingSenderId:"383479604993",appId:"1:383479604993:web:999a260975b9e95aa9dd00",measurementId:"G-PL22D34BH5"};
 const ADMIN_EMAIL="ruiasahi176@gmail.com",app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app),provider=new GoogleAuthProvider();
 const loginPanel=document.getElementById("loginPanel"),appPanel=document.getElementById("app"),status=document.getElementById("status"),history=document.getElementById("history");
+function setBlogEditorAccess(enabled){
+ const editor=document.getElementById("blogEditor");
+ editor.querySelectorAll("input,button").forEach(el=>el.disabled=!enabled);
+ document.getElementById("blogBody").contentEditable=String(enabled);
+ if(!enabled){document.getElementById("blogHistory").textContent="記事の一覧・編集・公開には管理者ログインが必要です。";document.getElementById("blogStatus").textContent="管理者ログイン後に編集できます。";}
+}
 function isAdmin(user){return!!user&&user.email===ADMIN_EMAIL&&user.emailVerified}function setStatus(message){status.textContent=message}
 document.getElementById("login").addEventListener("click",async()=>{const b=document.getElementById("login"),out=document.getElementById("loginStatus");b.disabled=true;out.textContent="ログインしています...";try{await signInWithPopup(auth,provider);out.textContent=""}catch(e){console.error("管理者ログイン失敗",e);out.textContent="ログインできませんでした："+(e.code||e.message)}finally{b.disabled=false}});
 document.getElementById("logout").addEventListener("click",()=>signOut(auth));
-onAuthStateChanged(auth,user=>{if(user&&!isAdmin(user)){loginPanel.hidden=false;appPanel.hidden=true;loginPanel.querySelector("p").textContent="このGoogleアカウントは管理者として登録されていません。";document.getElementById("loginStatus").textContent="管理者アカウントでログインしてください。";signOut(auth);return}loginPanel.hidden=!!user;appPanel.hidden=!user;if(user){document.getElementById("who").textContent="ログイン中："+user.email;loadHistory();loadAnnouncements();loadMonthlyRanking();loadBlogHistory()}});
+onAuthStateChanged(auth,user=>{setBlogEditorAccess(!!user&&isAdmin(user));if(user&&!isAdmin(user)){loginPanel.hidden=false;appPanel.hidden=true;loginPanel.querySelector("p").textContent="このGoogleアカウントは管理者として登録されていません。";document.getElementById("loginStatus").textContent="管理者アカウントでログインしてください。";signOut(auth);return}loginPanel.hidden=!!user;appPanel.hidden=!user;if(user){document.getElementById("who").textContent="ログイン中："+user.email;loadHistory();loadAnnouncements();loadMonthlyRanking();loadBlogHistory()}});
 document.getElementById("preview").addEventListener("click",()=>{const author=document.getElementById("author").value.trim(),quote=document.getElementById("quote").value.trim(),box=document.getElementById("previewBox");if(!author||!quote){setStatus("作者と名言の両方を入力してください。");return}box.hidden=false;box.textContent="「"+quote+"」 — "+author});
 document.getElementById("publish").addEventListener("click",async()=>{if(!isAdmin(auth.currentUser)){setStatus("管理者ログインが必要です。");return}const author=document.getElementById("author").value.trim(),quote=document.getElementById("quote").value.trim(),button=document.getElementById("publish");if(!author||!quote){setStatus("作者と名言の両方を入力してください。");return}button.disabled=true;setStatus("公開しています...");try{await addDoc(collection(db,"communityQuotes"),{author,quote,createdAt:serverTimestamp(),createdBy:auth.currentUser.uid});document.getElementById("author").value="";document.getElementById("quote").value="";document.getElementById("previewBox").hidden=true;setStatus("公開しました。MEIGENトップページに反映されます。");await loadHistory()}catch(e){console.error(e);setStatus("公開できませんでした："+(e.code||e.message)+"。Firestoreルールを確認してください。")}finally{button.disabled=false}});
 async function loadHistory(){try{const snap=await getDocs(query(collection(db,"communityQuotes"),orderBy("createdAt","desc")));history.replaceChildren();if(snap.empty){history.textContent="まだ投稿はありません。";return}snap.forEach(s=>{const d=s.data(),item=document.createElement("div");item.className="quote-item";const content=document.createElement("div"),p=document.createElement("p"),small=document.createElement("small");p.textContent="「"+d.quote+"」";small.textContent="— "+d.author;content.append(p,small);const del=document.createElement("button");del.className="delete";del.textContent="削除";del.addEventListener("click",async()=>{if(!isAdmin(auth.currentUser)||!confirm("この名言を削除しますか？"))return;del.disabled=true;try{await deleteDoc(doc(db,"communityQuotes",s.id));await loadHistory();setStatus("削除しました。")}catch(e){del.disabled=false;setStatus("削除できませんでした："+(e.code||e.message))}});item.append(content,del);history.append(item)})}catch(e){console.error(e);history.textContent="履歴を読み込めません。Firestoreルールを確認してください。"}}
