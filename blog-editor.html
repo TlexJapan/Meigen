@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#101b1b"><title>BLOG EDITOR — MEIGEN ADMIN</title>
+<style>
+:root{color-scheme:dark;--bg:#101b1b;--line:#34564a;--text:#f5f4e9;--muted:#b8c9bc;--gold:#e7c66d}*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 12% 0%,#b9474725,transparent 35%),radial-gradient(ellipse at 90% 12%,#2f765530,transparent 34%),var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Noto Sans JP",sans-serif}
+main{width:min(820px,calc(100% - 30px));margin:auto;padding:35px 0 60px}.eyebrow{font-size:.72rem;font-weight:850;letter-spacing:.2em;color:var(--gold)}h1{font-size:clamp(2rem,8vw,3.5rem);margin:12px 0}.muted{color:var(--muted);line-height:1.7;font-size:.88rem}.panel{margin-top:22px;padding:clamp(17px,4vw,25px);border:1px solid var(--line);border-radius:18px;background:linear-gradient(145deg,#1c302b,#171d30)}
+label{display:block;margin:17px 0 7px;color:var(--muted);font-size:.85rem;font-weight:700}input{width:100%;padding:13px 14px;border:1px solid var(--line);border-radius:11px;background:#101b1b;color:var(--text);font:inherit;min-height:48px}
+.toolbar{display:flex;gap:7px;flex-wrap:wrap;margin:12px 0 0;padding:9px;border:1px solid var(--line);border-bottom:0;border-radius:12px 12px 0 0;background:#101b1b}.tool{min-width:42px;min-height:42px;padding:8px 12px;border:1px solid #456b55;border-radius:9px;background:#1b3029;color:var(--text);font-weight:800;font-size:1rem}.tool:active{background:#4b4930}.editor{min-height:260px;padding:16px;border:1px solid var(--line);border-radius:0 0 12px 12px;background:#0e1918;color:var(--text);font:inherit;line-height:1.9;outline:none;overflow-wrap:anywhere}.editor:focus{border-color:var(--gold)}.editor a{color:var(--gold);text-decoration:underline}
+button.primary{margin-top:18px;min-height:46px;padding:11px 20px;border:1px solid #a88a4b;border-radius:999px;background:linear-gradient(135deg,#d7b65d,#a77b2e);color:#241b0d;font:inherit;font-weight:850}button:disabled{opacity:.55}.secondary{margin-left:8px;background:transparent!important;color:var(--text)!important;border:1px solid var(--line)!important}
+#status{min-height:1.5em;margin-top:13px;color:var(--gold);font-size:.86rem}a{color:var(--gold)}#app[hidden],#login[hidden]{display:none}
+</style></head><body><main>
+<div class="eyebrow">✦ MEIGEN / BLOG CONTROL ✦</div><h1>BLOG EDITOR<span style="color:var(--gold)">.</span></h1>
+<p class="muted">ブログ記事を作成して公開します。タイトル・本文・編集者名を入力してください。</p>
+<section class="panel" id="login"><h2>管理者ログイン</h2><button class="primary" id="loginButton" type="button">Googleでログイン</button><p id="loginStatus" class="muted" aria-live="polite"></p></section>
+<div id="app" hidden><section class="panel">
+<label for="title">記事タイトル</label><input id="title" maxlength="120" placeholder="記事のタイトルを入力">
+<label>本文</label>
+<div class="toolbar" aria-label="本文の書式">
+<button class="tool" type="button" data-command="bold" title="太字"><b>B</b></button>
+<button class="tool" type="button" data-command="italic" title="斜体"><i>I</i></button>
+<button class="tool" type="button" data-command="underline" title="下線"><u>U</u></button>
+<button class="tool" type="button" id="linkButton" title="リンクを挿入">🔗</button>
+<button class="tool" type="button" data-command="insertUnorderedList" title="箇条書き">• リスト</button>
+<button class="tool" type="button" data-command="removeFormat" title="書式を解除">書式解除</button>
+</div>
+<div id="bodyEditor" class="editor" contenteditable="true" role="textbox" aria-label="記事本文" aria-multiline="true" data-placeholder="ここに本文を入力..."></div>
+<label for="author">編集者の名前</label><input id="author" maxlength="60" placeholder="例：MEIGEN編集部">
+<div><button class="primary" id="publish" type="button">記事を公開する</button><button class="primary secondary" id="preview" type="button">プレビュー</button></div>
+<div id="status" role="status" aria-live="polite"></div>
+</section><section class="panel" id="previewPanel" hidden><h2>プレビュー</h2><h3 id="previewTitle"></h3><div id="previewBody"></div><p class="muted" id="previewAuthor"></p></section></div>
+<p class="muted"><a href="./blog.html">← ブログ一覧へ</a>　<a href="./admin.html">管理者ページへ</a></p></main>
+<script type="module">
+import{initializeApp}from"https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
+import{getAuth,GoogleAuthProvider,signInWithPopup,onAuthStateChanged,signOut}from"https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
+import{getFirestore,collection,addDoc,serverTimestamp}from"https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
+const config={apiKey:"AIzaSyDAYvEyrmT7UNuiKENh0u5pk3gpCsEpQPM",authDomain:"meigen-fd06c.firebaseapp.com",projectId:"meigen-fd06c",storageBucket:"meigen-fd06c.firebasestorage.app",messagingSenderId:"383479604993",appId:"1:383479604993:web:999a260975b9e95aa9dd00"};
+const app=initializeApp(config),auth=getAuth(app),db=getFirestore(app),ADMIN="ruiasahi176@gmail.com";
+const login=document.getElementById("login"),panel=document.getElementById("app"),status=document.getElementById("status"),editor=document.getElementById("bodyEditor");
+const isAdmin=u=>!!u&&u.email===ADMIN&&u.emailVerified;
+document.getElementById("loginButton").onclick=async()=>{const out=document.getElementById("loginStatus");out.textContent="ログイン中...";try{await signInWithPopup(auth,new GoogleAuthProvider())}catch(e){out.textContent="ログインできません："+(e.code||e.message)}};
+onAuthStateChanged(auth,u=>{if(u&&!isAdmin(u)){login.hidden=false;panel.hidden=true;document.getElementById("loginStatus").textContent="管理者アカウントではありません。";signOut(auth);return}login.hidden=!!u;panel.hidden=!u});
+document.querySelectorAll("[data-command]").forEach(b=>b.addEventListener("click",()=>{editor.focus();document.execCommand(b.dataset.command,false,null)}));
+document.getElementById("linkButton").onclick=()=>{editor.focus();const url=prompt("リンク先のURLを入力してください（https://...）");if(!url)return;try{const parsed=new URL(url);if(!["https:","http:"].includes(parsed.protocol))throw Error();document.execCommand("createLink",false,parsed.href)}catch{status.textContent="http:// または https:// から始まるURLを入力してください。"}};
+function safeHtml(input){const doc=new DOMParser().parseFromString(input,"text/html"),allowed=new Set(["P","BR","B","STRONG","I","EM","U","UL","OL","LI","A","H2","H3","BLOCKQUOTE"]);function clean(node){for(const child of [...node.childNodes]){if(child.nodeType===Node.ELEMENT_NODE){if(!allowed.has(child.tagName)){child.replaceWith(...child.childNodes);continue}for(const a of [...child.attributes])if(!(child.tagName==="A"&&a.name==="href"))child.removeAttribute(a.name);if(child.tagName==="A"){try{const u=new URL(child.getAttribute("href"));if(!["http:","https:"].includes(u.protocol))throw Error();child.setAttribute("href",u.href);child.setAttribute("target","_blank");child.setAttribute("rel","noopener noreferrer")}catch{child.replaceWith(...child.childNodes);continue}}clean(child)}else if(child.nodeType!==Node.TEXT_NODE)child.remove()}}clean(doc.body);return doc.body.innerHTML}
+function values(){return{title:document.getElementById("title").value.trim(),body:safeHtml(editor.innerHTML),author:document.getElementById("author").value.trim()}}
+document.getElementById("preview").onclick=()=>{const v=values();if(!v.title||!editor.innerText.trim()||!v.author){status.textContent="タイトル・本文・編集者名を入力してください。";return}document.getElementById("previewTitle").textContent=v.title;document.getElementById("previewBody").innerHTML=v.body;document.getElementById("previewAuthor").textContent="編集者："+v.author;document.getElementById("previewPanel").hidden=false};
+document.getElementById("publish").onclick=async()=>{if(!isAdmin(auth.currentUser)){status.textContent="管理者ログインが必要です。";return}const v=values(),btn=document.getElementById("publish");if(!v.title||!editor.innerText.trim()||!v.author){status.textContent="タイトル・本文・編集者名をすべて入力してください。";return}btn.disabled=true;status.textContent="公開しています...";try{const ref=await addDoc(collection(db,"blogPosts"),{title:v.title,body:v.body,author:v.author,createdAt:serverTimestamp(),createdBy:auth.currentUser.uid});status.textContent="公開しました。ブログ一覧に反映されます。";document.getElementById("title").value="";editor.innerHTML="";document.getElementById("author").value="";document.getElementById("previewPanel").hidden=true}catch(e){console.error(e);status.textContent="公開できません："+(e.code||e.message)+"（Firestoreルールを確認してください）"}finally{btn.disabled=false}};
+</script></body></html>
