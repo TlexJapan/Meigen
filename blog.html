@@ -18,6 +18,7 @@ h1{font-size:clamp(2.7rem,10vw,4.8rem);letter-spacing:-.07em;line-height:1;margi
 <div class="eyebrow">✦ MEIGEN JOURNAL ✦</div><h1>MEIGEN <span>BLOG.</span></h1>
 <p class="lead">名言サイトの更新情報や、みんなで作るMEIGENの活動記録をお届けします。</p>
 <div class="section-title">LATEST ARTICLE / 最新記事</div>
+<div id="publishedPosts"></div>
 <a class="post-card" href="./blog-001.html" aria-label="MEIGENブログ、スタート。の記事を読む">
 <div class="post-meta"><span class="tag">お知らせ</span><time datetime="2026-12-22">2026.12.22</time></div>
 <h2>MEIGENブログ、スタート。</h2>
@@ -26,4 +27,8 @@ h1{font-size:clamp(2.7rem,10vw,4.8rem);letter-spacing:-.07em;line-height:1;margi
 </a></main>
 <nav class="meigen-bottom-nav" aria-label="メインメニュー">
 <a href="./"><span class="nav-icon">⌂</span><span>ホーム</span></a><a href="./ranking.html"><span class="nav-icon">🏆</span><span>ランキング</span></a><a href="./community.html"><span class="nav-icon">☏</span><span>チャット</span></a><a href="./live.html"><span class="nav-icon">◉</span><span>ラジオ</span></a><a href="./blog.html" aria-current="page"><span class="nav-icon">✎</span><span>ブログ</span></a><a href="./notifications.html"><span class="nav-icon">♢</span><span>通知<span class="meigen-nav-badge" id="meigenNavBadge"></span></span></a>
-</nav><script>(()=>{try{const list=JSON.parse(localStorage.getItem("meigenNotifications")||"[]");const count=list.filter(x=>!x.read).length;const badge=document.getElementById("meigenNavBadge");if(badge&&count>0){badge.textContent=count>99?"99+":String(count);badge.classList.add("show")}}catch(e){}})();</script></body></html>
+</nav><script>(()=>{try{const list=JSON.parse(localStorage.getItem("meigenNotifications")||"[]");const count=list.filter(x=>!x.read).length;const badge=document.getElementById("meigenNavBadge");if(badge&&count>0){badge.textContent=count>99?"99+":String(count);badge.classList.add("show")}}catch(e){}})();</script><script type="module">
+import{initializeApp}from"https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";import{getFirestore,collection,getDocs,query,orderBy}from"https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
+const app=initializeApp({apiKey:"AIzaSyDAYvEyrmT7UNuiKENh0u5pk3gpCsEpQPM",authDomain:"meigen-fd06c.firebaseapp.com",projectId:"meigen-fd06c",storageBucket:"meigen-fd06c.firebasestorage.app",messagingSenderId:"383479604993",appId:"1:383479604993:web:999a260975b9e95aa9dd00"}),db=getFirestore(app),box=document.getElementById("publishedPosts");
+try{const snap=await getDocs(query(collection(db,"blogPosts"),orderBy("createdAt","desc")));snap.forEach(s=>{const d=s.data(),a=document.createElement("a");a.className="post-card";a.href="./blog-post.html?id="+encodeURIComponent(s.id);const meta=document.createElement("div");meta.className="post-meta";const tag=document.createElement("span");tag.className="tag";tag.textContent="ブログ";const time=document.createElement("time");const date=d.createdAt?.toDate?.();time.textContent=date?date.toLocaleDateString("ja-JP"):"公開";meta.append(tag,time);const h=document.createElement("h2");h.textContent=d.title||"無題";const p=document.createElement("p");p.textContent=(d.body||"").replace(/<[^>]*>/g," ").replace(/&nbsp;/g," ").slice(0,130);const more=document.createElement("span");more.className="read-more";more.textContent="記事を読む →";a.append(meta,h,p,more);box.append(a)})}catch(e){console.warn("ブログ記事の取得に失敗",e)}
+</script></body></html>
