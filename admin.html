@@ -20,14 +20,56 @@
 #radioPanel #radioListeners{font-weight:800;color:var(--gold)}
 #radioPanel #radioMute{background:transparent;color:var(--text);border:1px solid var(--line);border-radius:10px}
 #radioPanel #radioMute[aria-pressed="true"]{background:#512d32;border-color:#a65c62;color:#ffd9d9}
+
+/* 管理者ページ内ブログエディター */
+#blogEditor .blog-toolbar{display:flex;gap:7px;flex-wrap:wrap;margin:10px 0 0;padding:9px;border:1px solid var(--line);border-bottom:0;border-radius:12px 12px 0 0;background:#111d1b}
+#blogEditor .blog-tool{min-width:42px;min-height:42px;padding:8px 12px;border:1px solid #456b55;border-radius:9px;background:#1b3029;color:var(--text);font:inherit;font-weight:800}
+#blogEditor .blog-body{min-height:220px;padding:15px;border:1px solid var(--line);border-radius:0 0 12px 12px;background:#0e1918;color:var(--text);font:inherit;line-height:1.9;outline:none;overflow-wrap:anywhere}
+#blogEditor .blog-body:focus{border-color:var(--gold)}
+#blogEditor .blog-body a{color:var(--gold);text-decoration:underline}
+#blogEditor .blog-preview{padding:16px;margin-top:14px;border:1px solid var(--line);border-radius:12px;background:#111d1b;line-height:1.8}
+#blogEditor .blog-preview a{color:var(--gold)}
+#blogEditor .blog-item{padding:14px 0;border-top:1px solid var(--line);display:flex;justify-content:space-between;gap:12px;align-items:center}
+#blogEditor .blog-item p{margin:0;overflow-wrap:anywhere}
 </style></head><body><main>
 <div class="eyebrow">✦ MEIGEN. / PRIVATE ✦</div><h1>ADMIN STUDIO<span style="color:var(--gold)">.</span></h1><p class="muted">管理者専用の名言投稿室。ここで公開した名言は、MEIGENのトップページに自動で追加されます。</p>
-<p class="muted"><a href="./blog-editor.html">✎ ブログ記事を編集・公開する →</a></p>
 <section class="panel" id="loginPanel"><h2>管理者ログイン</h2><p class="muted">登録された管理者アカウントでログインしてください。</p><button id="login" type="button">Googleでログイン</button><p id="loginStatus" class="muted" role="status" aria-live="polite"></p></section>
 <div id="app" hidden><section class="panel"><div class="row" style="justify-content:space-between;margin-top:0"><h2 style="margin:0">新しい名言を投稿</h2><button class="secondary" id="logout" type="button">ログアウト</button></div><p class="muted" id="who"></p>
 <label for="author">作者・発言者</label><input id="author" maxlength="50" placeholder="例：あいく"><label for="quote">名言</label><textarea id="quote" maxlength="500" placeholder="名言を入力..."></textarea>
 <div class="row"><button id="publish" type="button">公開する</button><button class="secondary" id="preview" type="button">プレビュー</button></div><div id="previewBox" class="muted" hidden></div><div id="status" role="status" aria-live="polite"></div></section>
 <section class="panel"><h2>投稿履歴</h2><div id="history" class="muted">読み込み中...</div></section>
+
+<section class="panel" id="blogEditor">
+  <div class="row" style="justify-content:space-between;margin-top:0">
+    <h2 style="margin:0">ブログ記事を作成・編集</h2>
+    <span class="muted">BLOG STUDIO</span>
+  </div>
+  <p class="muted">ここからブログ記事を公開できます。太字・斜体・リンク・リストにも対応しています。</p>
+  <label for="blogTitle">記事タイトル</label>
+  <input id="blogTitle" maxlength="120" placeholder="記事のタイトルを入力">
+  <label>本文</label>
+  <div class="blog-toolbar" aria-label="本文の書式">
+    <button class="blog-tool" type="button" data-blog-command="bold" title="太字"><b>B</b></button>
+    <button class="blog-tool" type="button" data-blog-command="italic" title="斜体"><i>I</i></button>
+    <button class="blog-tool" type="button" data-blog-command="underline" title="下線"><u>U</u></button>
+    <button class="blog-tool" type="button" id="blogLinkButton" title="リンクを挿入">リンク</button>
+    <button class="blog-tool" type="button" data-blog-command="insertUnorderedList" title="箇条書き">• リスト</button>
+    <button class="blog-tool" type="button" data-blog-command="removeFormat" title="書式を解除">書式解除</button>
+  </div>
+  <div id="blogBody" class="blog-body" contenteditable="true" role="textbox" aria-label="ブログ本文" aria-multiline="true"></div>
+  <label for="blogAuthor">編集者の名前</label>
+  <input id="blogAuthor" maxlength="60" placeholder="例：MEIGEN編集部">
+  <div class="row">
+    <button id="blogPublish" type="button">記事を公開する</button>
+    <button id="blogPreviewButton" class="secondary" type="button">プレビュー</button>
+    <button id="blogCancelEdit" class="secondary" type="button" hidden>編集をキャンセル</button>
+  </div>
+  <div id="blogStatus" class="muted" role="status" aria-live="polite"></div>
+  <div id="blogPreview" class="blog-preview" hidden></div>
+  <h3>公開済みブログ</h3>
+  <div id="blogHistory" class="muted">読み込み中...</div>
+</section>
+
 
 <section class="panel" id="announcementPanel"><h2>サイト全体にアナウンス</h2><p class="muted">ここに入力して公開すると、トップページを開いている全員にリアルタイムで表示されます。</p><label for="announcementText">アナウンス内容</label><textarea id="announcementText" maxlength="300" placeholder="例：まもなく新しい名言を公開します！"></textarea><div class="row"><button id="publishAnnouncement" type="button">アナウンスを流す</button><span class="muted">最大300文字</span></div><div id="announcementStatus" class="muted" role="status" aria-live="polite"></div><h3>配信中・過去のアナウンス</h3><div id="announcementHistory" class="muted">読み込み中...</div></section>
 <section class="panel"><h2>月間投票ランキング</h2><p class="muted">選択した月に投票された名言を、票数順に表示します。</p><div class="row"><input id="rankingMonth" type="month" aria-label="ランキング対象月" style="max-width:210px"><button class="secondary" id="refreshRanking" type="button">ランキング更新</button></div><div id="rankingStatus" class="muted" style="margin-top:12px" aria-live="polite">読み込み待ち...</div><div id="rankingList"></div></section>
@@ -57,7 +99,7 @@ const loginPanel=document.getElementById("loginPanel"),appPanel=document.getElem
 function isAdmin(user){return!!user&&user.email===ADMIN_EMAIL&&user.emailVerified}function setStatus(message){status.textContent=message}
 document.getElementById("login").addEventListener("click",async()=>{const b=document.getElementById("login"),out=document.getElementById("loginStatus");b.disabled=true;out.textContent="ログインしています...";try{await signInWithPopup(auth,provider);out.textContent=""}catch(e){console.error("管理者ログイン失敗",e);out.textContent="ログインできませんでした："+(e.code||e.message)}finally{b.disabled=false}});
 document.getElementById("logout").addEventListener("click",()=>signOut(auth));
-onAuthStateChanged(auth,user=>{if(user&&!isAdmin(user)){loginPanel.hidden=false;appPanel.hidden=true;loginPanel.querySelector("p").textContent="このGoogleアカウントは管理者として登録されていません。";document.getElementById("loginStatus").textContent="管理者アカウントでログインしてください。";signOut(auth);return}loginPanel.hidden=!!user;appPanel.hidden=!user;if(user){document.getElementById("who").textContent="ログイン中："+user.email;loadHistory();loadAnnouncements();loadMonthlyRanking()}});
+onAuthStateChanged(auth,user=>{if(user&&!isAdmin(user)){loginPanel.hidden=false;appPanel.hidden=true;loginPanel.querySelector("p").textContent="このGoogleアカウントは管理者として登録されていません。";document.getElementById("loginStatus").textContent="管理者アカウントでログインしてください。";signOut(auth);return}loginPanel.hidden=!!user;appPanel.hidden=!user;if(user){document.getElementById("who").textContent="ログイン中："+user.email;loadHistory();loadAnnouncements();loadMonthlyRanking();loadBlogHistory()}});
 document.getElementById("preview").addEventListener("click",()=>{const author=document.getElementById("author").value.trim(),quote=document.getElementById("quote").value.trim(),box=document.getElementById("previewBox");if(!author||!quote){setStatus("作者と名言の両方を入力してください。");return}box.hidden=false;box.textContent="「"+quote+"」 — "+author});
 document.getElementById("publish").addEventListener("click",async()=>{if(!isAdmin(auth.currentUser)){setStatus("管理者ログインが必要です。");return}const author=document.getElementById("author").value.trim(),quote=document.getElementById("quote").value.trim(),button=document.getElementById("publish");if(!author||!quote){setStatus("作者と名言の両方を入力してください。");return}button.disabled=true;setStatus("公開しています...");try{await addDoc(collection(db,"communityQuotes"),{author,quote,createdAt:serverTimestamp(),createdBy:auth.currentUser.uid});document.getElementById("author").value="";document.getElementById("quote").value="";document.getElementById("previewBox").hidden=true;setStatus("公開しました。MEIGENトップページに反映されます。");await loadHistory()}catch(e){console.error(e);setStatus("公開できませんでした："+(e.code||e.message)+"。Firestoreルールを確認してください。")}finally{button.disabled=false}});
 async function loadHistory(){try{const snap=await getDocs(query(collection(db,"communityQuotes"),orderBy("createdAt","desc")));history.replaceChildren();if(snap.empty){history.textContent="まだ投稿はありません。";return}snap.forEach(s=>{const d=s.data(),item=document.createElement("div");item.className="quote-item";const content=document.createElement("div"),p=document.createElement("p"),small=document.createElement("small");p.textContent="「"+d.quote+"」";small.textContent="— "+d.author;content.append(p,small);const del=document.createElement("button");del.className="delete";del.textContent="削除";del.addEventListener("click",async()=>{if(!isAdmin(auth.currentUser)||!confirm("この名言を削除しますか？"))return;del.disabled=true;try{await deleteDoc(doc(db,"communityQuotes",s.id));await loadHistory();setStatus("削除しました。")}catch(e){del.disabled=false;setStatus("削除できませんでした："+(e.code||e.message))}});item.append(content,del);history.append(item)})}catch(e){console.error(e);history.textContent="履歴を読み込めません。Firestoreルールを確認してください。"}}
@@ -140,6 +182,67 @@ async function loadMonthlyRanking(){
   }catch(e){console.error(e);rankingStatus.textContent="集計できませんでした："+(e.code||e.message)+"。Firestoreの読み取りルールを確認してください。"}
 }
 
+
+
+/* BLOG STUDIO: 名言管理ページ内でブログを作成・編集 */
+const blogBody=document.getElementById("blogBody");
+const blogStatus=document.getElementById("blogStatus");
+const blogHistory=document.getElementById("blogHistory");
+let editingBlogId=null;
+function cleanBlogHtml(input){
+ const parsed=new DOMParser().parseFromString(input,"text/html");
+ const allowed=new Set(["P","BR","B","STRONG","I","EM","U","UL","OL","LI","A","H2","H3","BLOCKQUOTE"]);
+ function clean(node){
+  for(const child of [...node.childNodes]){
+   if(child.nodeType===Node.ELEMENT_NODE){
+    if(!allowed.has(child.tagName)){child.replaceWith(...child.childNodes);continue}
+    for(const attr of [...child.attributes])if(!(child.tagName==="A"&&attr.name==="href"))child.removeAttribute(attr.name);
+    if(child.tagName==="A"){
+     try{const url=new URL(child.getAttribute("href"));if(!["https:","http:"].includes(url.protocol))throw Error();child.setAttribute("href",url.href);child.setAttribute("target","_blank");child.setAttribute("rel","noopener noreferrer")}
+     catch{child.replaceWith(...child.childNodes);continue}
+    }
+    clean(child);
+   }else if(child.nodeType!==Node.TEXT_NODE)child.remove();
+  }
+ }
+ clean(parsed.body);return parsed.body.innerHTML;
+}
+function blogValues(){return{title:document.getElementById("blogTitle").value.trim(),body:cleanBlogHtml(blogBody.innerHTML),author:document.getElementById("blogAuthor").value.trim()}}
+function resetBlogEditor(){editingBlogId=null;document.getElementById("blogTitle").value="";blogBody.innerHTML="";document.getElementById("blogAuthor").value="";document.getElementById("blogPublish").textContent="記事を公開する";document.getElementById("blogCancelEdit").hidden=true;document.getElementById("blogPreview").hidden=true;blogStatus.textContent="新しい記事を作成できます。"}
+document.querySelectorAll("[data-blog-command]").forEach(button=>button.addEventListener("click",()=>{blogBody.focus();document.execCommand(button.dataset.blogCommand,false,null)}));
+document.getElementById("blogLinkButton").addEventListener("click",()=>{blogBody.focus();const value=prompt("リンク先のURLを入力してください（https://...）");if(!value)return;try{const url=new URL(value);if(!["https:","http:"].includes(url.protocol))throw Error();document.execCommand("createLink",false,url.href)}catch{blogStatus.textContent="http:// または https:// から始まるURLを入力してください。"}});
+document.getElementById("blogPreviewButton").addEventListener("click",()=>{const v=blogValues();if(!v.title||!blogBody.innerText.trim()||!v.author){blogStatus.textContent="タイトル・本文・編集者名を入力してください。";return}const box=document.getElementById("blogPreview");box.replaceChildren();const h=document.createElement("h3");h.textContent=v.title;const body=document.createElement("div");body.innerHTML=v.body;const author=document.createElement("p");author.className="muted";author.textContent="編集者："+v.author;box.append(h,body,author);box.hidden=false});
+document.getElementById("blogCancelEdit").addEventListener("click",resetBlogEditor);
+async function loadBlogHistory(){
+ try{
+  const snap=await getDocs(query(collection(db,"blogPosts"),orderBy("createdAt","desc")));
+  blogHistory.replaceChildren();
+  if(snap.empty){blogHistory.textContent="まだブログ記事はありません。";return}
+  snap.forEach(itemSnap=>{
+   const d=itemSnap.data(),row=document.createElement("div");row.className="blog-item";
+   const info=document.createElement("div"),title=document.createElement("p"),meta=document.createElement("small");
+   title.textContent=d.title||"無題";meta.className="muted";meta.textContent="編集者："+(d.author||"未設定");info.append(title,meta);
+   const actions=document.createElement("div");actions.className="row";actions.style.marginTop="0";
+   const edit=document.createElement("button");edit.type="button";edit.className="secondary";edit.textContent="編集";
+   edit.addEventListener("click",()=>{editingBlogId=itemSnap.id;document.getElementById("blogTitle").value=d.title||"";blogBody.innerHTML=cleanBlogHtml(d.body||"");document.getElementById("blogAuthor").value=d.author||"";document.getElementById("blogPublish").textContent="変更を保存";document.getElementById("blogCancelEdit").hidden=false;document.getElementById("blogPreview").hidden=true;blogStatus.textContent="編集中："+(d.title||"無題");document.getElementById("blogEditor").scrollIntoView({behavior:"smooth",block:"start"})});
+   const del=document.createElement("button");del.type="button";del.className="delete";del.textContent="削除";
+   del.addEventListener("click",async()=>{if(!isAdmin(auth.currentUser)||!confirm("この記事を削除しますか？"))return;del.disabled=true;try{await deleteDoc(doc(db,"blogPosts",itemSnap.id));if(editingBlogId===itemSnap.id)resetBlogEditor();await loadBlogHistory();blogStatus.textContent="記事を削除しました。"}catch(e){del.disabled=false;blogStatus.textContent="削除できません："+(e.code||e.message)}});
+   actions.append(edit,del);row.append(info,actions);blogHistory.append(row);
+  });
+ }catch(e){console.error(e);blogHistory.textContent="ブログ一覧を読み込めません："+(e.code||e.message)}
+}
+document.getElementById("blogPublish").addEventListener("click",async()=>{
+ if(!isAdmin(auth.currentUser)){blogStatus.textContent="管理者ログインが必要です。";return}
+ const v=blogValues(),button=document.getElementById("blogPublish");
+ if(!v.title||!blogBody.innerText.trim()||!v.author){blogStatus.textContent="タイトル・本文・編集者名をすべて入力してください。";return}
+ button.disabled=true;blogStatus.textContent=editingBlogId?"変更を保存しています...":"記事を公開しています...";
+ try{
+  if(editingBlogId){await updateDoc(doc(db,"blogPosts",editingBlogId),{title:v.title,body:v.body,author:v.author});blogStatus.textContent="変更を保存しました。"}
+  else{await addDoc(collection(db,"blogPosts"),{title:v.title,body:v.body,author:v.author,createdAt:serverTimestamp(),createdBy:auth.currentUser.uid});blogStatus.textContent="記事を公開しました。ブログ一覧に反映されます。"}
+  resetBlogEditor();await loadBlogHistory();
+ }catch(e){console.error(e);blogStatus.textContent="保存できません："+(e.code||e.message)+"。Firestoreルールを確認してください。"}
+ finally{button.disabled=false}
+});
 
 /* MEIGEN RADIO: WebRTC audio mesh + Firestore signaling */
 const radioConfig={iceServers:[{urls:"stun:stun.l.google.com:19302"},{urls:"stun:stun1.l.google.com:19302"}]};
