@@ -60,7 +60,7 @@ footer{margin-top:56px;padding-top:20px;border-top:1px solid var(--line);color:v
 
 
 /* 秘密のプレゼント・限定プロフィールカード */
-.secret-gift-trigger{position:fixed;right:13px;bottom:14px;z-index:8;width:38px;height:38px;border:1px solid #92763e;border-radius:50%;background:#172c25;color:#f4d77a;font-size:1.1rem;opacity:.72;cursor:pointer;box-shadow:0 0 14px #e7c66d22}
+.secret-gift-trigger{position:fixed;right:13px;bottom:88px;z-index:8;width:38px;height:38px;border:1px solid #92763e;border-radius:50%;background:#172c25;color:#f4d77a;font-size:1.1rem;opacity:.72;cursor:pointer;box-shadow:0 0 14px #e7c66d22}
 .secret-gift-trigger:hover{opacity:1;transform:scale(1.08)}
 .secret-overlay{position:fixed;inset:0;z-index:30;display:grid;place-items:center;padding:18px;background:#050b0beF;backdrop-filter:blur(8px)}
 .secret-overlay[hidden]{display:none}
@@ -97,6 +97,17 @@ footer{margin-top:56px;padding-top:20px;border-top:1px solid var(--line);color:v
 .collection-add{font-size:.75rem;padding:6px 10px}
 .account-badge{cursor:pointer}
 
+
+/* MEIGEN bottom navigation */
+body{padding-bottom:calc(88px + env(safe-area-inset-bottom,0px))!important}
+.meigen-bottom-nav{position:fixed;z-index:80;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:2px;padding:8px 8px calc(8px + env(safe-area-inset-bottom,0px));background:rgba(17,35,30,.97);border-top:1px solid #456b55;box-shadow:0 -8px 26px #0006;backdrop-filter:blur(14px)}
+.meigen-bottom-nav a{position:relative;display:flex;min-width:0;min-height:54px;flex-direction:column;align-items:center;justify-content:center;gap:3px;border-radius:12px;color:#b8c9bc;text-decoration:none;font-size:.68rem;font-weight:750;line-height:1.2}
+.meigen-bottom-nav a .nav-icon{font-size:1.35rem;line-height:1.15}
+.meigen-bottom-nav a[aria-current=page]{color:#f0d477;background:linear-gradient(180deg,#d5b85a22,#d5b85a08)}
+.meigen-bottom-nav a[aria-current=page]:before{content:"";position:absolute;top:0;left:30%;right:30%;height:2px;border-radius:2px;background:#e7c66d;box-shadow:0 0 9px #e7c66d}
+.meigen-nav-badge{position:absolute;top:3px;right:calc(50% - 24px);min-width:17px;height:17px;padding:0 4px;border-radius:99px;background:#c94b4b;color:#fff;font-size:.62rem;font-weight:900;display:none;align-items:center;justify-content:center;border:1px solid #f4d77a}
+.meigen-nav-badge.show{display:flex}
+@media(min-width:760px){.meigen-bottom-nav{left:50%;right:auto;transform:translateX(-50%);width:min(620px,calc(100% - 32px));border:1px solid #456b55;border-bottom:0;border-radius:18px 18px 0 0}}
 </style>
 </head>
 <body>
@@ -618,6 +629,17 @@ async function loadAdminQuotes(){
 search.addEventListener("input",render);
 render();
 loadAdminQuotes();
+</script>
+
+<nav class="meigen-bottom-nav" aria-label="メインメニュー">
+<a href="./" aria-current="page"><span class="nav-icon">⌂</span><span>ホーム</span></a>
+<a href="./ranking.html" ><span class="nav-icon">🏆</span><span>ランキング</span></a>
+<a href="./community.html" ><span class="nav-icon">☏</span><span>チャット</span></a>
+<a href="./live.html" ><span class="nav-icon">◉</span><span>ラジオ</span></a>
+<a href="./notifications.html" ><span class="nav-icon">♢</span><span>通知</span><span class="meigen-nav-badge" id="meigenNavBadge"></span></a>
+</nav>
+<script>
+(()=>{try{const list=JSON.parse(localStorage.getItem("meigenNotifications")||"[]");const count=list.filter(x=>!x.read).length;const badge=document.getElementById("meigenNavBadge");if(badge&&count>0){badge.textContent=count>99?"99+":String(count);badge.classList.add("show")}}catch(e){}})();
 </script>
 </body>
 </html>
