@@ -108,19 +108,67 @@ body{padding-bottom:calc(88px + env(safe-area-inset-bottom,0px))!important}
 .meigen-nav-badge{position:absolute;top:3px;right:calc(50% - 24px);min-width:17px;height:17px;padding:0 4px;border-radius:99px;background:#c94b4b;color:#fff;font-size:.62rem;font-weight:900;display:none;align-items:center;justify-content:center;border:1px solid #f4d77a}
 .meigen-nav-badge.show{display:flex}
 @media(min-width:760px){.meigen-bottom-nav{left:50%;right:auto;transform:translateX(-50%);width:min(620px,calc(100% - 32px));border:1px solid #456b55;border-bottom:0;border-radius:18px 18px 0 0}}
+
+/* WINTER EDITION */
+:root{--bg:#0d1728;--panel:#17263a;--line:#36516e;--text:#f1f6fc;--muted:#b8c9dc;--accent:#b9d9f5;--christmas-red:#547da8;--christmas-green:#416d91}
+body{background:radial-gradient(ellipse at 12% 0%,rgba(105,157,205,.22) 0,transparent 36%),radial-gradient(ellipse at 90% 12%,rgba(191,220,245,.13) 0,transparent 34%),linear-gradient(145deg,#0d1728,#111f33 55%,#0b1423);background-attachment:fixed}
+.christmas-tree{color:#dceeff;filter:drop-shadow(0 0 13px rgba(185,217,245,.55))}
+.christmas-tree small{color:#b9d9f5}
+.christmas-sparkle{color:#d8ecff;text-shadow:0 0 12px #b9d9f5;opacity:.72}
+.news{border-color:#52769b;background:linear-gradient(110deg,rgba(76,120,164,.25),rgba(28,53,82,.72))}
+.live-announcement{border-color:#6489ae;background:linear-gradient(100deg,#1c3450,#243d59)}
+.live-announcement strong{color:#d5eaff}
+.announcement-actions button{border-color:#6689ad;background:#162b43;color:#e4f2ff}
+.ranking-entry a{border-color:#6689ad;background:linear-gradient(110deg,rgba(64,104,147,.32),rgba(38,75,111,.38));color:#d9edff}
+.ranking-entry a:hover{border-color:#b9d9f5}
+.new-words{background:rgba(22,39,60,.88)}
+.filter[aria-pressed=true]{background:#294766;border-color:#78a9d5;color:#fff}
+.card{background:linear-gradient(145deg,#1b2d45,#142238)}
+.card:hover{border-color:#b9d9f5}
+.vote-button{background:#294766}
+.fortune-launch{border-color:#6689ad;background:linear-gradient(120deg,rgba(53,91,132,.42),rgba(31,64,94,.45))}
+.fortune-launch h2,.release-panel h2{color:#d9edff}
+.fortune-button,.fortune-action{border-color:#c9e5ff;background:linear-gradient(135deg,#d7eafa,#83a9ca);color:#14263a;box-shadow:0 4px 18px #a9d2f533}
+.fortune-overlay{background:rgba(4,10,20,.9)}
+.fortune-dialog{border-color:#8eb7dc;background:radial-gradient(ellipse at 50% 0%,#294866 0,#172b42 55%,#111f33 100%)}
+.fortune-kicker{color:#c9e5ff}
+.gift-base{border-color:#d6eaff;background:linear-gradient(90deg,#426f98,#7da9d0 48%,#365e84)}
+.gift-lid{border-color:#d6eaff;background:linear-gradient(90deg,#527fa8,#91b9dc 50%,#426b91)}
+.gift-ribbon-v,.gift-ribbon-h{background:#e3f1ff;border-color:#a9cce9}
+.gift-bow,.gift-bow:after{border-color:#e3f1ff}
+.fortune-result{border-color:#b7d5ef;background:linear-gradient(145deg,#edf6ff,#d2e5f6);color:#1a3047}
+.fortune-result .result-label{color:#52799e}
+.fortune-result .result-author{color:#476887}
+.fortune-hint{color:#c3d7eb}
+.fortune-action.secondary{color:#e2f1ff}
+.secret-gift-trigger{border-color:#6689ad;background:#172b42;color:#d9edff;box-shadow:0 0 14px #a9d2f522}
+.secret-panel{border-color:#8eb7dc;background:radial-gradient(ellipse at top,#294866,#172b42 65%)}
+.secret-panel h2,.secret-status{color:#d9edff}
+.secret-card{border-color:#b9d9f5;background:radial-gradient(circle at 85% 10%,#466987,#10233a 58%,#17152b)}
+.secret-card-brand,.secret-card-title,.secret-card-foot{color:#d9edff;border-color:#b9d9f5}
+.secret-claim{border-color:#d9edff;background:linear-gradient(120deg,#d7eafa,#83a9ca);color:#14263a}
+.release-panel{border-color:#6689ad;background:linear-gradient(120deg,rgba(53,91,132,.35),rgba(31,64,94,.4))}
+.release-time{color:#e2f1ff}
+.release-open{border-color:#c9e5ff;background:linear-gradient(135deg,#d7eafa,#83a9ca);color:#14263a}
+.meigen-bottom-nav{background:rgba(12,27,44,.97);border-top-color:#45698d}
+.meigen-bottom-nav a{color:#b8cce0}
+.meigen-bottom-nav a[aria-current=page]{color:#d9edff;background:linear-gradient(180deg,#b9d9f522,#b9d9f508)}
+.meigen-bottom-nav a[aria-current=page]:before{background:#b9d9f5;box-shadow:0 0 9px #b9d9f5}
+.meigen-nav-badge{background:#527da8;border-color:#d9edff}
+footer{border-top-color:#36516e}
+
 </style>
 </head>
 <body>
-<div class="christmas-lights" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
-<div class="christmas-sparkle one" aria-hidden="true">✦</div><div class="christmas-sparkle two" aria-hidden="true">✧</div><div class="christmas-sparkle three" aria-hidden="true">✦</div>
+<div class="christmas-sparkle one" aria-hidden="true">❄</div><div class="christmas-sparkle two" aria-hidden="true">✧</div><div class="christmas-sparkle three" aria-hidden="true">❄</div>
 <main>
 <header>
 <div class="account-badge" id="accountBadge" hidden aria-label="ログイン中のアカウント"><img id="accountPhoto" alt=""><span class="avatar-fallback" id="accountInitial" hidden></span></div>
-<div class="eyebrow">✦ THE CHRISTMAS QUOTE ARCHIVE ✦</div>
+<div class="eyebrow">❄ THE WINTER QUOTE ARCHIVE ❄</div>
 <h1>MEIGEN<span style="color:var(--accent)">.</span></h1>
-<div class="christmas-tree" aria-label="クリスマスツリー">🎄<small>MERRY XMAS</small></div>
-<p class="lead">言葉は、時に迷言。 <span style="color:#d7b85f">— Merry Christmas —</span></p>
-<section class="news" aria-label="お知らせ" style="border-color:#8b5550;background:linear-gradient(110deg,rgba(145,48,48,.24),rgba(35,83,59,.35))"><span class="news-label">NEWS</span><p>クリスマス仕様、投票機能、おみくじ機能搭載！</p></section>
+<div class="christmas-tree" aria-label="冬の雪の結晶">❄<small>WINTER</small></div>
+<p class="lead">言葉は、時に迷言。 <span style="color:#b9d9f5">— Winter Edition —</span></p>
+<section class="news" aria-label="お知らせ"><span class="news-label">NEWS</span><p>冬仕様にリニューアル。投票機能・おみくじ機能も引き続き利用できます。</p></section>
 
 <section class="live-announcement" id="liveAnnouncement" hidden aria-live="polite"><strong>LIVE ANNOUNCE</strong><div class="announcement-message" id="announcementMessage"></div><div class="announcement-actions"><button id="readAnnouncement" type="button">読み上げ</button><button id="autoReadAnnouncement" type="button">自動読み上げ OFF</button></div></section>
 <section class="release-panel" aria-label="新しい名言の公開">
