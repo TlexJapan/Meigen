@@ -1,7 +1,25 @@
 <!doctype html>
-<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#101b1b"><title>MEIGEN. — BLOG STUDIO</title>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0d1728"><title>MEIGEN. — BLOG STUDIO</title>
 <style>
 :root{color-scheme:dark;--bg:#101b1b;--line:#34564a;--text:#f5f4e9;--muted:#b8c9bc;--gold:#e7c66d}*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 12% 0%,#713b3b55,transparent 38%),radial-gradient(ellipse at 90% 12%,#2f765544,transparent 34%),var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Noto Sans JP",sans-serif}main{width:min(760px,calc(100% - 32px));margin:auto;padding:38px 0 80px}a{color:var(--gold)}.eyebrow{color:var(--gold);font-size:.75rem;letter-spacing:.2em;font-weight:800}h1{font-size:clamp(2.2rem,8vw,3.5rem);margin:10px 0}.muted{color:var(--muted);font-size:.88rem;line-height:1.7}.panel{margin-top:22px;padding:22px;border:1px solid var(--line);border-radius:18px;background:#192b28dd}label{display:block;margin:16px 0 7px;color:var(--muted);font-size:.85rem}input{width:100%;padding:13px 14px;border:1px solid var(--line);border-radius:12px;background:#111d1b;color:var(--text);font:inherit}button{border:1px solid #a88a4b;border-radius:999px;padding:11px 17px;background:linear-gradient(135deg,#d7b65d,#a77b2e);color:#241b0d;font:inherit;font-weight:800;cursor:pointer}button:disabled{opacity:.5;cursor:wait}.secondary{background:transparent;color:var(--text);border-color:var(--line)}.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:16px}.toolbar{display:flex;gap:7px;flex-wrap:wrap;margin:10px 0 0;padding:9px;border:1px solid var(--line);border-bottom:0;border-radius:12px 12px 0 0;background:#111d1b}.tool{min-width:42px;min-height:42px;padding:8px 12px;border:1px solid #456b55;border-radius:9px;background:#1b3029;color:var(--text);font:inherit;font-weight:800}.body{min-height:260px;padding:15px;border:1px solid var(--line);border-radius:0 0 12px 12px;background:#0e1918;color:var(--text);font:inherit;line-height:1.9;outline:none;overflow-wrap:anywhere}.body:focus{border-color:var(--gold)}.body a,.preview a{color:var(--gold)}.preview{padding:16px;margin-top:14px;border:1px solid var(--line);border-radius:12px;background:#111d1b;line-height:1.8}.item{padding:14px 0;border-top:1px solid var(--line);display:flex;justify-content:space-between;gap:12px;align-items:center}.item p{margin:0;overflow-wrap:anywhere}.delete{background:transparent;color:#f3aaaa;border-color:#8b5555;padding:7px 12px;font-size:.8rem;flex:none}#status,#loginStatus{min-height:1.5em;color:var(--gold);font-size:.85rem;margin-top:12px}#editor[hidden],#loginPanel[hidden]{display:none}
+
+/* MEIGEN WINTER THEME */
+:root{color-scheme:dark;--bg:#0d1728;--panel:#17263a;--line:#36516e;--text:#f1f6fc;--muted:#b8c9dc;--gold:#b9d9f5;--green:#416d91}
+body{background:radial-gradient(ellipse at 12% 0%,rgba(105,157,205,.22),transparent 36%),radial-gradient(ellipse at 90% 12%,rgba(191,220,245,.14),transparent 34%),linear-gradient(145deg,#0d1728,#111f33 55%,#0b1423)!important;background-attachment:fixed;color:#f1f6fc}
+a,.brand,.eyebrow,.section-title,.back,.count,.muted{color:#b9d9f5}
+.panel,.post-card,.article,.link-card,.notice,.card,.item,.result,.profile-panel{background:linear-gradient(145deg,#1b2d45,#142238)!important;border-color:#36516e!important;color:#f1f6fc}
+input,textarea,select,.tab,.filter{background:#101f33!important;border-color:#36516e!important;color:#f1f6fc!important}
+button,.btn,.action,.primary{border-color:#8eb7dc!important;background:linear-gradient(135deg,#d7eafa,#83a9ca)!important;color:#14263a!important}
+button:disabled{opacity:.55}
+[aria-pressed=true],.active,.selected{background:#294766!important;border-color:#78a9d5!important;color:#fff!important}
+hr,footer{border-color:#36516e!important}
+.live-head,.announcement,.status-panel,.ranking-card{background:linear-gradient(110deg,rgba(64,104,147,.32),rgba(38,75,111,.42))!important;border-color:#6689ad!important}
+.tag,.badge{background:#294766!important;border-color:#8eb7dc!important;color:#e2f1ff!important}
+.meigen-bottom-nav{background:rgba(12,27,44,.97)!important;border-top-color:#45698d!important}
+.meigen-bottom-nav a{color:#b8cce0!important}
+.meigen-bottom-nav a[aria-current=page]{color:#d9edff!important;background:#b9d9f522!important}
+.meigen-bottom-nav a[aria-current=page]:before{background:#b9d9f5!important;box-shadow:0 0 9px #b9d9f5!important}
+
 </style></head><body><main>
 <div class="eyebrow">✦ MEIGEN. / PRIVATE ✦</div><h1>BLOG STUDIO<span style="color:var(--gold)">.</span></h1><p class="muted">ブログ記事専用の編集ページ。名言管理ページとは独立しています。</p>
 <section class="panel" id="loginPanel"><h2>管理者ログイン</h2><p class="muted">管理者アカウントでログインしてください。</p><button id="login" type="button">Googleでログイン</button><p id="loginStatus" class="muted" role="status" aria-live="polite"></p></section>
