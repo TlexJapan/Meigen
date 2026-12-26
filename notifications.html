@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#101b1b">
+<meta name="theme-color" content="#0d1728">
 <title>MEIGEN — 通知</title>
 <style>
 :root{color-scheme:dark;--bg:#101b1b;--panel:#192b28;--line:#34564a;--text:#f5f4e9;--muted:#b8c9bc;--gold:#e7c66d}
@@ -17,6 +17,24 @@ h1{font-size:clamp(2.1rem,8vw,3.5rem);letter-spacing:-.06em;margin:8px 0}.lead{c
 .meigen-bottom-nav{position:fixed;z-index:80;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:2px;padding:8px 8px calc(8px + env(safe-area-inset-bottom,0px));background:rgba(17,35,30,.97);border-top:1px solid #456b55;box-shadow:0 -8px 26px #0006;backdrop-filter:blur(14px)}
 .meigen-bottom-nav a{position:relative;display:flex;min-width:0;min-height:54px;flex-direction:column;align-items:center;justify-content:center;gap:3px;border-radius:12px;color:#b8c9bc;text-decoration:none;font-size:.68rem;font-weight:750;line-height:1.2}.meigen-bottom-nav a .nav-icon{font-size:1.35rem;line-height:1.15}.meigen-bottom-nav a[aria-current=page]{color:#f0d477;background:linear-gradient(180deg,#d5b85a22,#d5b85a08)}.meigen-bottom-nav a[aria-current=page]:before{content:"";position:absolute;top:0;left:30%;right:30%;height:2px;border-radius:2px;background:#e7c66d;box-shadow:0 0 9px #e7c66d}.meigen-nav-badge{position:absolute;top:3px;right:calc(50% - 24px);min-width:17px;height:17px;padding:0 4px;border-radius:99px;background:#c94b4b;color:#fff;font-size:.62rem;font-weight:900;display:none;align-items:center;justify-content:center;border:1px solid #f4d77a}.meigen-nav-badge.show{display:flex}
 @media(min-width:760px){.meigen-bottom-nav{left:50%;right:auto;transform:translateX(-50%);width:min(620px,calc(100% - 32px));border:1px solid #456b55;border-bottom:0;border-radius:18px 18px 0 0}}
+
+/* MEIGEN WINTER THEME */
+:root{color-scheme:dark;--bg:#0d1728;--panel:#17263a;--line:#36516e;--text:#f1f6fc;--muted:#b8c9dc;--gold:#b9d9f5;--green:#416d91}
+body{background:radial-gradient(ellipse at 12% 0%,rgba(105,157,205,.22),transparent 36%),radial-gradient(ellipse at 90% 12%,rgba(191,220,245,.14),transparent 34%),linear-gradient(145deg,#0d1728,#111f33 55%,#0b1423)!important;background-attachment:fixed;color:#f1f6fc}
+a,.brand,.eyebrow,.section-title,.back,.count,.muted{color:#b9d9f5}
+.panel,.post-card,.article,.link-card,.notice,.card,.item,.result,.profile-panel{background:linear-gradient(145deg,#1b2d45,#142238)!important;border-color:#36516e!important;color:#f1f6fc}
+input,textarea,select,.tab,.filter{background:#101f33!important;border-color:#36516e!important;color:#f1f6fc!important}
+button,.btn,.action,.primary{border-color:#8eb7dc!important;background:linear-gradient(135deg,#d7eafa,#83a9ca)!important;color:#14263a!important}
+button:disabled{opacity:.55}
+[aria-pressed=true],.active,.selected{background:#294766!important;border-color:#78a9d5!important;color:#fff!important}
+hr,footer{border-color:#36516e!important}
+.live-head,.announcement,.status-panel,.ranking-card{background:linear-gradient(110deg,rgba(64,104,147,.32),rgba(38,75,111,.42))!important;border-color:#6689ad!important}
+.tag,.badge{background:#294766!important;border-color:#8eb7dc!important;color:#e2f1ff!important}
+.meigen-bottom-nav{background:rgba(12,27,44,.97)!important;border-top-color:#45698d!important}
+.meigen-bottom-nav a{color:#b8cce0!important}
+.meigen-bottom-nav a[aria-current=page]{color:#d9edff!important;background:#b9d9f522!important}
+.meigen-bottom-nav a[aria-current=page]:before{background:#b9d9f5!important;box-shadow:0 0 9px #b9d9f5!important}
+
 </style>
 </head>
 <body>
