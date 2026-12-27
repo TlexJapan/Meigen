@@ -110,92 +110,154 @@ const camera=new THREE.PerspectiveCamera(68,1,.1,180);camera.position.set(0,1.68
 const renderer=new THREE.WebGLRenderer({antialias:!isMobile,powerPreference:"low-power"});renderer.setPixelRatio(Math.min(devicePixelRatio,isMobile?1.15:1.5));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.05;sceneEl.appendChild(renderer.domElement);
 scene.add(new THREE.HemisphereLight(0xdcecff,0x56616e,1.65));const sun=new THREE.DirectionalLight(0xffe9c9,2.35);sun.position.set(-24,35,15);sun.castShadow=true;sun.shadow.mapSize.set(isMobile?768:1536,isMobile?768:1536);sun.shadow.camera.left=-75;sun.shadow.camera.right=75;sun.shadow.camera.top=55;sun.shadow.camera.bottom=-205;sun.shadow.camera.near=1;sun.shadow.camera.far=140;sun.shadow.bias=-.00025;sun.shadow.normalBias=.025;sun.target.position.set(0,0,-82);scene.add(sun);scene.add(sun.target);
 const mat=(color,roughness=.9)=>new THREE.MeshStandardMaterial({color,roughness});
-const ground=new THREE.Mesh(new THREE.PlaneGeometry(280,250),mat(0x8795a0));ground.rotation.x=-Math.PI/2;ground.position.y=-.08;ground.receiveShadow=true;scene.add(ground);
+const ground=new THREE.Mesh(new THREE.PlaneGeometry(320,370),mat(0x8795a0));ground.rotation.x=-Math.PI/2;ground.position.set(0,-.08,-80);ground.receiveShadow=true;scene.add(ground);
 function streetPlane(w,d,x,z,color,y=.006){const p=new THREE.Mesh(new THREE.PlaneGeometry(w,d),mat(color));p.rotation.x=-Math.PI/2;p.position.set(x,y,z);p.receiveShadow=true;scene.add(p);return p}
-streetPlane(13,220,0,-75,0x343d48);streetPlane(15,220,-15,-75,0x8795a3);streetPlane(15,220,15,-75,0x8795a3);streetPlane(85,9,0,-8,0x343d48,.008);
-for(const x of [-6.65,6.65]){const curb=new THREE.Mesh(new THREE.BoxGeometry(.32,.26,220),mat(0xb5c0c9));curb.position.set(x,.13,-75);curb.castShadow=true;curb.receiveShadow=true;scene.add(curb)}
-for(let z=20;z>-190;z-=8)streetPlane(.16,3.4,0,z,0xb5bec7,.018);
-for(let z=-3;z>-190;z-=16)for(let i=-3;i<=3;i++)streetPlane(1.05,.38,i*1.65,z,0xd5dce2,.02);
+streetPlane(13,270,0,-105,0x343d48);streetPlane(15,270,-15,-105,0x8795a3);streetPlane(15,270,15,-105,0x8795a3);streetPlane(85,9,0,-8,0x343d48,.008);
+for(const x of [-6.65,6.65]){const curb=new THREE.Mesh(new THREE.BoxGeometry(.32,.26,270),mat(0xb5c0c9));curb.position.set(x,.13,-105);curb.castShadow=true;curb.receiveShadow=true;scene.add(curb)}
+for(let z=20;z>-235;z-=8)streetPlane(.16,3.4,0,z,0xb5bec7,.018);
+for(let z=-3;z>-235;z-=16)for(let i=-3;i<=3;i++)streetPlane(1.05,.38,i*1.65,z,0xd5dce2,.02);
 const snowMat=mat(0xdce8f0),windowMat=new THREE.MeshStandardMaterial({color:0xffe6a6,emissive:0x76552b,emissiveIntensity:.5});
 function box(x,y,z,w,h,d,material){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),material);m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;scene.add(m);return m}
 const colliders=[];
 function addCollider(x,z,hx,hz){colliders.push({x,z,hx,hz})}
 function tree(x,z){colliders.push({x,z,hx:.48,hz:.48});const trunk=box(x,.8,z,.35,1.6,.35,mat(0x5a4c43));const crown=new THREE.Mesh(new THREE.ConeGeometry(1.5,3.3,7),mat(0x45665d));crown.position.set(x,2.9,z);crown.castShadow=true;scene.add(crown);const snow=new THREE.Mesh(new THREE.ConeGeometry(1.12,1.2,7),snowMat);snow.position.set(x,3.65,z);scene.add(snow)}
 function building(x,z,w,d,h,color,label){
- addCollider(x,z,w/2+.45,d/2+.45);
- box(x,h/2,z,w,h,d,mat(color));
- box(x,.25,z,w+.45,.5,d+.45,mat(0x596b7c));
- const front=z+d/2+.045,doorX=x+(x<0?w*.22:-w*.22);
- // 建物ごとに屋根・正面意匠を変えて、同じ箱の並びに見えないようにする。
- const style=Math.abs(Math.round(x*7+z*3))%4;
- if(style===0){box(x,h+.22,z,w+.8,.44,d+.8,mat(0x34495e));box(x,h+.52,z,w*.55,.22,d*.55,mat(0x71899d));}
- else if(style===1){const roof=new THREE.Mesh(new THREE.ConeGeometry(Math.max(w,d)*.72,h*.42,4),mat(0x526d83));roof.scale.set(w/Math.max(w,d),1,d/Math.max(w,d));roof.rotation.y=Math.PI/4;roof.position.set(x,h+h*.19,z);roof.castShadow=true;scene.add(roof);box(x,h*.55,z,w+.65,.2,d+.65,mat(0x526477));}
- else if(style===2){box(x,h+.18,z,w+.7,.36,d+.7,mat(0x34495e));box(x,h+1.05,z,w*.42,1.65,d*.4,mat(0x536b80));}
- else {box(x,h+.16,z,w+.65,.32,d+.65,mat(0x34495e));for(const side of [-1,1]){box(x+side*(w/2+.55),h*.48,z,1.1,.22,d*.82,mat(0x637d91));box(x+side*(w/2+.55),h*.25,z,.13,h*.5,.13,mat(0x526477));}}
- const entranceMat=mat(style===2?0x6d879a:0x4a3d35);
- box(doorX,1.15,front,.95,2.3,.14,entranceMat);box(doorX,2.38,front+.02,1.18,.16,.17,mat(0xd0d7dd));
- for(let yy=2.1;yy<h-1;yy+=style===1?2.8:2.35)for(let xx=-w/2+1.25;xx<w/2-0.5;xx+=style===3?2.8:2.1){const wx=x+xx;if(Math.abs(wx-doorX)<1.1)continue;box(wx,yy,front,.95,1.12,.1,windowMat);box(wx,yy,front+.07,.08,1.15,.04,mat(0xd0d8df));box(wx,yy-.64,front+.12,1.15,.12,.24,mat(0x63788a));}
- if(style===1){for(const dx of [-w*.32,w*.32])box(x+dx,1.6,front+.45,.18,3.2,.18,mat(0xe0e7ec));}
- box(x,h*.68,front+.12,Math.min(w*.78,5.8),.72,.16,mat(0x263e57));
- const canvas=document.createElement("canvas");canvas.width=512;canvas.height=128;const ctx=canvas.getContext("2d");ctx.fillStyle="#24394f";ctx.fillRect(0,0,512,128);ctx.strokeStyle="#d2e4f3";ctx.lineWidth=7;ctx.strokeRect(7,7,498,114);ctx.fillStyle="#f2f7fc";ctx.font="bold 58px sans-serif";ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText(label||"",256,66);const tex=new THREE.CanvasTexture(canvas);tex.colorSpace=THREE.SRGBColorSpace;const sign=new THREE.Mesh(new THREE.PlaneGeometry(Math.min(w*.76,5.5),.53),new THREE.MeshBasicMaterial({map:tex}));sign.position.set(x,h*.68,front+.22);scene.add(sign);
+ addCollider(x,z,w/2+.5,d/2+.5);
+ const wall=mat(color,.82),base=mat(0x596b78),trim=mat(0xe0e5e8,.72),roofMat=mat(0x34495b,.8),glass=new THREE.MeshStandardMaterial({color:0x9fc9dc,roughness:.22,metalness:.18,transparent:true,opacity:.72}),darkGlass=new THREE.MeshStandardMaterial({color:0x344b5d,roughness:.3,metalness:.2});
+ box(x,.28,z,w+.35,.56,d+.35,base);
+ box(x,h/2+.55,z,w,h,d,wall);
+ const front=z+d/2+.06,doorX=x+(x<0?w*.22:-w*.22);
+ const style=Math.abs(Math.round(x*7+z*3))%6;
+ // 建物の輪郭・屋根を用途ごとに変える
+ if(style===0){ // 切妻屋根
+  const roof=new THREE.Mesh(new THREE.ConeGeometry(Math.max(w,d)*.72,h*.3,4),roofMat);roof.scale.set(w/Math.max(w,d),1,d/Math.max(w,d));roof.rotation.y=Math.PI/4;roof.position.set(x,h+.55+h*.13,z);roof.castShadow=true;scene.add(roof);
+ }else if(style===1){ // 陸屋根とパラペット
+  box(x,h+.72,z,w+.9,.42,d+.9,roofMat);box(x,h+.98,z,w*.55,.18,d*.5,mat(0x71899a));
+ }else if(style===2){ // 片流れ屋根
+  const roof=box(x,h+.7,z,w+1,.28,d+1,roofMat);roof.rotation.x=-.11;
+  box(x,h+.98,z-d*.18,w*.48,.22,d*.42,mat(0x70879a));
+ }else if(style===3){ // 低層公共施設の水平庇
+  box(x,h+.68,z,w+1.5,.35,d+1.2,roofMat);
+  for(const side of [-1,1])box(x+side*(w/2-.5),h*.52,front+.75,.2,h*.96,.2,trim);
+ }else if(style===4){ // 店舗の大きな庇
+  box(x,h+.62,z,w+.6,.35,d+.6,roofMat);box(x,h*.48,front+.65,w*.9,.24,1.3,mat(0x8a6d53));
+ }else{
+  box(x,h+.7,z,w+.7,.35,d+.7,roofMat);
+  box(x,h+1.7,z,w*.3,1.8,d*.3,mat(0x617b8c));
+ }
+ // 正面の腰壁と入口まわり
+ box(x,.9,front+.01,w,.34,.16,base);
+ box(doorX,1.55,front+.12,1.05,2.5,.2,mat(0x344453));
+ box(doorX,1.55,front+.24,.72,2.12,.08,glass);
+ box(doorX,2.88,front+.14,1.35,.16,.3,trim);
+ // 窓は壁面に埋め込み、窓台・縦枠・上枠を付ける
+ const rows=h>10?3:2,cols=Math.max(2,Math.floor(w/2.5));
+ for(let row=0;row<rows;row++){
+  const yy=2.7+row*((h-4)/(rows));
+  for(let col=0;col<cols;col++){
+   const xx=x-w/2+1.45+col*((w-2.9)/Math.max(1,cols-1));
+   if(Math.abs(xx-doorX)<1.25)continue;
+   box(xx,yy,front+.09,1.12,1.48,.12,darkGlass);
+   box(xx,yy,front+.17,.07,1.5,.08,trim);
+   box(xx,yy,front+.17,1.15,.07,.08,trim);
+   box(xx,yy-.82,front+.2,1.32,.13,.34,base);
+  }
+ }
+ // 入口灯・階段・植栽で建物と地面をつなぐ
+ box(doorX,3.45,front+.18,.18,.16,.2,mat(0xffdf9b));
+ box(doorX, .18,front+1.15,2.8,.36,2.2,mat(0x8998a3));
+ for(const side of [-1,1]){
+  const planter=box(x+side*(w/2-.75),.35,front+1.15,1.15,.7,1.15,mat(0x667d70));
+  const shrub=new THREE.Mesh(new THREE.SphereGeometry(.62,8,6),mat(0x496b5c));shrub.position.set(planter.position.x,.92,front+1.15);shrub.castShadow=true;scene.add(shrub);
+ }
+ const canvas=document.createElement("canvas");canvas.width=512;canvas.height=128;const ctx=canvas.getContext("2d");ctx.fillStyle="#263d50";ctx.fillRect(0,0,512,128);ctx.strokeStyle="#d2e4f3";ctx.lineWidth=6;ctx.strokeRect(7,7,498,114);ctx.fillStyle="#f2f7fc";ctx.font="bold 56px sans-serif";ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText(label||"",256,66);const tex=new THREE.CanvasTexture(canvas);tex.colorSpace=THREE.SRGBColorSpace;const sign=new THREE.Mesh(new THREE.PlaneGeometry(Math.min(w*.78,6.2),.58),new THREE.MeshBasicMaterial({map:tex}));sign.position.set(x,h*.68,front+.25);scene.add(sign);
 }
 building(-13,-13,9,9,9,0x8c9ba8,"言葉町駅");building(13,-15,10,10,12,0x9aa6af,"町立図書館");building(-14,-39,10,10,9,0x9b9b9a,"言葉町中学校");building(14,-40,10,10,8,0xa99785,"商店街");// 旧市民会館と喫茶店の区画は、入館できる文化センターに置き換える。
 // 大型文化センター：正面エントランスから館内へ入り、大ホール・舞台袖・楽屋・中ホールを歩ける。
 function solidWall(x,z,w,d,h=8.2,y=h/2,material=mat(0xd2d9df)){box(x,y,z,w,h,d,material);addCollider(x,z,w/2+.12,d/2+.12);}
 function cultureCenter(){
- const cx=0,cz=-78,W=52,D=40,front=cz+D/2,rear=cz-D/2;
- // 建物の外形と屋根
- box(cx,.35,cz,W,.7,D,mat(0x687b8a));
- box(cx,8.55,cz,W+1.4,.65,D+1.4,mat(0x344c61));
- box(cx,8.95,cz,W*.72,.18,D*.72,mat(0x71899a));
- // 正面中央の入口、左右の外壁、側壁、背面壁
- solidWall(-14.5,front,23,.55);solidWall(14.5,front,23,.55);
- solidWall(-3.15,front,2.7,.55);solidWall(3.15,front,2.7,.55);
- solidWall(-26,cz,.6,D);solidWall(26,cz,.6,D);solidWall(0,rear,52,.6);
- // ガラス張りのエントランス
- for(const x of [-11,-7,7,11])box(x,3.7,front+.12,.16,7,.18,mat(0x526b80));
- for(const x of [-9,-5,5,9])box(x,3.5,front+.22,3.2,6.6,.12,new THREE.MeshStandardMaterial({color:0x9fc9df,transparent:true,opacity:.3,roughness:.18}));
- box(0,7.3,front+2.1,22,.35,4.2,mat(0x526b80));
- // エントランスホール：正面入口から受付、正面奥の大ホール入口へ一直線
- box(0,.08,-64,49,.16,11,mat(0xc6d0d8));
- box(-17,1.05,-64,5.5,2.1,1.1,mat(0x526b80));addCollider(-17,-64,2.8,.7);
- box(-17,2.2,-64,5.6,.16,1.2,mat(0xdce6ec));
- // 大ホール入口の間仕切り。中央6mを開口にする
- solidWall(-17.5,-69.5,17,.45);solidWall(17.5,-69.5,17,.45);
- solidWall(-5.5,-69.5,5,.45);solidWall(5.5,-69.5,5,.45);
- // 大ホール床と側壁
- box(0,.12,-82,30,.24,24,mat(0x343f4c));
- solidWall(-15.2,-73.4,.35,7.8,8.2,4.1,mat(0x657789));solidWall(-15.2,-87.1,.35,14.8,8.2,4.1,mat(0x657789));
- solidWall(15.2,-73.4,.35,7.8,8.2,4.1,mat(0x657789));solidWall(15.2,-87.1,.35,14.8,8.2,4.1,mat(0x657789));
- // 舞台、舞台前縁、音響反射板
- box(0,.75,-91,22,1.5,5.2,mat(0x654f43));addCollider(0,-91,11.1,2.7);
- box(0,1.55,-88.25,22,.18,.22,mat(0xc3a77d));
- const reflector=mat(0xe5e7e4,.62);
- const back=new THREE.Mesh(new THREE.BoxGeometry(20,6,.28),reflector);back.position.set(0,4.8,-94.4);back.castShadow=true;scene.add(back);
- for(const side of [-1,1]){const panel=new THREE.Mesh(new THREE.BoxGeometry(.28,6,5.2),reflector);panel.position.set(side*10,4.5,-91.7);panel.rotation.y=side*.13;panel.castShadow=true;scene.add(panel);}
- const canopy=new THREE.Mesh(new THREE.BoxGeometry(19,.3,4.6),reflector);canopy.position.set(0,7.6,-91.5);canopy.rotation.x=-.08;canopy.castShadow=true;scene.add(canopy);
- // 客席：左右のブロックと中央通路。舞台側を向く座席
- for(let row=0;row<6;row++){const z=-84+row*2.05,y=.35+row*.13;for(const side of [-1,1]){const x=side*5.1;box(x,y,z,8.5,.22,1.25,mat(0x6f8294));addCollider(x,z,4.28,.68);for(let seat=0;seat<7;seat++){const sx=x-3.45+seat*1.15;box(sx,y+.48,z-.18,.78,.85,.72,mat(0x6e3940));addCollider(sx,z-.18,.43,.4);}}}
- // 舞台袖の通路。左右の廊下はホールと舞台裏をつなぐ
- // 左側：第1楽屋・第2楽屋。各室は廊下側に独立した出入口を持つ
- solidWall(-19,-73.5,.35,5);solidWall(-19,-82.5,.35,3);
- solidWall(-19,-86,.35,2);solidWall(-19,-92.5,.35,5);
- solidWall(-22.5,-71.5,6.5,.35);solidWall(-22.5,-83.5,6.5,.35);solidWall(-22.5,-96,6.5,.35);
- // 楽屋の鏡台と椅子。通路とドアの前には置かない
- for(const z of [-77.5,-90]){box(-23.5,1.1,z,3.2,.9,.65,mat(0x715e50));addCollider(-23.5,z,1.7,.42);box(-23.5,2.35,z-.38,2.3,1.35,.12,mat(0x9cb9c9));}
- // 右側：独立した中ホール。入口は廊下側中央の4m幅
- solidWall(19,-73.5,.35,5);solidWall(19,-91,.35,10);
- solidWall(22,-71.5,6.5,.35);solidWall(22,-96,6.5,.35);
- box(22,.12,-83.5,7.5,.24,24.5,mat(0x3b4651));
- box(22,.55,-92,6.2,1.1,2.2,mat(0x6a5548));addCollider(22,-92,3.2,1.2);
- box(22,3.5,-93.2,6.2,4.2,.22,reflector);
- for(let row=0;row<3;row++)for(let seat=0;seat<3;seat++){const sx=20.2+seat*1.8,sz=-87+row*2.1;box(sx,.65+row*.12,sz,1.05,.8,.8,mat(0x70434a));addCollider(sx,sz,.56,.46);}
- // 案内表示
- const plaque=(x,y,z,label)=>{const c=document.createElement("canvas");c.width=512;c.height=100;const q=c.getContext("2d");q.fillStyle="#263e55";q.fillRect(0,0,512,100);q.fillStyle="#fff";q.font="bold 48px sans-serif";q.textAlign="center";q.textBaseline="middle";q.fillText(label,256,50);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;const m=new THREE.Mesh(new THREE.PlaneGeometry(3.5,.7),new THREE.MeshBasicMaterial({map:t}));m.position.set(x,y,z);scene.add(m)};
- plaque(0,6.2,-59.4,"文化センター");
- plaque(-22.5,2.8,-71.8,"第1楽屋");
- plaque(-22.5,2.8,-84.2,"第2楽屋");
- plaque(22,2.8,-71.8,"中ホール");
+ const cx=0,cz=-78,W=54,D=46,front=cz+D/2,rear=cz-D/2;
+ const concrete=mat(0xc7cdd0,.78),stone=mat(0x697b88,.82),glass=new THREE.MeshStandardMaterial({color:0x9fc8d9,transparent:true,opacity:.36,roughness:.18,metalness:.16}),dark=mat(0x263b4d),wood=mat(0x765a46),seat=mat(0x693b43);
+ // 低く広がる公共建築。外周の床・屋根・庇
+ box(cx,.18,cz,W,.36,D,concrete);
+ box(cx,10.1,cz,W+1.4,.7,D+1.4,dark);
+ box(cx,10.55,cz,W*.58,.18,D*.58,mat(0x879ba8));
+ // 北側正面：中央ガラスエントランス、左右は石張り壁
+ solidWall(-18.5,front,17,.65,8.8,4.4,stone);solidWall(18.5,front,17,.65,8.8,4.4,stone);
+ solidWall(-4.2,front,3.4,.65,8.8,4.4,stone);solidWall(4.2,front,3.4,.65,8.8,4.4,stone);
+ // 外周側壁と背面。ホール外壁に高窓を入れる
+ solidWall(-27,cz,.65,D,8.8,4.4,stone);solidWall(27,cz,.65,D,8.8,4.4,stone);solidWall(0,rear,54,.65,8.8,4.4,stone);
+ for(const x of [-24,-20,-16,-12,12,16,20,24])box(x,5.4,front+.35,2.2,4.8,.12,glass);
+ for(const x of [-10,-7,7,10])box(x,4.1,front+.5,.18,7.6,.2,mat(0x526b80));
+ for(const x of [-8.5,-5.2,5.2,8.5])box(x,3.9,front+.55,3,7.2,.12,glass);
+ // エントランス前の庇と広場
+ box(0,8.2,front+2.1,22,.42,5.2,stone);
+ box(0,.08,-51,42,.16,8,mat(0x8c9da8));
+ for(let x=-18;x<=18;x+=6){const planter=box(x,.35,-49,3.8,.7,1.5,mat(0x63796d));const shrub=new THREE.Mesh(new THREE.SphereGeometry(.8,8,6),mat(0x547363));shrub.position.set(x,.95,-49);scene.add(shrub)}
+ // 風除室・エントランスホール・受付
+ box(0,.12,-61.5,48,.24,13,mat(0xd4d9d9));
+ box(-18,1.2,-61.5,7,.95,1.5,wood);box(-18,1.75,-61.5,7,.16,1.6,concrete);
+ addCollider(-18,-61.5,3.6,.8);
+ box(0,3.6,-62.4,10,.18,6,mat(0x9cabb3));
+ // 吹き抜けを表す高い柱とペンダント照明
+ for(const x of [-22,22]){box(x,4.3,-62,.35,8.6,.35,stone);box(x,8.7,-62,4,.28,5,stone)}
+ for(const x of [-5,0,5]){const cable=new THREE.Mesh(new THREE.CylinderGeometry(.025,.025,1.8,6),dark);cable.position.set(x,6.6,-62);scene.add(cable);const lamp=new THREE.Mesh(new THREE.SphereGeometry(.32,10,8),new THREE.MeshBasicMaterial({color:0xffe6b3}));lamp.position.set(x,5.55,-62);scene.add(lamp)}
+ // ホワイエから大ホールへ。中央の大きな開口を確保
+ solidWall(-18,-69,.4,5.8,8.8,4.4,stone);solidWall(18,-69,.4,5.8,8.8,4.4,stone);
+ solidWall(-7,-69,10,.4,8.8,4.4,stone);solidWall(7,-69,10,.4,8.8,4.4,stone);
+ // 大ホール：客席床、側壁、後壁。正面入口から舞台まで一直線
+ box(0,.14,-84,32,.28,29,mat(0x343e4a));
+ solidWall(-16,-84,.55,29,9,4.5,mat(0x65798a));solidWall(16,-84,.55,29,9,4.5,mat(0x65798a));
+ solidWall(0,-98.5,32,.55,9,4.5,mat(0x65798a));
+ // 側壁の吸音パネルと縦リブ
+ for(const side of [-1,1])for(let z=-73;z>=-95;z-=4){box(side*15.65,4.6,z,.16,5.8,2.3,mat(0x8295a2))}
+ // 舞台袖へ抜ける左右の出入口を明確に開ける（側壁は z=-80付近を空ける）
+ // 舞台：間口約20m・奥行約12m・高さ約1mのプロセニアム形式
+ box(0,.82,-94.1,21,1.64,7.2,wood);addCollider(0,-94.1,10.6,3.7);
+ box(0,1.7,-90.35,21,.18,.25,mat(0xd1b78e));
+ // プロセニアム枠・幕・舞台袖
+ box(-11.2,5.1,-90.2,.55,8.4,.65,wood);box(11.2,5.1,-90.2,.55,8.4,.65,wood);box(0,9.25,-90.2,22,.55,.7,wood);
+ box(0,5.1,-90.25,19.5,7.8,.12,mat(0x542d37));
+ // 音響反射板：後方・左右・天井の大型パネル
+ const reflector=mat(0xe3e6e4,.55);
+ const back=new THREE.Mesh(new THREE.BoxGeometry(20,6.8,.32),reflector);back.position.set(0,5.4,-98.1);back.castShadow=true;scene.add(back);
+ for(const side of [-1,1]){const panel=new THREE.Mesh(new THREE.BoxGeometry(.32,6.8,6.6),reflector);panel.position.set(side*10.1,5.1,-94.2);panel.rotation.y=side*.12;panel.castShadow=true;scene.add(panel)}
+ for(let i=0;i<3;i++){const panel=new THREE.Mesh(new THREE.BoxGeometry(6.2,.28,4.8),reflector);panel.position.set(-6.2+i*6.2,8.5,-94);panel.rotation.x=-.08;panel.castShadow=true;scene.add(panel)}
+ // 客席：中央通路を挟む左右ブロック。段床と背・座面を別形状に
+ for(let row=0;row<8;row++){
+  const z=-73.8-row*2.05,y=.25+row*.16;
+  for(const side of [-1,1]){
+   const x=side*5.15;box(x,y,z,8.7,.22,1.25,mat(0x596b7b));addCollider(x,z,4.38,.67);
+   for(let col=0;col<8;col++){const sx=x-3.65+col*1.04;box(sx,y+.53,z-.18,.78,.88,.78,seat);box(sx,y+.12,z+.24,.8,.18,.25,mat(0x4a3037));addCollider(sx,z-.18,.4,.4)}
+  }
+ }
+ // 左舞台袖・出演者通路。主ホールからの扉と廊下をつなぐ
+ solidWall(-18.8,-74.2,.4,7.4,8,4,stone);solidWall(-18.8,-87.8,.4,19.8,8,4,stone);
+ // 2つの楽屋を廊下の左側に配置。ドアは廊下に面する東側
+ solidWall(-22.7,-77.5,8,.4,3.4,1.7,stone);solidWall(-22.7,-91,8,.4,3.4,1.7,stone);
+ solidWall(-26.5,-84.2,.4,13,3.4,1.7,stone);solidWall(-19,-84.2,.4,13,3.4,1.7,stone);
+ // 楽屋内部家具。鏡台は奥側、椅子は鏡の前
+ for(const z of [-78.2,-90.4]){
+  box(-23.1,1.05,z,3.8,.85,.75,wood);addCollider(-23.1,z,1.95,.4);
+  box(-23.1,2.35,z-.42,3.3,1.45,.12,glass);
+  for(let i=0;i<3;i++){box(-24.1+i, .48,z+1.15,.48,.8,.48,mat(0x4a5158));}
+ }
+ // 右側：中ホール。独立した箱形空間と客席、舞台
+ solidWall(18.8,-74.2,.4,7.4,8,4,stone);solidWall(18.8,-87.8,.4,19.8,8,4,stone);
+ solidWall(22.8,-77.5,8,.4,7.8,3.9,stone);solidWall(22.8,-96,8,.4,7.8,3.9,stone);
+ box(22.8,.14,-86.8,7.8,.28,18,mat(0x424c56));
+ box(22.8,.75,-94,5.6,1.5,2.8,wood);addCollider(22.8,-94,2.9,1.5);
+ box(22.8,3.6,-95.5,5.8,5.5,.2,reflector);
+ for(let row=0;row<4;row++)for(let col=0;col<3;col++){const sx=20.7+col*2,sz=-80-row*2.6;box(sx,.7+row*.12,sz,1.05,.9,.8,seat);addCollider(sx,sz,.54,.42)}
+ // 練習室と会議室をホワイエ奥の南側に配置（廊下から入れる）
+ solidWall(-8,-71.5,7,.35,3.8,1.9,stone);solidWall(8,-71.5,7,.35,3.8,1.9,stone);
+ box(-11.5,.12,-75.8,8,.24,7,mat(0x9babb4));box(11.5,.12,-75.8,8,.24,7,mat(0x9babb4));
+ // 館内案内サイン
+ const plaque=(x,y,z,label,w=4)=>{const c=document.createElement("canvas");c.width=512;c.height=100;const q=c.getContext("2d");q.fillStyle="#263e55";q.fillRect(0,0,512,100);q.fillStyle="#fff";q.font="bold 46px sans-serif";q.textAlign="center";q.textBaseline="middle";q.fillText(label,256,50);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;const m=new THREE.Mesh(new THREE.PlaneGeometry(w,.72),new THREE.MeshBasicMaterial({map:t}));m.position.set(x,y,z);scene.add(m)};
+ plaque(0,6.2,-55.4,"文化センター",8);
+ plaque(-23,2.8,-71.9,"第1楽屋",3.5);plaque(-23,2.8,-85.3,"第2楽屋",3.5);
+ plaque(23,2.8,-71.9,"中ホール",3.5);
+ plaque(-11.5,2.7,-72,"練習室",3);plaque(11.5,2.7,-72,"会議室",3);
 }
 cultureCenter();
 // 新しい郊外エリア：住宅街・文化地区・展望エリア
@@ -207,6 +269,40 @@ building(-22,-177,12,10,8,0xa4aeb5,"山の休憩所");building(22,-177,13,11,12,
 for(const z of [-145]){streetPlane(132,11,0,z,0x343d48,.012);streetPlane(132,1.2,0,z-6.1,0xb5c0c9,.025);streetPlane(132,1.2,0,z+6.1,0xb5c0c9,.025);for(let x=-61;x<62;x+=12)streetPlane(3.2,.16,x,z,0xd5dce2,.03)}
 for(const x of [-37,37]){streetPlane(9,92,x,-132,0x343d48,.014);for(let z=-92;z>-177;z-=12)streetPlane(.16,3,x,z,0xd5dce2,.03)}
 for(let z=-103;z>-181;z-=13){tree(-59,z);tree(59,z)}
+
+// 地方都市らしい街区：歩道・交差点・横断歩道・駐車場・河川敷
+streetPlane(132,8,0,-8,0x858f96,.014);
+streetPlane(8,82,-31,-103,0x343d48,.014);streetPlane(8,82,31,-103,0x343d48,.014);
+for(const x of [-6.8,6.8])streetPlane(.35,270,x,-105,0xb8c1c7,.026);
+for(const z of [-8,-40,-104,-145])for(let i=-3;i<=3;i++)streetPlane(1.0,.22,i*1.65,z-4.6,0xe5e9ec,.035);
+for(const x of [-31,31]){streetPlane(1.5,80,x,-103,0xb7c0c7,.022);for(let z=-70;z>-145;z-=12){const pole=box(x,.0,z,.18,5,.18,mat(0x435464));const lamp=new THREE.Mesh(new THREE.BoxGeometry(1.1,.12,.32),mat(0x435464));lamp.position.set(x+(x<0?.45:-.45),4.9,z);scene.add(lamp);}}
+ // 駅前ロータリーとバス停
+ streetPlane(27,18,0,8,0x687781,.02);streetPlane(12,7,0,8,0x343d48,.03);
+ const island=new THREE.Mesh(new THREE.CylinderGeometry(4.2,4.2,.22,32),mat(0x728a79));island.position.set(0,.12,8);scene.add(island);
+ const fountain=new THREE.Mesh(new THREE.CylinderGeometry(1.5,1.8,.65,24),mat(0x849eac));fountain.position.set(0,.5,8);scene.add(fountain);
+ const water=new THREE.Mesh(new THREE.CylinderGeometry(1.35,1.35,.08,24),new THREE.MeshStandardMaterial({color:0x8fc4d9,metalness:.25,roughness:.2}));water.position.set(0,.88,8);scene.add(water);
+ box(-10,.55,14,8,1.1,2.1,mat(0x43596b));box(-10,1.25,14,7.7,.18,2,mat(0x9eb2c1));
+ // 町外れの川と小さな橋。歩行範囲の外縁に沿って流れる
+ streetPlane(320,8,0,-211,0x496f83,.012);
+ streetPlane(320,1.2,0,-206.5,0x8a969e,.02);streetPlane(320,1.2,0,-215.5,0x8a969e,.02);
+ streetPlane(14,12,0,-211,0x777f83,.03);
+ for(const x of [-7,7])box(x,.65,-211,.35,1.3,12,mat(0x6d7b83));
+ for(let x=-6;x<=6;x+=2)box(x,.25,-211,1.6,.18,11,mat(0x9b8b72));
+ // 山並み：複数の稜線を重ね、円錐ではなく不規則な地形メッシュで構成
+ function mountain(cx,cz,rx,rz,height,seed){
+  const rings=7,segments=18,verts=[],indices=[];
+  for(let r=0;r<=rings;r++){const t=r/rings;for(let j=0;j<segments;j++){const a=j/segments*Math.PI*2;const n=1+Math.sin(a*3+seed)*.10+Math.cos(a*5+seed*.7)*.06;const x=Math.cos(a)*rx*t*n;const z=Math.sin(a)*rz*t*n;const peak= Math.pow(1-t,1.28)*height*(.82+.18*Math.sin(a*2+seed));verts.push(cx+x,Math.max(.15,peak),cz+z);}}
+  for(let r=0;r<rings;r++)for(let j=0;j<segments;j++){const a=r*segments+j,b=r*segments+(j+1)%segments,c=(r+1)*segments+j,d=(r+1)*segments+(j+1)%segments;indices.push(a,c,b,b,c,d)}
+  const geo=new THREE.BufferGeometry();geo.setAttribute("position",new THREE.Float32BufferAttribute(verts,3));geo.setIndex(indices);geo.computeVertexNormals();const mesh=new THREE.Mesh(geo,new THREE.MeshStandardMaterial({color:0x71858a,roughness:1,flatShading:true}));mesh.position.y=0;mesh.castShadow=true;mesh.receiveShadow=true;scene.add(mesh);
+  // 雪線は山頂側に控えめに重ねる
+  const capVerts=[];for(let r=0;r<=3;r++){const t=r/3*.35;for(let j=0;j<segments;j++){const a=j/segments*Math.PI*2,n=1+Math.sin(a*3+seed)*.1;capVerts.push(cx+Math.cos(a)*rx*t*n,height*(1-t)*(.82+.18*Math.sin(a*2+seed))+.12,cz+Math.sin(a)*rz*t*n)}}
+  const capGeo=new THREE.BufferGeometry();capGeo.setAttribute("position",new THREE.Float32BufferAttribute(capVerts,3));const capIndices=[];for(let r=0;r<3;r++)for(let j=0;j<segments;j++){const a=r*segments+j,b=r*segments+(j+1)%segments,c=(r+1)*segments+j,d=(r+1)*segments+(j+1)%segments;capIndices.push(a,c,b,b,c,d)}capGeo.setIndex(capIndices);capGeo.computeVertexNormals();const cap=new THREE.Mesh(capGeo,new THREE.MeshStandardMaterial({color:0xd9e3e8,roughness:1,flatShading:true,side:THREE.DoubleSide}));cap.position.y=.18;scene.add(cap);
+ }
+ mountain(-82,-130,34,54,35,1.2);mountain(-74,-188,39,45,28,2.4);mountain(83,-126,38,56,39,3.1);mountain(78,-190,43,48,31,4.2);mountain(0,-253,78,38,42,5.1);
+ // 近景の丘と林を街の外側に配置
+ for(const [x,z,r] of [[-67,-85,10],[-70,-160,13],[68,-95,11],[69,-172,14]]){const hill=new THREE.Mesh(new THREE.SphereGeometry(r,12,8),mat(0x778b7b));hill.scale.y=.48;hill.position.set(x,r*.34,z);hill.castShadow=true;hill.receiveShadow=true;scene.add(hill);for(let i=0;i<7;i++){const a=i/7*Math.PI*2,tx=x+Math.cos(a)*r*.65,tz=z+Math.sin(a)*r*.65;const trunk=box(tx,.75,tz,.28,1.5,.28,mat(0x594b40));const crown=new THREE.Mesh(new THREE.ConeGeometry(1.25,2.8,7),mat(0x3f6255));crown.position.set(tx,2.5,tz);crown.castShadow=true;scene.add(crown)}}
+ // 駐車場と車止め、建物前の舗装区画
+ streetPlane(42,23,0,-119,0x4c555e,.018);for(let x=-18;x<=18;x+=6){streetPlane(.14,17,x,-119,0xe1e5e8,.03);box(x, .22,-129, .35,.44,.35,mat(0xddd8c8))}
 for(const [x,z] of [[-43,-124],[-43,-137],[43,-124],[43,-137]]){tree(x,z);tree(x+3,z+2)}
 for(const [x,z] of [[-43,-116],[43,-116],[-43,-150],[43,-150]]){box(x,.48,z,2.1,.16,.62,mat(0x594b40));box(x,.8,z-.24,2.1,.58,.13,mat(0x594b40))}
 for(let z=12;z>-55;z-=11){tree(-9.3,z);tree(9.3,z)}
@@ -239,7 +335,7 @@ let dragging=false,lastX=0,lastY=0;renderer.domElement.addEventListener("pointer
 const joy=document.getElementById("joystick"),stick=document.getElementById("stick");let joyId=null;joy.addEventListener("pointerdown",e=>{joyId=e.pointerId;joy.setPointerCapture(joyId);joyMove(e)});joy.addEventListener("pointermove",e=>{if(e.pointerId===joyId)joyMove(e)});function joyMove(e){const r=joy.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2,dx=e.clientX-cx,dy=e.clientY-cy,max=34,len=Math.hypot(dx,dy)||1,k=Math.min(1,max/len);move.x=dx*k/max;move.y=-dy*k/max;stick.style.left=(50+move.x*34)+"%";stick.style.top=(50-move.y*34)+"%"}function joyEnd(){joyId=null;move.x=0;move.y=0;stick.style.left="50%";stick.style.top="50%"}joy.addEventListener("pointerup",joyEnd);joy.addEventListener("pointercancel",joyEnd);
 let last=0,lastFrame=0;function animate(t){requestAnimationFrame(animate);if(isMobile&&t-lastFrame<32)return;lastFrame=t;const dt=Math.min((t-last)/1000,.04)||0;last=t;
 const f=(keys.w||keys.arrowup?1:0)-(keys.s||keys.arrowdown?1:0)+move.y,r=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0)+move.x;const len=Math.hypot(f,r)||1;if(f||r){const velocity=(running||keys.shift?player.runSpeed:player.speed)*dt,dx=(-Math.sin(player.yaw)*f+Math.cos(player.yaw)*r)/len*velocity,dz=(-Math.cos(player.yaw)*f-Math.sin(player.yaw)*r)/len*velocity;const radius=.42;function blocked(px,pz){return colliders.some(o=>{const dx=Math.max(Math.abs(px-o.x)-o.hx,0),dz=Math.max(Math.abs(pz-o.z)-o.hz,0);return dx*dx+dz*dz<radius*radius})}const nx=camera.position.x+dx,nz=camera.position.z+dz;if(!blocked(nx,camera.position.z))camera.position.x=nx;if(!blocked(camera.position.x,nz))camera.position.z=nz;}
-camera.position.x=Math.max(-65,Math.min(65,camera.position.x));camera.position.z=Math.max(-190,Math.min(25,camera.position.z));jumpVelocity-=16*dt;jumpHeight+=jumpVelocity*dt;if(jumpHeight<=0){jumpHeight=0;jumpVelocity=0;grounded=true}camera.position.y=1.7+jumpHeight;camera.rotation.order="YXZ";camera.rotation.y=player.yaw;camera.rotation.x=player.pitch;
+camera.position.x=Math.max(-65,Math.min(65,camera.position.x));camera.position.z=Math.max(-225,Math.min(25,camera.position.z));jumpVelocity-=16*dt;jumpHeight+=jumpVelocity*dt;if(jumpHeight<=0){jumpHeight=0;jumpVelocity=0;grounded=true}camera.position.y=1.7+jumpHeight;camera.rotation.order="YXZ";camera.rotation.y=player.yaw;camera.rotation.x=player.pitch;
 let best=4.2;nearest=-1;crystals.forEach((c,i)=>{if(!c.visible)return;c.rotation.y+=dt*.8;c.position.y=1.1+Math.sin(t*.0018+i)*.16;const d=c.position.distanceTo(camera.position);if(d<best){best=d;nearest=i}});snow.rotation.y+=dt*.008;const p=snow.geometry.attributes.position;for(let i=0;i<snowCount;i++){p.array[i*3+1]-=dt*2.1;if(p.array[i*3+1]<0)p.array[i*3+1]=35}p.needsUpdate=true;
 updateUI();renderer.render(scene,camera)}requestAnimationFrame(animate);
 </script>
