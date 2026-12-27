@@ -105,7 +105,7 @@ const quotes=[
 ];
 const savedKey="meigenAdventureFound_v1";let found=[];try{found=JSON.parse(localStorage.getItem(savedKey)||"[]")}catch(e){}
 const isMobile=matchMedia("(max-width: 700px)").matches;
-const sceneEl=document.getElementById("scene"),scene=new THREE.Scene();const cullables=[];const sceneAdd=scene.add.bind(scene);scene.add=(...objects)=>{for(const o of objects){if(o&&o.isMesh)cullables.push(o)}return sceneAdd(...objects)};scene.background=new THREE.Color(0xa9bdce);scene.fog=new THREE.Fog(0xa9bdce,38,112);
+const sceneEl=document.getElementById("scene"),scene=new THREE.Scene();const cullables=[];const sceneAdd=scene.add.bind(scene);scene.add=(...objects)=>{for(const o of objects){if(o&&o.isMesh&&!o.isInstancedMesh)cullables.push(o)}return sceneAdd(...objects)};scene.background=new THREE.Color(0xa9bdce);scene.fog=new THREE.Fog(0xa9bdce,38,112);
 const camera=new THREE.PerspectiveCamera(68,1,.1,180);camera.position.set(0,1.68,10);
 const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:"high-performance"});renderer.setPixelRatio(Math.min(devicePixelRatio,isMobile ? 1.35 : 1.75));renderer.shadowMap.enabled=false;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.05;sceneEl.appendChild(renderer.domElement);
 scene.add(new THREE.HemisphereLight(0xdcecff,0x56616e,1.65));const sun=new THREE.DirectionalLight(0xffe9c9,2.35);sun.position.set(-24,35,15);sun.castShadow=false;sun.target.position.set(0,0,-82);scene.add(sun);scene.add(sun.target);
