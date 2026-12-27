@@ -294,11 +294,11 @@ for(const x of [-31,31]){streetPlane(1.5,80,x,-103,0xb7c0c7,.022);for(let z=-70;
  function mountain(cx,cz,rx,rz,height,seed){
   const rings=7,segments=18,verts=[],indices=[];
   for(let r=0;r<=rings;r++){const t=r/rings;for(let j=0;j<segments;j++){const a=j/segments*Math.PI*2;const n=1+Math.sin(a*3+seed)*.10+Math.cos(a*5+seed*.7)*.06;const x=Math.cos(a)*rx*t*n;const z=Math.sin(a)*rz*t*n;const peak= Math.pow(1-t,1.28)*height*(.82+.18*Math.sin(a*2+seed));verts.push(cx+x,Math.max(.15,peak),cz+z);}}
-  for(let r=0;r<rings;r++)for(let j=0;j<segments;j++){const a=r*segments+j,b=r*segments+(j+1)%segments,c=(r+1)*segments+j,d=(r+1)*segments+(j+1)%segments;indices.push(a,c,b,b,c,d)}
+  for(let r=0;r<rings;r++)for(let j=0;j<segments;j++){const a=r*segments+j,b=r*segments+(j+1)%segments,c=(r+1)*segments+j,d=(r+1)*segments+(j+1)%segments;indices.push(a,b,c,b,d,c)}
   const geo=new THREE.BufferGeometry();geo.setAttribute("position",new THREE.Float32BufferAttribute(verts,3));geo.setIndex(indices);geo.computeVertexNormals();const mesh=new THREE.Mesh(geo,new THREE.MeshStandardMaterial({color:0x71858a,roughness:1,flatShading:true}));mesh.position.y=0;mesh.castShadow=true;mesh.receiveShadow=true;scene.add(mesh);
   // 雪線は山頂側に控えめに重ねる
   const capVerts=[];for(let r=0;r<=3;r++){const t=r/3*.35;for(let j=0;j<segments;j++){const a=j/segments*Math.PI*2,n=1+Math.sin(a*3+seed)*.1;capVerts.push(cx+Math.cos(a)*rx*t*n,height*(1-t)*(.82+.18*Math.sin(a*2+seed))+.12,cz+Math.sin(a)*rz*t*n)}}
-  const capGeo=new THREE.BufferGeometry();capGeo.setAttribute("position",new THREE.Float32BufferAttribute(capVerts,3));const capIndices=[];for(let r=0;r<3;r++)for(let j=0;j<segments;j++){const a=r*segments+j,b=r*segments+(j+1)%segments,c=(r+1)*segments+j,d=(r+1)*segments+(j+1)%segments;capIndices.push(a,c,b,b,c,d)}capGeo.setIndex(capIndices);capGeo.computeVertexNormals();const cap=new THREE.Mesh(capGeo,new THREE.MeshStandardMaterial({color:0xd9e3e8,roughness:1,flatShading:true,side:THREE.DoubleSide}));cap.position.y=.18;scene.add(cap);
+  const capGeo=new THREE.BufferGeometry();capGeo.setAttribute("position",new THREE.Float32BufferAttribute(capVerts,3));const capIndices=[];for(let r=0;r<3;r++)for(let j=0;j<segments;j++){const a=r*segments+j,b=r*segments+(j+1)%segments,c=(r+1)*segments+j,d=(r+1)*segments+(j+1)%segments;capIndices.push(a,b,c,b,d,c)}capGeo.setIndex(capIndices);capGeo.computeVertexNormals();const cap=new THREE.Mesh(capGeo,new THREE.MeshStandardMaterial({color:0xd9e3e8,roughness:1,flatShading:true,side:THREE.DoubleSide}));cap.position.y=.18;scene.add(cap);
  }
  mountain(-82,-130,34,54,35,1.2);mountain(-74,-188,39,45,28,2.4);mountain(83,-126,38,56,39,3.1);mountain(78,-190,43,48,31,4.2);mountain(0,-253,78,38,42,5.1);
  // 近景の丘と林を街の外側に配置
