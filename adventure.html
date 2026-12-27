@@ -107,7 +107,7 @@ const savedKey="meigenAdventureFound_v1";let found=[];try{found=JSON.parse(local
 const isMobile=matchMedia("(max-width: 700px)").matches;
 const sceneEl=document.getElementById("scene"),scene=new THREE.Scene();const cullables=[];const sceneAdd=scene.add.bind(scene);scene.add=(...objects)=>{for(const o of objects){if(o&&o.isMesh)cullables.push(o)}return sceneAdd(...objects)};scene.background=new THREE.Color(0xa9bdce);scene.fog=new THREE.Fog(0xa9bdce,38,112);
 const camera=new THREE.PerspectiveCamera(68,1,.1,180);camera.position.set(0,1.68,10);
-const renderer=new THREE.WebGLRenderer({antialias:!isMobile,powerPreference:"low-power"});renderer.setPixelRatio(Math.min(devicePixelRatio,isMobile ? 0.82 : 1.1));renderer.shadowMap.enabled=false;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.05;sceneEl.appendChild(renderer.domElement);
+const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:"high-performance"});renderer.setPixelRatio(Math.min(devicePixelRatio,isMobile ? 1.35 : 1.75));renderer.shadowMap.enabled=false;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.05;sceneEl.appendChild(renderer.domElement);
 scene.add(new THREE.HemisphereLight(0xdcecff,0x56616e,1.65));const sun=new THREE.DirectionalLight(0xffe9c9,2.35);sun.position.set(-24,35,15);sun.castShadow=false;sun.target.position.set(0,0,-82);scene.add(sun);scene.add(sun.target);
 const mat=(color,roughness=.9)=>new THREE.MeshStandardMaterial({color,roughness});
 const ground=new THREE.Mesh(new THREE.PlaneGeometry(320,370),mat(0x8795a0));ground.rotation.x=-Math.PI/2;ground.position.set(0,-.08,-80);ground.receiveShadow=true;scene.add(ground);
@@ -280,20 +280,27 @@ function cultureCenter(){
   box(x+side*.12,3.2,z,.22,.12,2.1,brass);
   light(x-side*.55,7.4,z,.55,9);
  }
- // 客席：中央通路・左右ブロック・後方横通路を持つ段床
+ // 客席：InstancedMeshで一括描画。背もたれは客席後方（+Z）、座面は舞台側（-Z）。
+ const seatBaseMat=mat(0x4b5965),seatFrameMat=mat(0x673c45);
+ const seatBaseMesh=new THREE.InstancedMesh(new THREE.BoxGeometry(.82,.2,1.08),seatBaseMat,360);
+ const seatBackMesh=new THREE.InstancedMesh(new THREE.BoxGeometry(.76,1.0,.18),seatFrameMat,360);
+ const seatCushionMesh=new THREE.InstancedMesh(new THREE.BoxGeometry(.76,.18,.62),seatFrameMat,360);
+ const seatDummy=new THREE.Object3D();let seatIndex=0;
  for(let row=0;row<18;row++){
   const z=-93-row*1.8,y=.22+row*.08;
   for(const block of [-1,1]){
    const startX=block<0?-26:-13.5;
    for(let col=0;col<10;col++){
     const x=startX+col*.85;
-    box(x,y,z,.82,.2,1.08,mat(0x4b5965));
-    box(x,y+.58,z-.18,.76,1.0,.18,seat);
-    box(x,y+.23,z+.24,.76,.18,.62,seat);
-    addCollider(x,z,.37,.42);
+    seatDummy.position.set(x,y,z);seatDummy.rotation.set(0,0,0);seatDummy.scale.set(1,1,1);seatDummy.updateMatrix();seatBaseMesh.setMatrixAt(seatIndex,seatDummy.matrix);
+    seatDummy.position.set(x,y+.58,z+.28);seatDummy.updateMatrix();seatBackMesh.setMatrixAt(seatIndex,seatDummy.matrix);
+    seatDummy.position.set(x,y+.23,z-.24);seatDummy.updateMatrix();seatCushionMesh.setMatrixAt(seatIndex,seatDummy.matrix);
+    addCollider(x,z,.37,.42);seatIndex++;
    }
   }
  }
+ seatBaseMesh.instanceMatrix.needsUpdate=true;seatBackMesh.instanceMatrix.needsUpdate=true;seatCushionMesh.instanceMatrix.needsUpdate=true;
+ scene.add(seatBaseMesh,seatBackMesh,seatCushionMesh);
  // 左右通路・横通路の床表示
  box(-15,.14,-91.2,23,.28,2.4,mat(0x596571));
  box(-15,.14,-121.8,23,.28,2.1,mat(0x596571));
@@ -303,16 +310,15 @@ function cultureCenter(){
  for(let i=0;i<4;i++){box(-14.5,.14+i*.23,-130.2-i*.52,5,.28, .54,stageWood)}
  stairZones.push({x1:-23.5,x2:-5.5,z1:-132.5,z2:-130,height:.92,axis:"z",start:-130,end:-132.5});
  stairZones.push({x1:-23.5,x2:-5.5,z1:-144,z2:-132.5,flat:.92});
- // プロセニアムの柱・梁・緞帳
+ // プロセニアムの柱・梁（舞台正面に幕は設置しない）
  box(-24,7.1,-131,.65,12,.8,wood);box(-5,7.1,-131,.65,12,.8,wood);box(-14.5,13,-131,19.5,.7,1,wood);
- box(-14.5,6.7,-131.2,17.6,9.6,.18,mat(0x552f3b));
  box(-14.5,1.9,-130.7,17.2,.18,.24,brass);
  // 舞台上の音響反射板（後方・側方・天井）
  const reflector=new THREE.MeshStandardMaterial({color:0xe2e5e3,roughness:.52,metalness:.08});
  box(-14.5,7.2,-144.1,17,9,.28,reflector);
  for(const side of [-1,1]){const p=box(-14.5+side*9.3,6.8,-138.2,.28,8.2,10,reflector);p.rotation.y=side*.1}
  for(let i=0;i<4;i++){const p=box(-21+i*4.35,12.3,-137.8,4.2,.25,8,reflector);p.rotation.x=-.06}
- // 舞台袖：左右に独立した待機スペース。袖幕、モニター、椅子、出入り口を配置
+ // 舞台袖：左右に独立した待機スペース。モニター、椅子、出入り口を配置
  for(const side of [-1,1]){
   const x=side<0?-25.25:-4.5;
   box(x,.14,-138,side<0?5.5:4.5,.28,14,mat(0x303a43));
