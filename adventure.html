@@ -103,14 +103,14 @@ const isMobile=matchMedia("(max-width: 700px)").matches;
 const sceneEl=document.getElementById("scene"),scene=new THREE.Scene();scene.background=new THREE.Color(0xa9bdce);scene.fog=new THREE.Fog(0xa9bdce,38,112);
 const camera=new THREE.PerspectiveCamera(68,1,.1,180);camera.position.set(0,1.68,10);
 const renderer=new THREE.WebGLRenderer({antialias:!isMobile,powerPreference:"low-power"});renderer.setPixelRatio(Math.min(devicePixelRatio,isMobile?1.15:1.5));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.05;sceneEl.appendChild(renderer.domElement);
-scene.add(new THREE.HemisphereLight(0xdcecff,0x56616e,1.65));const sun=new THREE.DirectionalLight(0xffe9c9,2.35);sun.position.set(-24,35,15);sun.castShadow=true;sun.shadow.mapSize.set(isMobile?768:1536,isMobile?768:1536);sun.shadow.camera.left=-42;sun.shadow.camera.right=42;sun.shadow.camera.top=48;sun.shadow.camera.bottom=-100;sun.shadow.camera.near=1;sun.shadow.camera.far=140;sun.shadow.bias=-.00025;sun.shadow.normalBias=.025;sun.target.position.set(0,0,-34);scene.add(sun);scene.add(sun.target);
+scene.add(new THREE.HemisphereLight(0xdcecff,0x56616e,1.65));const sun=new THREE.DirectionalLight(0xffe9c9,2.35);sun.position.set(-24,35,15);sun.castShadow=true;sun.shadow.mapSize.set(isMobile?768:1536,isMobile?768:1536);sun.shadow.camera.left=-75;sun.shadow.camera.right=75;sun.shadow.camera.top=55;sun.shadow.camera.bottom=-205;sun.shadow.camera.near=1;sun.shadow.camera.far=140;sun.shadow.bias=-.00025;sun.shadow.normalBias=.025;sun.target.position.set(0,0,-82);scene.add(sun);scene.add(sun.target);
 const mat=(color,roughness=.9)=>new THREE.MeshStandardMaterial({color,roughness});
-const ground=new THREE.Mesh(new THREE.PlaneGeometry(170,180),mat(0x8795a0));ground.rotation.x=-Math.PI/2;ground.position.y=-.08;ground.receiveShadow=true;scene.add(ground);
+const ground=new THREE.Mesh(new THREE.PlaneGeometry(280,250),mat(0x8795a0));ground.rotation.x=-Math.PI/2;ground.position.y=-.08;ground.receiveShadow=true;scene.add(ground);
 function streetPlane(w,d,x,z,color,y=.006){const p=new THREE.Mesh(new THREE.PlaneGeometry(w,d),mat(color));p.rotation.x=-Math.PI/2;p.position.set(x,y,z);p.receiveShadow=true;scene.add(p);return p}
-streetPlane(13,150,0,-28,0x343d48);streetPlane(15,150,-15,-28,0x8795a3);streetPlane(15,150,15,-28,0x8795a3);streetPlane(85,9,0,-8,0x343d48,.008);
-for(const x of [-6.65,6.65]){const curb=new THREE.Mesh(new THREE.BoxGeometry(.32,.26,150),mat(0xb5c0c9));curb.position.set(x,.13,-28);curb.castShadow=true;curb.receiveShadow=true;scene.add(curb)}
-for(let z=14;z>-102;z-=8)streetPlane(.16,3.4,0,z,0xb5bec7,.018);
-for(let z=-3;z>-102;z-=16)for(let i=-3;i<=3;i++)streetPlane(1.05,.38,i*1.65,z,0xd5dce2,.02);
+streetPlane(13,220,0,-75,0x343d48);streetPlane(15,220,-15,-75,0x8795a3);streetPlane(15,220,15,-75,0x8795a3);streetPlane(85,9,0,-8,0x343d48,.008);
+for(const x of [-6.65,6.65]){const curb=new THREE.Mesh(new THREE.BoxGeometry(.32,.26,220),mat(0xb5c0c9));curb.position.set(x,.13,-75);curb.castShadow=true;curb.receiveShadow=true;scene.add(curb)}
+for(let z=20;z>-190;z-=8)streetPlane(.16,3.4,0,z,0xb5bec7,.018);
+for(let z=-3;z>-190;z-=16)for(let i=-3;i<=3;i++)streetPlane(1.05,.38,i*1.65,z,0xd5dce2,.02);
 const snowMat=mat(0xdce8f0),windowMat=new THREE.MeshStandardMaterial({color:0xffe6a6,emissive:0x76552b,emissiveIntensity:.5});
 function box(x,y,z,w,h,d,material){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),material);m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;scene.add(m);return m}
 function tree(x,z){const trunk=box(x,.8,z,.35,1.6,.35,mat(0x5a4c43));const crown=new THREE.Mesh(new THREE.ConeGeometry(1.5,3.3,7),mat(0x45665d));crown.position.set(x,2.9,z);crown.castShadow=true;scene.add(crown);const snow=new THREE.Mesh(new THREE.ConeGeometry(1.12,1.2,7),snowMat);snow.position.set(x,3.65,z);scene.add(snow)}
@@ -126,7 +126,18 @@ function building(x,z,w,d,h,color,label){
  box(x,h+.4,z,w+.7,.12,d+.7,mat(0xe4edf3),false);
 }
 building(-13,-13,9,9,9,0x8c9ba8,"言葉町駅");building(13,-15,10,10,12,0x9aa6af,"町立図書館");building(-14,-39,10,10,9,0x9b9b9a,"言葉町中学校");building(14,-40,10,10,8,0xa99785,"商店街");building(-14,-68,9,9,7,0x8c9eaa,"喫茶 雪灯り");building(14,-70,10,10,10,0x929da7,"市民会館");
-for(let z=12;z>-90;z-=11){tree(-9.3,z);tree(9.3,z)}
+// 新しい郊外エリア：住宅街・文化地区・展望エリア
+building(-23,-101,10,11,8,0x9aa7ad,"郵便局");building(23,-102,12,11,10,0x8d9daa,"消防署");
+building(-49,-108,11,12,7,0xb0a18f,"パン工房");building(49,-109,12,12,9,0x8b9da8,"博物館");
+building(-23,-132,12,12,11,0x9d9a91,"市役所");building(23,-133,11,12,8,0x9aabb4,"音楽ホール");
+building(-49,-157,12,12,8,0x9caaad,"住宅案内所");building(49,-157,12,12,10,0x8f9ba8,"科学館");
+building(-22,-177,12,10,8,0xa4aeb5,"山の休憩所");building(22,-177,13,11,12,0x899baa,"天文台");
+for(const z of [-94,-145]){streetPlane(132,11,0,z,0x343d48,.012);streetPlane(132,1.2,0,z-6.1,0xb5c0c9,.025);streetPlane(132,1.2,0,z+6.1,0xb5c0c9,.025);for(let x=-61;x<62;x+=12)streetPlane(3.2,.16,x,z,0xd5dce2,.03)}
+for(const x of [-37,37]){streetPlane(9,92,x,-132,0x343d48,.014);for(let z=-92;z>-177;z-=12)streetPlane(.16,3,x,z,0xd5dce2,.03)}
+for(let z=-103;z>-181;z-=13){tree(-59,z);tree(59,z)}
+for(const [x,z] of [[-43,-124],[-43,-137],[43,-124],[43,-137]]){tree(x,z);tree(x+3,z+2)}
+for(const [x,z] of [[-43,-116],[43,-116],[-43,-150],[43,-150]]){box(x,.48,z,2.1,.16,.62,mat(0x594b40));box(x,.8,z-.24,2.1,.58,.13,mat(0x594b40))}
+for(let z=12;z>-185;z-=11){tree(-9.3,z);tree(9.3,z)}
 for(const z of [-3,-25,-53]){box(-4.8,.48,z,2.1,.16,.62,mat(0x594b40));box(-4.8,.8,z-.24,2.1,.58,.13,mat(0x594b40));for(const dx of [-.8,.8])box(-4.8+dx,.22,z,.12,.48,.12,mat(0x27394a))}
 box(4.8,1.35,-11,3.2,.12,1.4,mat(0x536b80));for(const x of [3.35,6.25])box(x,.72,-11,.12,1.35,.12,mat(0x27394a));
 for(let z=-19;z>-82;z-=15)for(const x of [-3.9,3.9]){box(x,.55,z,1.7,1.05,1.3,mat(0x4a685c));box(x,.98,z,1.75,.12,1.35,mat(0xe4edf3),false)}
@@ -139,7 +150,7 @@ quotes.forEach((q,i)=>{const [x,y,z]=spots[i];const group=new THREE.Group();grou
 const snowGeo=new THREE.BufferGeometry(),snowCount=isMobile?150:260,snowPos=new Float32Array(snowCount*3);for(let i=0;i<snowCount;i++){snowPos[i*3]=(Math.random()-.5)*100;snowPos[i*3+1]=Math.random()*35;snowPos[i*3+2]=(Math.random()-.5)*110}snowGeo.setAttribute("position",new THREE.BufferAttribute(snowPos,3));const snow=new THREE.Points(snowGeo,new THREE.PointsMaterial({color:0xffffff,size:.12,transparent:true,opacity:.8}));scene.add(snow);
 const keys={},player={yaw:0,pitch:0,speed:4.3},move={x:0,y:0};let active=true,nearest=-1,started=false,lastArea="",lastFound=-1,lastNearest=-2;renderer.shadowMap.autoUpdate=false;renderer.shadowMap.needsUpdate=true;
 function resize(){const w=sceneEl.clientWidth,h=sceneEl.clientHeight;camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h,false)}new ResizeObserver(resize).observe(sceneEl);resize();
-function areaAt(){const z=camera.position.z;if(z>-5)return"駅前広場";if(z>-22)return"駅";if(z>-44)return"学校・商店街";if(z>-62)return"図書館";return"展望台"}
+function areaAt(){const z=camera.position.z;if(z>-5)return"駅前広場";if(z>-22)return"駅";if(z>-44)return"学校・商店街";if(z>-82)return"図書館・市民会館";if(z>-115)return"住宅街";if(z>-150)return"文化地区";return"天文台エリア"}
 function updateUI(){const n=found.length;if(n!==lastFound){document.getElementById("countPill").textContent="発見 "+n+" / 20";document.getElementById("foundStat").textContent=n+" / 20";document.getElementById("percentStat").textContent=Math.round(n/20*100)+"%";document.getElementById("progressFill").style.width=(n/20*100)+"%";lastFound=n}const a=areaAt();if(a!==lastArea){document.getElementById("areaPill").textContent="言葉町・"+a;lastArea=a}if(nearest!==lastNearest){document.getElementById("inspect").disabled=nearest<0;document.getElementById("hint").hidden=nearest<0;lastNearest=nearest}}
 function renderBook(){const list=document.getElementById("collectionList");list.replaceChildren();document.getElementById("bookSummary").textContent=found.length+" / 20 個の言葉を発見済み";quotes.forEach((q,i)=>{const el=document.createElement("div");el.className="collection-item";if(found.includes(i)){el.innerHTML="<strong>「"+q.text.replaceAll("<","&lt;")+"」</strong><small>"+q.author+" ／ "+q.rarity+" ／ "+q.area+"</small>"}else{el.innerHTML="<strong>？？？？？？？？</strong><small>未発見 · "+q.area+"</small>"}list.append(el)})}
 function discover(){if(nearest<0||found.includes(nearest))return;const i=nearest,q=quotes[i];found.push(i);localStorage.setItem(savedKey,JSON.stringify(found));crystals[i].visible=false;document.getElementById("quoteRarity").textContent="✦ "+q.rarity+" DISCOVERY";document.getElementById("quoteText").textContent="「"+q.text+"」";document.getElementById("quoteAuthor").textContent="— "+q.author;document.getElementById("quoteWhere").textContent="発見場所："+q.area;document.getElementById("quoteOverlay").hidden=false;updateUI()}
@@ -153,7 +164,7 @@ let dragging=false,lastX=0,lastY=0;renderer.domElement.addEventListener("pointer
 const joy=document.getElementById("joystick"),stick=document.getElementById("stick");let joyId=null;joy.addEventListener("pointerdown",e=>{joyId=e.pointerId;joy.setPointerCapture(joyId);joyMove(e)});joy.addEventListener("pointermove",e=>{if(e.pointerId===joyId)joyMove(e)});function joyMove(e){const r=joy.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2,dx=e.clientX-cx,dy=e.clientY-cy,max=34,len=Math.hypot(dx,dy)||1,k=Math.min(1,max/len);move.x=dx*k/max;move.y=-dy*k/max;stick.style.left=(50+move.x*34)+"%";stick.style.top=(50-move.y*34)+"%"}function joyEnd(){joyId=null;move.x=0;move.y=0;stick.style.left="50%";stick.style.top="50%"}joy.addEventListener("pointerup",joyEnd);joy.addEventListener("pointercancel",joyEnd);
 let last=0,lastFrame=0;function animate(t){requestAnimationFrame(animate);if(isMobile&&t-lastFrame<32)return;lastFrame=t;const dt=Math.min((t-last)/1000,.04)||0;last=t;
 const f=(keys.w||keys.arrowup?1:0)-(keys.s||keys.arrowdown?1:0)+move.y,r=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0)+move.x;const len=Math.hypot(f,r)||1;if(f||r){camera.position.x+=(-Math.sin(player.yaw)*f+Math.cos(player.yaw)*r)/len*player.speed*dt;camera.position.z+=(-Math.cos(player.yaw)*f-Math.sin(player.yaw)*r)/len*player.speed*dt}
-camera.position.x=Math.max(-24,Math.min(24,camera.position.x));camera.position.z=Math.max(-82,Math.min(25,camera.position.z));camera.position.y=1.7;camera.rotation.order="YXZ";camera.rotation.y=player.yaw;camera.rotation.x=player.pitch;
+camera.position.x=Math.max(-65,Math.min(65,camera.position.x));camera.position.z=Math.max(-190,Math.min(25,camera.position.z));camera.position.y=1.7;camera.rotation.order="YXZ";camera.rotation.y=player.yaw;camera.rotation.x=player.pitch;
 let best=4.2;nearest=-1;crystals.forEach((c,i)=>{if(!c.visible)return;c.rotation.y+=dt*.8;c.position.y=1.1+Math.sin(t*.0018+i)*.16;const d=c.position.distanceTo(camera.position);if(d<best){best=d;nearest=i}});snow.rotation.y+=dt*.008;const p=snow.geometry.attributes.position;for(let i=0;i<snowCount;i++){p.array[i*3+1]-=dt*2.1;if(p.array[i*3+1]<0)p.array[i*3+1]=35}p.needsUpdate=true;
 updateUI();renderer.render(scene,camera)}requestAnimationFrame(animate);
 </script>
