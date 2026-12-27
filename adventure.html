@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#0d1728">
+<meta name="description" content="言葉町を歩き、街に隠された名言を集める3D探索ゲーム。">
+<title>名言アドベンチャー — MEIGEN.</title>
+<style>
+:root{color-scheme:dark;--bg:#0d1728;--panel:#17263a;--line:#36516e;--text:#f1f6fc;--muted:#b8c9dc;--ice:#b9d9f5;--gold:#e5d39b}
+*{box-sizing:border-box}html,body{margin:0;min-height:100%;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Noto Sans JP",sans-serif}body{padding-bottom:calc(82px + env(safe-area-inset-bottom,0px));overflow-x:hidden}
+#game{position:relative;width:100%;height:min(72vh,760px);min-height:440px;background:#0b1627;overflow:hidden;border-bottom:1px solid var(--line);touch-action:none}
+#scene{position:absolute;inset:0}#scene canvas{display:block;width:100%;height:100%}
+.hud{position:absolute;inset:0;pointer-events:none}.topbar{position:absolute;top:14px;left:14px;right:14px;display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.pill{padding:9px 13px;border:1px solid #6c8ba8aa;border-radius:99px;background:#0b1a2bd9;backdrop-filter:blur(8px);font-size:.78rem;font-weight:750;box-shadow:0 6px 22px #0005}
+.hud-actions{display:flex;gap:7px;pointer-events:auto}.hud-btn,.action{border:1px solid #7b9bb8;border-radius:99px;background:#172c43eF;color:#eaf5ff;padding:9px 13px;font:inherit;font-size:.78rem;font-weight:750;cursor:pointer;min-height:42px}
+.area-label{position:absolute;top:72px;left:50%;transform:translateX(-50%);padding:7px 13px;border-radius:8px;background:#081526aa;color:#d6eaff;font-size:.75rem;letter-spacing:.08em;white-space:nowrap}
+#hint{position:absolute;left:50%;bottom:105px;transform:translateX(-50%);max-width:calc(100% - 32px);padding:11px 15px;border:1px solid #91b6d6;border-radius:12px;background:#10243beF;text-align:center;font-size:.82rem;box-shadow:0 8px 30px #0008;white-space:nowrap}
+#hint[hidden]{display:none}
+.joystick{position:absolute;left:20px;bottom:24px;width:112px;height:112px;border:1px solid #b9d9f577;border-radius:50%;background:#0b1a2b77;pointer-events:auto;touch-action:none}
+.stick{position:absolute;left:50%;top:50%;width:44px;height:44px;transform:translate(-50%,-50%);border:1px solid #d8edff;border-radius:50%;background:#9fc6e688;box-shadow:0 0 18px #9fc6e655}
+.look-note{position:absolute;right:18px;bottom:36px;color:#e0efff99;font-size:.68rem;text-align:right;pointer-events:none}
+#inspect{position:absolute;right:20px;bottom:95px;width:76px;height:76px;border-radius:50%;border:1px solid #d7eaff;background:linear-gradient(145deg,#d8eaff,#7ea7cb);color:#10243a;font-weight:900;font-size:.78rem;box-shadow:0 5px 24px #0007;pointer-events:auto}
+#inspect:disabled{opacity:.42}
+main{width:min(1000px,calc(100% - 30px));margin:28px auto 55px}.intro{padding:25px;border:1px solid var(--line);border-radius:20px;background:linear-gradient(145deg,#1b2d45,#142238)}
+.eyebrow{color:var(--ice);font-size:.7rem;font-weight:850;letter-spacing:.2em}.intro h1{font-size:clamp(1.7rem,6vw,2.7rem);margin:9px 0}.intro p{color:var(--muted);line-height:1.8;margin:0}
+.start-row{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}.primary{background:linear-gradient(135deg,#d8eaff,#8fb5d5);color:#10243a;border-color:#d8eaff}
+.stats{display:flex;gap:12px;flex-wrap:wrap;margin-top:18px}.stat{flex:1;min-width:110px;padding:15px;border:1px solid var(--line);border-radius:14px;background:#14243a}.stat strong{display:block;font-size:1.4rem}.stat span{color:var(--muted);font-size:.75rem}
+.overlay{position:fixed;inset:0;z-index:60;display:grid;place-items:center;padding:18px;background:#050d18dd;backdrop-filter:blur(10px)}.overlay[hidden]{display:none}
+.dialog{width:min(560px,100%);max-height:88vh;overflow:auto;padding:24px;border:1px solid #7398b9;border-radius:22px;background:linear-gradient(145deg,#1c3049,#101d30);box-shadow:0 24px 80px #000a}
+.dialog-head{display:flex;justify-content:space-between;align-items:center;gap:10px}.dialog h2{margin:0;color:#d8eaff}.close{border:1px solid var(--line);border-radius:50%;width:40px;height:40px;background:#172b42;color:white;font-size:1.2rem}
+.quote-card{margin-top:18px;padding:22px;border:1px solid #8eaecb;border-radius:16px;background:linear-gradient(145deg,#e5eff8,#c8d9e9);color:#172b40}
+.quote-card .rarity{font-size:.7rem;font-weight:900;letter-spacing:.16em;color:#496a89}.quote-card blockquote{margin:14px 0;font-size:1.25rem;font-weight:850;line-height:1.8}.quote-card .author{font-size:.85rem;font-weight:800;color:#496a89}.quote-card .where{margin-top:12px;padding-top:10px;border-top:1px solid #a8bfd4;font-size:.75rem;color:#526e88}
+.collection-list{display:grid;gap:9px;margin-top:16px}.collection-item{padding:13px;border:1px solid var(--line);border-radius:13px;background:#14243a}.collection-item strong{display:block;line-height:1.6}.collection-item small{display:block;color:var(--muted);margin-top:4px}
+.progress-track{height:8px;border-radius:99px;background:#0c192a;overflow:hidden;margin-top:10px}.progress-fill{height:100%;width:0;background:linear-gradient(90deg,#7ea9ce,#d8eaff);transition:width .3s}
+@media(max-width:600px){#game{height:68vh;min-height:430px}.topbar{top:9px;left:9px;right:9px}.pill{font-size:.7rem;padding:8px 10px}.hud-btn{padding:8px 10px;font-size:.7rem}.joystick{width:100px;height:100px;left:14px;bottom:18px}#inspect{right:14px;bottom:88px;width:70px;height:70px}#hint{bottom:94px;font-size:.72rem}.look-note{right:12px;bottom:24px;font-size:.62rem}.intro{padding:19px}}
+body{padding-bottom:calc(88px + env(safe-area-inset-bottom,0px))}
+.meigen-bottom-nav{position:fixed;z-index:80;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:1px;padding:7px 5px calc(7px + env(safe-area-inset-bottom,0px));background:rgba(12,27,44,.97);border-top:1px solid #45698d;box-shadow:0 -8px 26px #0006;backdrop-filter:blur(14px)}
+.meigen-bottom-nav a{display:flex;min-width:0;min-height:52px;flex-direction:column;align-items:center;justify-content:center;gap:3px;border-radius:10px;color:#b8cce0;text-decoration:none;font-size:.61rem;font-weight:750;line-height:1.2}
+.meigen-bottom-nav .nav-icon{font-size:1.2rem;line-height:1.15}.meigen-bottom-nav a[aria-current=page]{color:#d9edff;background:#b9d9f522}
+@media(min-width:760px){.meigen-bottom-nav{left:50%;right:auto;transform:translateX(-50%);width:min(760px,calc(100% - 32px));border:1px solid #45698d;border-bottom:0;border-radius:18px 18px 0 0}}
+</style>
+</head>
+<body>
+<section id="game" aria-label="3D言葉町探索エリア">
+ <div id="scene"></div>
+ <div class="hud">
+  <div class="topbar"><div class="pill" id="areaPill">言葉町・中央通り</div><div class="hud-actions"><div class="pill" id="countPill">発見 0 / 20</div><button class="hud-btn" id="bookBtn">図鑑</button></div></div>
+  <div class="area-label" id="areaLabel">KOTOBA TOWN</div>
+  <div id="hint" hidden>近くに言葉が眠っている。調べてみよう。</div>
+  <div class="joystick" id="joystick"><div class="stick" id="stick"></div></div>
+  <div class="look-note">画面をドラッグして見回す</div>
+  <button id="inspect" disabled>調べる</button>
+ </div>
+</section>
+<main>
+ <section class="intro">
+  <div class="eyebrow">MEIGEN. EXPLORATION PROJECT</div>
+  <h1>名言アドベンチャー</h1>
+  <p>何気ない日常には、まだ知らない言葉が眠っている。<br>言葉町を歩き、街のどこかに隠された名言を見つけよう。</p>
+  <div class="start-row"><button class="action primary" id="startBtn">探索をはじめる</button><button class="action" id="bookBtn2">名言図鑑を開く</button></div>
+  <div class="stats"><div class="stat"><strong id="foundStat">0 / 20</strong><span>発見した名言</span></div><div class="stat"><strong>5</strong><span>探索エリア</span></div><div class="stat"><strong id="percentStat">0%</strong><span>図鑑完成度</span></div></div>
+  <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+ </section>
+</main>
+<div class="overlay" id="quoteOverlay" hidden><div class="dialog"><div class="dialog-head"><div><div class="eyebrow">NEW DISCOVERY</div><h2>言葉を発見した</h2></div><button class="close" data-close="quoteOverlay">×</button></div><div class="quote-card"><div class="rarity" id="quoteRarity">✦ RARE</div><blockquote id="quoteText"></blockquote><div class="author" id="quoteAuthor"></div><div class="where" id="quoteWhere"></div></div><p style="color:var(--muted);font-size:.8rem">この言葉は図鑑に記録された。</p><button class="action primary" data-close="quoteOverlay">探索を続ける</button></div></div>
+<div class="overlay" id="bookOverlay" hidden><div class="dialog"><div class="dialog-head"><div><div class="eyebrow">YOUR COLLECTION</div><h2>名言図鑑</h2></div><button class="close" data-close="bookOverlay">×</button></div><p id="bookSummary" style="color:var(--muted);font-size:.82rem"></p><div class="collection-list" id="collectionList"></div></div></div>
+<nav class="meigen-bottom-nav" aria-label="メインメニュー">
+<a href="./"><span class="nav-icon">⌂</span><span>ホーム</span></a>
+<a href="./ranking.html"><span class="nav-icon">🏆</span><span>ランキング</span></a>
+<a href="./community.html"><span class="nav-icon">☏</span><span>チャット</span></a>
+<a href="./live.html"><span class="nav-icon">◉</span><span>ラジオ</span></a>
+<a href="./blog.html"><span class="nav-icon">✎</span><span>ブログ</span></a>
+<a href="./adventure.html" aria-current="page"><span class="nav-icon">✧</span><span>冒険</span></a>
+<a href="./notifications.html"><span class="nav-icon">♢</span><span>通知</span></a>
+</nav>
+<script type="module">
+import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js";
+const quotes=[
+{author:"かなた",text:"16人でメンバー行くの？",area:"駅前広場",rarity:"N"},
+{author:"かなた",text:"カタカナの物って全部カタカナ？",area:"駅の改札",rarity:"R"},
+{author:"かなた",text:"名言（by びーわん）",area:"駅前広場",rarity:"SR"},
+{author:"かなた",text:"ラーメンのスープスマホで飲んでそう",area:"商店街",rarity:"R"},
+{author:"かなた",text:"寿司フーフーして食べる",area:"商店街",rarity:"N"},
+{author:"かなた",text:"カエルが学校から帰る 下校下校（ゲコウ）",area:"学校",rarity:"SR"},
+{author:"あつと",text:"チョコボールは食べれる",area:"商店街",rarity:"N"},
+{author:"あつと",text:"たんぽぽって綿毛になるんだよ✨",area:"公園",rarity:"R"},
+{author:"あつと",text:"先生と1v1?",area:"学校",rarity:"N"},
+{author:"あつと",text:"根っこがあるから葉がある",area:"図書館",rarity:"SR"},
+{author:"あつと",text:"背骨おったら賠償金",area:"学校",rarity:"R"},
+{author:"あつと",text:"黙レンコンチップス食う？",area:"商店街",rarity:"N"},
+{author:"あつと",text:"たまんげーな",area:"駅の改札",rarity:"N"},
+{author:"はるひと",text:"明日何時集合だってよ！",area:"駅前広場",rarity:"N"},
+{author:"はるひと",text:"リンゴジュースを搾り取る",area:"商店街",rarity:"R"},
+{author:"あいく",text:"人生は短い。でも幸せはたくさん",area:"公園",rarity:"LEGEND"},
+{author:"るな",text:"限界を超えてこそが実力",area:"展望台",rarity:"SR"},
+{author:"かい",text:"英語教室って遊べるの？校庭とかで",area:"学校",rarity:"N"},
+{author:"そら",text:"シャー芯の芯",area:"図書館",rarity:"N"},
+{author:"あつと",text:"右に行くと言うことは、左には行かない",area:"展望台",rarity:"LEGEND"}
+];
+const savedKey="meigenAdventureFound_v1";let found=[];try{found=JSON.parse(localStorage.getItem(savedKey)||"[]")}catch(e){}
+const sceneEl=document.getElementById("scene"),scene=new THREE.Scene();scene.background=new THREE.Color(0x9bb8d0);scene.fog=new THREE.Fog(0x9bb8d0,24,100);
+const camera=new THREE.PerspectiveCamera(72,1,.1,180);camera.position.set(0,1.7,10);
+const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:"low-power"});renderer.setPixelRatio(Math.min(devicePixelRatio,1.6));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;sceneEl.appendChild(renderer.domElement);
+scene.add(new THREE.HemisphereLight(0xe5f3ff,0x52657b,2.1));const sun=new THREE.DirectionalLight(0xfff0d6,2.2);sun.position.set(-18,28,12);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);scene.add(sun);
+const mat=(color,roughness=.9)=>new THREE.MeshStandardMaterial({color,roughness});
+const ground=new THREE.Mesh(new THREE.PlaneGeometry(180,180),mat(0x9aa9b6));ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;scene.add(ground);
+const road=new THREE.Mesh(new THREE.PlaneGeometry(11,120),mat(0x39495a));road.rotation.x=-Math.PI/2;road.position.set(0,.012,0);scene.add(road);
+const sideRoad=new THREE.Mesh(new THREE.PlaneGeometry(100,8),mat(0x39495a));sideRoad.rotation.x=-Math.PI/2;sideRoad.position.set(0,.015,-22);scene.add(sideRoad);
+const snowMat=mat(0xdce8f0),windowMat=new THREE.MeshStandardMaterial({color:0xffe6a6,emissive:0x76552b,emissiveIntensity:.5});
+function box(x,y,z,w,h,d,material){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),material);m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;scene.add(m);return m}
+function tree(x,z){const trunk=box(x,.8,z,.35,1.6,.35,mat(0x5a4c43));const crown=new THREE.Mesh(new THREE.ConeGeometry(1.5,3.3,7),mat(0x45665d));crown.position.set(x,2.9,z);crown.castShadow=true;scene.add(crown);const snow=new THREE.Mesh(new THREE.ConeGeometry(1.12,1.2,7),snowMat);snow.position.set(x,3.65,z);scene.add(snow)}
+function building(x,z,w,d,h,color,label){box(x,h/2,z,w,h,d,mat(color));box(x,h+.2,z,w+.3,.35,d+.3,mat(0x33475c));for(let yy=1.5;yy<h-1;yy+=2.2)for(let xx=-w/2+1;xx<w/2-.5;xx+=1.8){const win=box(x+xx,yy,z-d/2-.02,.9,1.1,.06,windowMat);win.castShadow=false}if(label){const sign=box(x,h*.65,z-d/2-.1,Math.min(w*.75,4),.6,.12,mat(0x263e57));sign.material=mat(0x263e57)}}
+building(-12,-12,8,7,9,0x9aa8b5,"駅");building(13,-13,9,8,12,0x899aa9,"図書館");building(-14,-34,8,8,10,0x9b9eaa,"学校");building(14,-35,9,8,8,0xa99b8b,"商店街");
+for(let i=0;i<7;i++){tree(-7-i*2,7-i*8);tree(8+i*1.7,5-i*8)}
+for(let z=-50;z<18;z+=12){box(-5,3,z,.12,6,.12,mat(0x596a7b));box(5,3,z,.12,6,.12,mat(0x596a7b));const lamp=new THREE.PointLight(0xffdf9b,1.1,9);lamp.position.set(-5,5,z);scene.add(lamp)}
+const spots=[
+[-2,0,1],[-9,0,-9],[-7,0,-15],[9,0,-9],[4,0,-17],[-12,0,-25],[-9,0,-31],[-13,0,-37],[-8,0,-40],[12,0,-27],[15,0,-34],[10,0,-40],[0,0,-46],[3,0,-52],[-4,0,-58],[0,0,20],[18,0,-54],[-17,0,-47],[0,0,-66],[0,0,-74]
+];
+const crystals=[];const crystalGeo=new THREE.OctahedronGeometry(.62,0);
+quotes.forEach((q,i)=>{const [x,y,z]=spots[i];const material=new THREE.MeshStandardMaterial({color:0x9dd7ff,emissive:0x4285b5,emissiveIntensity:1.4,metalness:.2,roughness:.25});const c=new THREE.Mesh(crystalGeo,material);c.position.set(x,1.1,z);c.castShadow=true;c.userData={index:i};scene.add(c);const light=new THREE.PointLight(0x85caff,.8,5);light.position.copy(c.position);scene.add(light);crystals.push(c)});
+const snowGeo=new THREE.BufferGeometry(),snowCount=700,snowPos=new Float32Array(snowCount*3);for(let i=0;i<snowCount;i++){snowPos[i*3]=(Math.random()-.5)*100;snowPos[i*3+1]=Math.random()*35;snowPos[i*3+2]=(Math.random()-.5)*110}snowGeo.setAttribute("position",new THREE.BufferAttribute(snowPos,3));const snow=new THREE.Points(snowGeo,new THREE.PointsMaterial({color:0xffffff,size:.12,transparent:true,opacity:.8}));scene.add(snow);
+const keys={},player={yaw:0,pitch:0,speed:5.5},move={x:0,y:0};let active=true,nearest=-1,started=false;
+function resize(){const w=sceneEl.clientWidth,h=sceneEl.clientHeight;camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h,false)}new ResizeObserver(resize).observe(sceneEl);resize();
+function areaAt(){const z=camera.position.z;if(z>-5)return"駅前広場";if(z>-22)return"駅";if(z>-44)return"学校・商店街";if(z>-62)return"図書館";return"展望台"}
+function updateUI(){const n=found.length;document.getElementById("countPill").textContent="発見 "+n+" / 20";document.getElementById("foundStat").textContent=n+" / 20";document.getElementById("percentStat").textContent=Math.round(n/20*100)+"%";document.getElementById("progressFill").style.width=(n/20*100)+"%";document.getElementById("areaPill").textContent="言葉町・"+areaAt();document.getElementById("inspect").disabled=nearest<0;document.getElementById("hint").hidden=nearest<0}
+function renderBook(){const list=document.getElementById("collectionList");list.replaceChildren();document.getElementById("bookSummary").textContent=found.length+" / 20 個の言葉を発見済み";quotes.forEach((q,i)=>{const el=document.createElement("div");el.className="collection-item";if(found.includes(i)){el.innerHTML="<strong>「"+q.text.replaceAll("<","&lt;")+"」</strong><small>"+q.author+" ／ "+q.rarity+" ／ "+q.area+"</small>"}else{el.innerHTML="<strong>？？？？？？？？</strong><small>未発見 · "+q.area+"</small>"}list.append(el)})}
+function discover(){if(nearest<0||found.includes(nearest))return;const i=nearest,q=quotes[i];found.push(i);localStorage.setItem(savedKey,JSON.stringify(found));crystals[i].visible=false;document.getElementById("quoteRarity").textContent="✦ "+q.rarity+" DISCOVERY";document.getElementById("quoteText").textContent="「"+q.text+"」";document.getElementById("quoteAuthor").textContent="— "+q.author;document.getElementById("quoteWhere").textContent="発見場所："+q.area;document.getElementById("quoteOverlay").hidden=false;updateUI()}
+found.forEach(i=>{if(crystals[i])crystals[i].visible=false});updateUI();
+function openBook(){renderBook();document.getElementById("bookOverlay").hidden=false}document.getElementById("bookBtn").onclick=openBook;document.getElementById("bookBtn2").onclick=openBook;
+document.querySelectorAll("[data-close]").forEach(b=>b.addEventListener("click",()=>document.getElementById(b.dataset.close).hidden=true));
+document.getElementById("inspect").onclick=discover;
+document.getElementById("startBtn").onclick=()=>{started=true;document.getElementById("game").scrollIntoView({behavior:"smooth",block:"start"});document.getElementById("areaLabel").textContent="探索中 · 言葉町";};
+window.addEventListener("keydown",e=>{keys[e.key.toLowerCase()]=true;if(e.key==="e"||e.key==="Enter")discover()});window.addEventListener("keyup",e=>keys[e.key.toLowerCase()]=false);
+let dragging=false,lastX=0,lastY=0;renderer.domElement.addEventListener("pointerdown",e=>{dragging=true;lastX=e.clientX;lastY=e.clientY;renderer.domElement.setPointerCapture(e.pointerId)});renderer.domElement.addEventListener("pointerup",()=>dragging=false);renderer.domElement.addEventListener("pointercancel",()=>dragging=false);renderer.domElement.addEventListener("pointermove",e=>{if(!dragging)return;const dx=e.clientX-lastX,dy=e.clientY-lastY;lastX=e.clientX;lastY=e.clientY;player.yaw-=dx*.004;player.pitch=Math.max(-1.1,Math.min(1.1,player.pitch-dy*.0035))});
+const joy=document.getElementById("joystick"),stick=document.getElementById("stick");let joyId=null;joy.addEventListener("pointerdown",e=>{joyId=e.pointerId;joy.setPointerCapture(joyId);joyMove(e)});joy.addEventListener("pointermove",e=>{if(e.pointerId===joyId)joyMove(e)});function joyMove(e){const r=joy.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2,dx=e.clientX-cx,dy=e.clientY-cy,max=34,len=Math.hypot(dx,dy)||1,k=Math.min(1,max/len);move.x=dx*k/max;move.y=-dy*k/max;stick.style.left=(50+move.x*34)+"%";stick.style.top=(50-move.y*34)+"%"}function joyEnd(){joyId=null;move.x=0;move.y=0;stick.style.left="50%";stick.style.top="50%"}joy.addEventListener("pointerup",joyEnd);joy.addEventListener("pointercancel",joyEnd);
+let last=0;function animate(t){requestAnimationFrame(animate);const dt=Math.min((t-last)/1000,.04)||0;last=t;
+const f=(keys.w||keys.arrowup?1:0)-(keys.s||keys.arrowdown?1:0)+move.y,r=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0)+move.x;const len=Math.hypot(f,r)||1;if(f||r){camera.position.x+=(Math.sin(player.yaw)*f+Math.cos(player.yaw)*r)/len*player.speed*dt;camera.position.z+=(-Math.cos(player.yaw)*f+Math.sin(player.yaw)*r)/len*player.speed*dt}
+camera.position.x=Math.max(-24,Math.min(24,camera.position.x));camera.position.z=Math.max(-82,Math.min(25,camera.position.z));camera.position.y=1.7;camera.rotation.order="YXZ";camera.rotation.y=player.yaw;camera.rotation.x=player.pitch;
+let best=4.2;nearest=-1;crystals.forEach((c,i)=>{if(!c.visible)return;c.rotation.y+=dt*.8;c.position.y=1.1+Math.sin(t*.0018+i)*.16;const d=c.position.distanceTo(camera.position);if(d<best){best=d;nearest=i}});snow.rotation.y+=dt*.008;const p=snow.geometry.attributes.position;for(let i=0;i<snowCount;i++){p.array[i*3+1]-=dt*2.1;if(p.array[i*3+1]<0)p.array[i*3+1]=35}p.needsUpdate=true;
+updateUI();renderer.render(scene,camera)}requestAnimationFrame(animate);
+</script>
+</body></html>
