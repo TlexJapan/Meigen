@@ -184,7 +184,7 @@ function cultureCenter(){
  solidWall(-25,-84,.35,14);
  solidWall(-19,-77.5,.35,3);solidWall(-19,-83,.35,2);solidWall(-19,-85,.35,2);solidWall(-19,-90.5,.35,3);
  // 楽屋の鏡・化粧台・椅子
- for(const z of [-75,-89]){box(-22.4,1.25,z,3.8,1.0,.65,mat(0x715e50));box(-22.4,2.5,z-.38,2.4,1.5,.12,mat(0x9cb9c9));for(const x of [-23.6,-21.2])box(x,.45,z+1.1,.48,.9,.48,mat(0x455667));}
+ for(const z of [-75,-89]){box(-22.4,1.25,z,3.8,1.0,.65,mat(0x715e50));addCollider(-22.4,z,1.98,.42);box(-22.4,2.5,z-.38,2.4,1.5,.12,mat(0x9cb9c9));for(const x of [-23.6,-21.2]){box(x,.45,z+1.1,.48,.9,.48,mat(0x455667));addCollider(x,z+1.1,.3,.3);}}
  // 右側：中ホール。廊下から入れる大きな部屋
  solidWall(22,-82,8,.35);solidWall(22,-96,8,.35);
  solidWall(18,-84,.35,4);solidWall(18,-94,.35,4); // corridorから中ホールへ入る開口を残す
@@ -197,7 +197,7 @@ function cultureCenter(){
  const plaque=(x,y,z,label)=>{const c=document.createElement("canvas");c.width=512;c.height=100;const q=c.getContext("2d");q.fillStyle="#263e55";q.fillRect(0,0,512,100);q.fillStyle="#fff";q.font="bold 48px sans-serif";q.textAlign="center";q.textBaseline="middle";q.fillText(label,256,50);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;const m=new THREE.Mesh(new THREE.PlaneGeometry(3.5,.7),new THREE.MeshBasicMaterial({map:t}));m.position.set(x,y,z);scene.add(m)};
  plaque(0,6.2,-59.4,"文化センター");plaque(-22,3,-73.8,"第1楽屋");plaque(-22,3,-87.5,"第2楽屋");plaque(22,3,-73.8,"中ホール");
  // エントランスと館内をつなぐ案内柱
- box(-8,1.5,-63,1.2,3,.8,mat(0x506c82));box(8,1.5,-63,1.2,3,.8,mat(0x506c82));
+ box(-8,1.5,-63,1.2,3,.8,mat(0x506c82));addCollider(-8,-63,.72,.5);box(8,1.5,-63,1.2,3,.8,mat(0x506c82));addCollider(8,-63,.72,.5);
 }
 cultureCenter();
 // 新しい郊外エリア：住宅街・文化地区・展望エリア
@@ -224,7 +224,7 @@ quotes.forEach((q,i)=>{const [x,y,z]=spots[i];const group=new THREE.Group();grou
 const snowGeo=new THREE.BufferGeometry(),snowCount=isMobile?150:260,snowPos=new Float32Array(snowCount*3);for(let i=0;i<snowCount;i++){snowPos[i*3]=(Math.random()-.5)*100;snowPos[i*3+1]=Math.random()*35;snowPos[i*3+2]=(Math.random()-.5)*110}snowGeo.setAttribute("position",new THREE.BufferAttribute(snowPos,3));const snow=new THREE.Points(snowGeo,new THREE.PointsMaterial({color:0xffffff,size:.12,transparent:true,opacity:.8}));scene.add(snow);
 const keys={},player={yaw:0,pitch:0,speed:4.3,runSpeed:7.8},move={x:0,y:0};let running=false;let jumpHeight=0,jumpVelocity=0,grounded=true;let active=true,nearest=-1,started=false,lastArea="",lastFound=-1,lastNearest=-2;renderer.shadowMap.autoUpdate=false;renderer.shadowMap.needsUpdate=true;
 function resize(){const w=sceneEl.clientWidth,h=sceneEl.clientHeight;camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h,false)}new ResizeObserver(resize).observe(sceneEl);resize();
-function areaAt(){const z=camera.position.z;if(z>-5)return"駅前広場";if(z>-22)return"駅";if(z>-44)return"学校・商店街";if(z>-82)return"図書館・市民会館";if(z>-115)return"住宅街";if(z>-150)return"文化地区";return"天文台エリア"}
+function areaAt(){const z=camera.position.z;if(z>-5)return"駅前広場";if(z>-22)return"駅";if(z>-44)return"学校・商店街";if(z>-55)return"学校・商店街";if(z>-100)return"文化センター";if(z>-115)return"住宅街";if(z>-150)return"文化地区";return"天文台エリア"}
 function updateUI(){const n=found.length;if(n!==lastFound){document.getElementById("countPill").textContent="発見 "+n+" / 20";document.getElementById("foundStat").textContent=n+" / 20";document.getElementById("percentStat").textContent=Math.round(n/20*100)+"%";document.getElementById("progressFill").style.width=(n/20*100)+"%";lastFound=n}const a=areaAt();if(a!==lastArea){document.getElementById("areaPill").textContent="言葉町・"+a;lastArea=a}if(nearest!==lastNearest){document.getElementById("inspect").disabled=nearest<0;document.getElementById("hint").hidden=nearest<0;lastNearest=nearest}}
 function renderBook(){const list=document.getElementById("collectionList");list.replaceChildren();document.getElementById("bookSummary").textContent=found.length+" / 20 個の言葉を発見済み";quotes.forEach((q,i)=>{const el=document.createElement("div");el.className="collection-item";if(found.includes(i)){el.innerHTML="<strong>「"+q.text.replaceAll("<","&lt;")+"」</strong><small>"+q.author+" ／ "+q.rarity+" ／ "+q.area+"</small>"}else{el.innerHTML="<strong>？？？？？？？？</strong><small>未発見 · "+q.area+"</small>"}list.append(el)})}
 function discover(){if(nearest<0||found.includes(nearest))return;const i=nearest,q=quotes[i];found.push(i);localStorage.setItem(savedKey,JSON.stringify(found));crystals[i].visible=false;document.getElementById("quoteRarity").textContent="✦ "+q.rarity+" DISCOVERY";document.getElementById("quoteText").textContent="「"+q.text+"」";document.getElementById("quoteAuthor").textContent="— "+q.author;document.getElementById("quoteWhere").textContent="発見場所："+q.area;document.getElementById("quoteOverlay").hidden=false;updateUI()}
