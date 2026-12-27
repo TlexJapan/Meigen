@@ -281,12 +281,12 @@ function cultureCenter(){
   light(x-side*.55,7.4,z,.55,9);
  }
  // 客席：中央通路・左右ブロック・後方横通路を持つ段床
- for(let row=0;row<14;row++){
-  const z=-93-row*2.05,y=.22+row*.115;
+ for(let row=0;row<18;row++){
+  const z=-93-row*1.8,y=.22+row*.08;
   for(const block of [-1,1]){
-   const startX=block<0?-25:-14.5;
-   for(let col=0;col<9;col++){
-    const x=startX+col*.92;
+   const startX=block<0?-26:-13.5;
+   for(let col=0;col<10;col++){
+    const x=startX+col*.85;
     box(x,y,z,.82,.2,1.08,mat(0x4b5965));
     box(x,y+.58,z-.18,.76,1.0,.18,seat);
     box(x,y+.23,z+.24,.76,.18,.62,seat);
@@ -328,19 +328,19 @@ function cultureCenter(){
  box(-14.5,.14,-149,25,.28,8.4,mat(0x59636c));
  wallZ(-145,-27,-25,8,stone);wallZ(-145,-22,-7,8,stone);wallZ(-145,-4,-2,8,stone);wallZ(-145,5,14,8,stone);wallZ(-145,18,28,8,stone);doorX(-145,14,18,3.5);
  doorX(-145,-25,-22,3.5);doorX(-145,-7,-4,3.5);
- wallZ(-153,-18,-17.5,8,stone);wallZ(-153,-9,-8.5,8,stone);wallX(-17.75,-153,-175,3.8,stone);wallX(-8.75,-153,-175,3.8,stone);
+ wallZ(-153,-18,-17.5,8,stone);wallZ(-153,-9,-8.5,8,stone);wallX(-17.75,-153,-175.5,3.8,stone);wallX(-8.75,-153,-175.5,3.8,stone);
  // 舞台裏通路の誘導灯・機材棚
  for(const x of [-24,-17,-10,-3,4,11,18,25]){box(x,2.5,-149.2,.16,4.8,.16,stone);box(x,4.9,-149.2,1.1,.12,.35,mat(0xffd88c))}
  sign(-14.5,3.4,-145.6,"舞台裏連絡廊下",7);
  // 楽屋群：廊下に面した複数室。扉幅を確保し、室内家具は壁際に寄せる
  const rooms=[
-  {x1:-27.5,x2:-18,z1:-153,z2:-175,name:"大楽屋",color:0x80654f},
-  {x1:-17.5,x2:-9,z1:-153,z2:-175,name:"第2楽屋",color:0x80654f},
-  {x1:-8.5,x2:-2.5,z1:-153,z2:-175,name:"個室楽屋",color:0x80654f}
+  {x1:-27.5,x2:-18,z1:-153,z2:-175.5,name:"大楽屋",color:0x80654f},
+  {x1:-17.5,x2:-9,z1:-153,z2:-175.5,name:"第2楽屋",color:0x80654f},
+  {x1:-8.5,x2:-2.5,z1:-153,z2:-175.5,name:"個室楽屋",color:0x80654f}
  ];
  for(let i=0;i<rooms.length;i++){
   const r=rooms[i],cx=(r.x1+r.x2)/2,cz=(r.z1+r.z2)/2,w=r.x2-r.x1;
-  box(cx,.14,cz,w,.28,22,tile);
+  box(cx,.14,cz,w,.28,22.5,tile);
   wallX(r.x1,r.z1,r.z2,3.8,stone);wallX(r.x2,r.z1,r.z2,3.8,stone);
   wallZ(r.z2,r.x1,r.x2,3.8,stone);
   const doorCenter=cx,doorHalf=i===0?1.15:.95;
@@ -356,7 +356,7 @@ function cultureCenter(){
   light(cx,3.2,-163,1.1,18);
  }
  // 楽屋前の連絡廊下から中ホール側へつながるサービス廊下
- box(16.625,.14,-138.5,22.75,.28,13,mat(0x59636c));box(16.625,.14,-149,22.75,.28,8.4,mat(0x59636c));
+ box(16.625,.14,-138.5,22.75,.28,13,mat(0x59636c));box(16.625,.14,-138.5,22.75,.28,13,mat(0x59636c));box(16.625,.14,-149,22.75,.28,8.4,mat(0x59636c));
  wallX(5.5,-132,-145,8,stone);wallX(5.5,-153,-176,8,stone);
  // 中ホール：客席約300席規模を想定した小ぶりな空間。舞台・客席・袖を分離
  box(16.5,.16,-109,22.5,.32,50,carpet);
