@@ -207,10 +207,11 @@ function cultureCenter(){
  solidWall(-7,-69,10,.4,8.8,4.4,stone);solidWall(7,-69,10,.4,8.8,4.4,stone);
  // 大ホール：客席床、側壁、後壁。正面入口から舞台まで一直線
  box(0,.14,-84,32,.28,29,mat(0x343e4a));
- solidWall(-16,-84,.55,29,9,4.5,mat(0x65798a));solidWall(16,-84,.55,29,9,4.5,mat(0x65798a));
+ solidWall(-16,-73.5,.55,8,9,4.5,mat(0x65798a));solidWall(-16,-91,.55,15,9,4.5,mat(0x65798a));
+ solidWall(16,-73.5,.55,8,9,4.5,mat(0x65798a));solidWall(16,-91,.55,15,9,4.5,mat(0x65798a));
  solidWall(0,-98.5,32,.55,9,4.5,mat(0x65798a));
  // 側壁の吸音パネルと縦リブ
- for(const side of [-1,1])for(let z=-73;z>=-95;z-=4){box(side*15.65,4.6,z,.16,5.8,2.3,mat(0x8295a2))}
+ for(const side of [-1,1])for(let z=-73;z>=-95;z-=4){if(z>-77||z<-84)box(side*15.65,4.6,z,.16,5.8,2.3,mat(0x8295a2))}
  // 舞台袖へ抜ける左右の出入口を明確に開ける（側壁は z=-80付近を空ける）
  // 舞台：間口約20m・奥行約12m・高さ約1mのプロセニアム形式
  box(0,.82,-94.1,21,1.64,7.2,wood);addCollider(0,-94.1,10.6,3.7);
@@ -232,10 +233,11 @@ function cultureCenter(){
   }
  }
  // 左舞台袖・出演者通路。主ホールからの扉と廊下をつなぐ
- solidWall(-18.8,-74.2,.4,7.4,8,4,stone);solidWall(-18.8,-87.8,.4,19.8,8,4,stone);
- // 2つの楽屋を廊下の左側に配置。ドアは廊下に面する東側
- solidWall(-22.7,-77.5,8,.4,3.4,1.7,stone);solidWall(-22.7,-91,8,.4,3.4,1.7,stone);
- solidWall(-26.5,-84.2,.4,13,3.4,1.7,stone);solidWall(-19,-84.2,.4,13,3.4,1.7,stone);
+ solidWall(-18.8,-73.5,.4,5,8,4,stone);solidWall(-18.8,-84,.4,11,8,4,stone);solidWall(-18.8,-94.25,.4,5.5,8,4,stone);
+ // 楽屋は廊下の西側に2室。各室の東壁に幅2mの出入口を設ける
+ solidWall(-26.5,-84.2,.4,25,3.4,1.7,stone);
+ solidWall(-22.7,-84.2,8,.4,3.4,1.7,stone);
+ solidWall(-19,-73.5,.4,6,3.4,1.7,stone);solidWall(-19,-84.2,.4,11,3.4,1.7,stone);solidWall(-19,-94.25,.4,5.5,3.4,1.7,stone);
  // 楽屋内部家具。鏡台は奥側、椅子は鏡の前
  for(const z of [-78.2,-90.4]){
   box(-23.1,1.05,z,3.8,.85,.75,wood);addCollider(-23.1,z,1.95,.4);
@@ -243,8 +245,8 @@ function cultureCenter(){
   for(let i=0;i<3;i++){box(-24.1+i, .48,z+1.15,.48,.8,.48,mat(0x4a5158));}
  }
  // 右側：中ホール。独立した箱形空間と客席、舞台
- solidWall(18.8,-74.2,.4,7.4,8,4,stone);solidWall(18.8,-87.8,.4,19.8,8,4,stone);
- solidWall(22.8,-77.5,8,.4,7.8,3.9,stone);solidWall(22.8,-96,8,.4,7.8,3.9,stone);
+ solidWall(18.8,-73.5,.4,5,8,4,stone);solidWall(18.8,-84,.4,11,8,4,stone);solidWall(18.8,-94.25,.4,5.5,8,4,stone);
+ solidWall(22.8,-72,8,.4,7.8,3.9,stone);solidWall(22.8,-97,8,.4,7.8,3.9,stone);
  box(22.8,.14,-86.8,7.8,.28,18,mat(0x424c56));
  box(22.8,.75,-94,5.6,1.5,2.8,wood);addCollider(22.8,-94,2.9,1.5);
  box(22.8,3.6,-95.5,5.8,5.5,.2,reflector);
