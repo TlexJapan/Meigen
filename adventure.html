@@ -144,60 +144,58 @@ building(-13,-13,9,9,9,0x8c9ba8,"言葉町駅");building(13,-15,10,10,12,0x9aa6a
 function solidWall(x,z,w,d,h=8.2,y=h/2,material=mat(0xd2d9df)){box(x,y,z,w,h,d,material);addCollider(x,z,w/2+.12,d/2+.12);}
 function cultureCenter(){
  const cx=0,cz=-78,W=52,D=40,front=cz+D/2,rear=cz-D/2;
- // 外観：低層の石張り基壇、ガラスのエントランス、張り出した大屋根。
+ // 建物の外形と屋根
  box(cx,.35,cz,W,.7,D,mat(0x687b8a));
- // 外壁は壁ごとに作り、内部を空洞にして歩けるようにする。
  box(cx,8.55,cz,W+1.4,.65,D+1.4,mat(0x344c61));
  box(cx,8.95,cz,W*.72,.18,D*.72,mat(0x71899a));
- // 正面の入口は中央を開け、左右の壁だけを衝突判定にする。
- solidWall(-14.5,front,23, .55);solidWall(14.5,front,23,.55);
+ // 正面中央の入口、左右の外壁、側壁、背面壁
+ solidWall(-14.5,front,23,.55);solidWall(14.5,front,23,.55);
  solidWall(-3.15,front,2.7,.55);solidWall(3.15,front,2.7,.55);
- solidWall(-26,cz, .6,D);solidWall(26,cz,.6,D);solidWall(0,rear,52,.6);
- // 正面ガラスとエントランス庇
- for(const x of [-11,-7,7,11]){box(x,3.7,front+.12,.16,7,.18,mat(0x526b80));}
+ solidWall(-26,cz,.6,D);solidWall(26,cz,.6,D);solidWall(0,rear,52,.6);
+ // ガラス張りのエントランス
+ for(const x of [-11,-7,7,11])box(x,3.7,front+.12,.16,7,.18,mat(0x526b80));
+ for(const x of [-9,-5,5,9])box(x,3.5,front+.22,3.2,6.6,.12,new THREE.MeshStandardMaterial({color:0x9fc9df,transparent:true,opacity:.3,roughness:.18}));
  box(0,7.3,front+2.1,22,.35,4.2,mat(0x526b80));
- for(const x of [-10,-5,5,10])box(x,3.5,front+.22,3.5,6.6,.12,new THREE.MeshStandardMaterial({color:0x9fc9df,transparent:true,opacity:.34,roughness:.18}));
- box(0,1.5,front+.1,5.8,3,.22,mat(0x263f55));
- // エントランスホール床と受付
+ // エントランスホール：正面入口から受付、正面奥の大ホール入口へ一直線
  box(0,.08,-64,49,.16,11,mat(0xc6d0d8));
- box(-16,1.1,-64,7,2.2,1.1,mat(0x526b80));addCollider(-16,-64,3.55,.7);box(-16,2.35,-64,7,.18,1.2,mat(0xdce6ec));
- // 大ホール入口の壁。中央の幅広い開口から客席へ。
+ box(-17,1.05,-64,5.5,2.1,1.1,mat(0x526b80));addCollider(-17,-64,2.8,.7);
+ box(-17,2.2,-64,5.6,.16,1.2,mat(0xdce6ec));
+ // 大ホール入口の間仕切り。中央6mを開口にする
  solidWall(-17.5,-69.5,17,.45);solidWall(17.5,-69.5,17,.45);
  solidWall(-5.5,-69.5,5,.45);solidWall(5.5,-69.5,5,.45);
- // 大ホールの床・壁・天井
+ // 大ホール床と側壁
  box(0,.12,-82,30,.24,24,mat(0x343f4c));
-
- // 舞台床と前縁
- box(0,.75,-91,22,1.5,5.2,mat(0x654f43));addCollider(0,-91,11.1,2.7);box(0,1.55,-88.25,22,.18,.22,mat(0xc3a77d));
- // 大型の音響反響板（背面・左右・天井側）
+ solidWall(-15.2,-82,.35,25,8.2,4.1,mat(0x657789));
+ solidWall(15.2,-82,.35,25,8.2,4.1,mat(0x657789));
+ // 舞台、舞台前縁、音響反射板
+ box(0,.75,-91,22,1.5,5.2,mat(0x654f43));addCollider(0,-91,11.1,2.7);
+ box(0,1.55,-88.25,22,.18,.22,mat(0xc3a77d));
  const reflector=mat(0xe5e7e4,.62);
  const back=new THREE.Mesh(new THREE.BoxGeometry(20,6,.28),reflector);back.position.set(0,4.8,-94.4);back.castShadow=true;scene.add(back);
  for(const side of [-1,1]){const panel=new THREE.Mesh(new THREE.BoxGeometry(.28,6,5.2),reflector);panel.position.set(side*10,4.5,-91.7);panel.rotation.y=side*.13;panel.castShadow=true;scene.add(panel);}
  const canopy=new THREE.Mesh(new THREE.BoxGeometry(19,.3,4.6),reflector);canopy.position.set(0,7.6,-91.5);canopy.rotation.x=-.08;canopy.castShadow=true;scene.add(canopy);
- // 客席：中央通路を挟んだ左右ブロック、段床と椅子
- for(let row=0;row<7;row++){const z=-85+row*2.05,y=.35+row*.13;for(const side of [-1,1]){const x=side*5.1;box(x,y,z,8.5,.22,1.25,mat(0x6f8294));addCollider(x,z,4.28,.68);for(let seat=0;seat<7;seat++){const sx=x-3.45+seat*1.15;box(sx,y+.48,z-.18,.78,.85,.72,mat(0x6e3940));addCollider(sx,z-.18,.43,.4);box(sx,y+.9,z-.48,.78,.12,.15,mat(0x536477));}}}
- // 舞台袖の左右廊下。壁の切れ目から出入りできる。
- solidWall(-15.2,-76, .5,12);solidWall(-15.2,-91,.5,6);
- solidWall(15.2,-76,.5,12);solidWall(15.2,-91,.5,6);
- // 左側：楽屋2室。廊下から各部屋へ入る開口を残す。
- solidWall(-22.5,-77,6.5,.35);solidWall(-22.5,-91,6.5,.35);solidWall(-22.5,-84,6.5,.35);
- solidWall(-25,-84,.35,14);
- solidWall(-19,-77.5,.35,3);solidWall(-19,-83,.35,2);solidWall(-19,-85,.35,2);solidWall(-19,-90.5,.35,3);
- // 楽屋の鏡・化粧台・椅子
- for(const z of [-75,-89]){box(-22.4,1.25,z,3.8,1.0,.65,mat(0x715e50));addCollider(-22.4,z,1.98,.42);box(-22.4,2.5,z-.38,2.4,1.5,.12,mat(0x9cb9c9));for(const x of [-23.6,-21.2]){box(x,.45,z+1.1,.48,.9,.48,mat(0x455667));addCollider(x,z+1.1,.3,.3);}}
- // 右側：中ホール。廊下から入れる大きな部屋
- solidWall(22,-82,8,.35);solidWall(22,-96,8,.35);
- solidWall(18,-84,.35,4);solidWall(18,-94,.35,4); // corridorから中ホールへ入る開口を残す
- // 中ホール床、ステージ、客席、音響板
- box(22,.12,-82.5,7.5,.24,12.5,mat(0x3b4651));
- box(22,.55,-92,6.8,1.1,2.2,mat(0x6a5548));addCollider(22,-92,3.5,1.2);
+ // 客席：左右のブロックと中央通路。舞台側を向く座席
+ for(let row=0;row<6;row++){const z=-84+row*2.05,y=.35+row*.13;for(const side of [-1,1]){const x=side*5.1;box(x,y,z,8.5,.22,1.25,mat(0x6f8294));addCollider(x,z,4.28,.68);for(let seat=0;seat<7;seat++){const sx=x-3.45+seat*1.15;box(sx,y+.48,z-.18,.78,.85,.72,mat(0x6e3940));addCollider(sx,z-.18,.43,.4);}}}
+ // 舞台袖の通路。左右の廊下はホールと舞台裏をつなぐ
+ // 左側：第1楽屋・第2楽屋。各室は廊下側に独立した出入口を持つ
+ solidWall(-19,-73.5,.35,5);solidWall(-19,-82.5,.35,3);
+ solidWall(-19,-86,.35,2);solidWall(-19,-92.5,.35,5);
+ solidWall(-22.5,-71.5,6.5,.35);solidWall(-22.5,-83.5,6.5,.35);solidWall(-22.5,-96,6.5,.35);
+ // 楽屋の鏡台と椅子。通路とドアの前には置かない
+ for(const z of [-77.5,-90]){box(-23.5,1.1,z,3.2,.9,.65,mat(0x715e50));addCollider(-23.5,z,1.7,.42);box(-23.5,2.35,z-.38,2.3,1.35,.12,mat(0x9cb9c9));}
+ // 右側：独立した中ホール。入口は廊下側中央の4m幅
+ solidWall(19,-73.5,.35,5);solidWall(19,-91,.35,10);
+ solidWall(22,-71.5,6.5,.35);solidWall(22,-96,6.5,.35);
+ box(22,.12,-83.5,7.5,.24,24.5,mat(0x3b4651));
+ box(22,.55,-92,6.2,1.1,2.2,mat(0x6a5548));addCollider(22,-92,3.2,1.2);
  box(22,3.5,-93.2,6.2,4.2,.22,reflector);
- for(let row=0;row<3;row++)for(let seat=0;seat<4;seat++){const sx=19.7+seat*1.5,sz=-88+row*1.8;box(sx,.65+row*.12,sz,.95,.8,.8,mat(0x70434a));addCollider(sx,sz,.52,.46);}
- // 廊下表示と室名プレート
+ for(let row=0;row<3;row++)for(let seat=0;seat<3;seat++){const sx=20.2+seat*1.8,sz=-87+row*2.1;box(sx,.65+row*.12,sz,1.05,.8,.8,mat(0x70434a));addCollider(sx,sz,.56,.46);}
+ // 案内表示
  const plaque=(x,y,z,label)=>{const c=document.createElement("canvas");c.width=512;c.height=100;const q=c.getContext("2d");q.fillStyle="#263e55";q.fillRect(0,0,512,100);q.fillStyle="#fff";q.font="bold 48px sans-serif";q.textAlign="center";q.textBaseline="middle";q.fillText(label,256,50);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;const m=new THREE.Mesh(new THREE.PlaneGeometry(3.5,.7),new THREE.MeshBasicMaterial({map:t}));m.position.set(x,y,z);scene.add(m)};
- plaque(0,6.2,-59.4,"文化センター");plaque(-22,3,-73.8,"第1楽屋");plaque(-22,3,-87.5,"第2楽屋");plaque(22,3,-73.8,"中ホール");
- // エントランスと館内をつなぐ案内柱
- box(-8,1.5,-63,1.2,3,.8,mat(0x506c82));addCollider(-8,-63,.72,.5);box(8,1.5,-63,1.2,3,.8,mat(0x506c82));addCollider(8,-63,.72,.5);
+ plaque(0,6.2,-59.4,"文化センター");
+ plaque(-22.5,2.8,-71.8,"第1楽屋");
+ plaque(-22.5,2.8,-84.2,"第2楽屋");
+ plaque(22,2.8,-71.8,"中ホール");
 }
 cultureCenter();
 // 新しい郊外エリア：住宅街・文化地区・展望エリア
@@ -217,7 +215,7 @@ box(4.8,1.35,-11,3.2,.12,1.4,mat(0x536b80));for(const x of [3.35,6.25])box(x,.72
 for(let z=-19;z>-55;z-=15)for(const x of [-3.9,3.9]){box(x,.55,z,1.7,1.05,1.3,mat(0x4a685c));box(x,.98,z,1.75,.12,1.35,mat(0xe4edf3),false)}
 for(let z=9;z>-55;z-=18){for(const x of [-6.1,6.1]){box(x,2.6,z,.13,5.2,.13,mat(0x35495d));box(x+.45,5.05,z,.95,.11,.11,mat(0x35495d));const bulb=new THREE.Mesh(new THREE.SphereGeometry(.19,8,6),new THREE.MeshBasicMaterial({color:0xffe5b1}));bulb.position.set(x+.88,4.95,z);scene.add(bulb)}}
 const spots=[
-[-2,0,1],[-9,0,-9],[-7,0,-15],[9,0,-9],[4,0,-17],[-12,0,-25],[-9,0,-31],[-13,0,-37],[-8,0,-40],[12,0,-27],[15,0,-34],[10,0,-40],[0,0,-46],[3,0,-52],[-4,0,-58],[0,0,20],[18,0,-54],[-17,0,-47],[0,0,-66],[0,0,-74]
+[0,0,1],[-4,0,-9],[4,0,-18],[-3,0,-27],[3,0,-36],[-4,0,-45],[4,0,-53],[-8,0,-49],[8,0,-43],[0,0,-106],[-4,0,-115],[4,0,-124],[-4,0,-133],[0,0,-142],[4,0,-151],[-4,0,-160],[4,0,-169],[0,0,-178],[-4,0,-187],[4,0,-182]
 ];
 const crystals=[];const crystalGeo=new THREE.OctahedronGeometry(.48,0);
 quotes.forEach((q,i)=>{const [x,y,z]=spots[i];const group=new THREE.Group();group.position.set(x,1.1,z);const c=new THREE.Mesh(crystalGeo,new THREE.MeshStandardMaterial({color:0xa9ddff,emissive:0x367caf,emissiveIntensity:1.35,metalness:.32,roughness:.22}));c.castShadow=true;group.add(c);const ring=new THREE.Mesh(new THREE.TorusGeometry(.72,.025,6,28),new THREE.MeshBasicMaterial({color:0xc5e8ff,transparent:true,opacity:.72}));ring.rotation.x=Math.PI/2;group.add(ring);const beam=new THREE.Mesh(new THREE.CylinderGeometry(.025,.16,2.4,8,1,true),new THREE.MeshBasicMaterial({color:0x91cfff,transparent:true,opacity:.14,side:THREE.DoubleSide,depthWrite:false}));beam.position.y=1.15;group.add(beam);scene.add(group);crystals.push(group)});
