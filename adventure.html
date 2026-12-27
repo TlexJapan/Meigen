@@ -178,276 +178,143 @@ building(-13,-13,9,9,9,0x8c9ba8,"言葉町駅");building(13,-15,10,10,12,0x9aa6a
 // 大型文化センター：正面エントランスから館内へ入り、大ホール・舞台袖・楽屋・中ホールを歩ける。
 function solidWall(x,z,w,d,h=8.2,y=h/2,material=mat(0xd2d9df)){box(x,y,z,w,h,d,material);addCollider(x,z,w/2+.12,d/2+.12);}
 function cultureCenter(){
- // 新設計：駐車場・正面玄関・大ホール・中ホール・舞台袖・舞台裏廊下・楽屋群を
- // ひとつの連続した平面計画として構成。寸法比は実在ホールの公開平面図を参考にする。
- const C=mat(0xc8cdd0,.82),stone=mat(0x697986,.88),white=mat(0xe0e4e5,.82),dark=mat(0x263746,.85),
- glass=new THREE.MeshStandardMaterial({color:0x9ec8da,roughness:.2,metalness:.15,transparent:true,opacity:.48}),
- clearGlass=new THREE.MeshStandardMaterial({color:0x9bc8dc,roughness:.16,metalness:.2,transparent:true,opacity:.3}),
- wood=mat(0x80634c,.72),stageWood=mat(0x70523d,.72),seat=mat(0x673c45,.82),
- acoustic=mat(0x9baab2,.86),carpet=mat(0x343e4a,.96),tile=mat(0xd9ddde,.9),brass=mat(0xb7a17a,.55);
- const wallZ=(z,x1,x2,h=9,m=stone)=>solidWall((x1+x2)/2,z,x2-x1,.5,h,h/2,m);
- const wallX=(x,z1,z2,h=9,m=stone)=>{const lo=Math.min(z1,z2),hi=Math.max(z1,z2);solidWall(x,(lo+hi)/2,.5,hi-lo,h,h/2,m)};
- const doorX=(z,x1,x2,h=3.3)=>{for(const x of [x1,x2])box(x,h/2,z,.22,h,.72,white);box((x1+x2)/2,h+.08,z,x2-x1+.25,.2,.72,white)};
- const doorZ=(x,z1,z2,h=3.3)=>{for(const z of [z1,z2])box(x,h/2,z,.72,h,.22,white);box(x,h+.08,(z1+z2)/2,.72,.2,z2-z1+.25,white)};
- const sign=(x,y,z,label,w=4,rot=0)=>{const c=document.createElement("canvas");c.width=640;c.height=160;const q=c.getContext("2d");q.fillStyle="#24394c";q.fillRect(0,0,640,160);q.strokeStyle="#c5d7e3";q.lineWidth=7;q.strokeRect(8,8,624,144);q.fillStyle="#f5f8fa";q.font="bold 64px sans-serif";q.textAlign="center";q.textBaseline="middle";q.fillText(label,320,82);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;const p=new THREE.Mesh(new THREE.PlaneGeometry(w,1),new THREE.MeshBasicMaterial({map:t}));p.position.set(x,y,z);p.rotation.y=rot;scene.add(p)};
- const light=(x,y,z,intensity=1.5,distance=22)=>{const l=new THREE.PointLight(0xffe8c8,intensity,distance,1.6);l.position.set(x,y,z);scene.add(l)};
- const strip=(x,y,z,w,d,color=0xffe7bd)=>{box(x,y,z,w,.07,d,new THREE.MeshBasicMaterial({color}));};
- // 敷地・舗装・前庭。前面の駐車場は左右に分け、中央は送迎動線として玄関へ直結
- streetPlane(70,30,0,-46,0x747d84,.012);
- streetPlane(8,28,0,-47,0x343d48,.02);
- streetPlane(54,12,0,-61,0x9ca7ad,.018);
- // 駐車場の区画線と車止め。左右各7台、中央寄りに身障者用区画
- for(const side of [-1,1]){
-  const x0=side<0?-27:7;
-  streetPlane(20,17,side*17,-47,0x4d5962,.022);
-  for(let i=0;i<7;i++){
-   const x=x0+i*2.8;
-   streetPlane(.12,8.2,x,-47,0xe4e8e9,.035);
-   box(x,.12,-51.2,.12,.24,.12,white);
-  }
-  streetPlane(20,.16,side*17,-42.8,0xe4e8e9,.035);
-  streetPlane(20,.16,side*17,-51.2,0xe4e8e9,.035);
-  for(let i=0;i<3;i++){const x=side*(8+i*2.8);box(x,.22,-52,.32,.44,.38,mat(0xddd9ce))}
+ // 添付平面図を基準に再構成。南（手前）を正面入口、北（奥）を搬入口とする。
+ const stone=mat(0x697986,.88),white=mat(0xe0e4e5,.82),dark=mat(0x263746,.85);
+ const glass=new THREE.MeshStandardMaterial({color:0x9ec8da,roughness:.2,metalness:.15,transparent:true,opacity:.42});
+ const wood=mat(0x80634c,.72),stageWood=mat(0x70523d,.72),seatMat=mat(0x673c45,.82);
+ const carpet=mat(0x343e4a,.96),tile=mat(0xd9ddde,.9),brass=mat(0xb7a17a,.55),acoustic=mat(0x9baab2,.86);
+ const wallZ=(z,x1,x2,h=8,m=stone)=>{if(x2>x1)solidWall((x1+x2)/2,z,x2-x1,.5,h,h/2,m)};
+ const wallX=(x,z1,z2,h=8,m=stone)=>{const lo=Math.min(z1,z2),hi=Math.max(z1,z2);if(hi>lo)solidWall(x,(lo+hi)/2,.5,hi-lo,h,h/2,m)};
+ const doorX=(z,x1,x2,h=3.2)=>{box(x1,h/2,z,.18,h,.72,white);box(x2,h/2,z,.18,h,.72,white);box((x1+x2)/2,h+.07,z,x2-x1+.2,.14,.72,white)};
+ const doorZ=(x,z1,z2,h=3.2)=>{box(x,h/2,z1,.72,h,.18,white);box(x,h/2,z2,.72,h,.18,white);box(x,h+.07,(z1+z2)/2,.72,.14,z2-z1+.2,white)};
+ const sign=(x,y,z,label,w=4,rot=0)=>{const c=document.createElement("canvas");c.width=640;c.height=160;const q=c.getContext("2d");q.fillStyle="#24394c";q.fillRect(0,0,640,160);q.strokeStyle="#c5d7e3";q.lineWidth=7;q.strokeRect(8,8,624,144);q.fillStyle="#f5f8fa";q.font="bold 64px sans-serif";q.textAlign="center";q.textBaseline="middle";q.fillText(label,320,82);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;const p=new THREE.Mesh(new THREE.PlaneGeometry(w,.9),new THREE.MeshBasicMaterial({map:t}));p.position.set(x,y,z);p.rotation.y=rot;scene.add(p)};
+ const light=(x,y,z,power=1.1,range=18)=>{const l=new THREE.PointLight(0xffe8c8,power,range,1.6);l.position.set(x,y,z);scene.add(l)};
+ const floor=(x,z,w,d,m=tile)=>box(x,.12,z,w,.24,d,m);
+ const room=(x1,x2,z1,z2,label,doorSide="south",doorAt=(x1+x2)/2)=>{
+  floor((x1+x2)/2,(z1+z2)/2,x2-x1,z2-z1,tile);
+  wallX(x1,z1,z2,4.2);wallX(x2,z1,z2,4.2);
+  if(doorSide==="south"){wallZ(z2,x1,doorAt-1,4.2);wallZ(z2,doorAt+1,x2,4.2);doorX(z2,doorAt-1,doorAt+1,3.1)}
+  else {wallZ(z1,x1,doorAt-1,4.2);wallZ(z1,doorAt+1,x2,4.2);doorX(z1,doorAt-1,doorAt+1,3.1)}
+  sign((x1+x2)/2,3.05,doorSide==="south"?z2-.7:z1+.7,label,Math.min(x2-x1-1,5.5));
+ };
+ // 駐車場・車寄せ。正面入口の手前側（南）にまとめる
+ streetPlane(62,25,0,-48,0x4d5962,.02);
+ for(let side of [-1,1])for(let i=0;i<6;i++){const x=side*(8+i*3.0);streetPlane(.12,8,x,-48,0xe4e8e9,.035)}
+ streetPlane(48,.14,0,-43.8,0xe4e8e9,.035);streetPlane(48,.14,0,-52.2,0xe4e8e9,.035);
+ for(const [x,z,c] of [[-23,-48,0x687c8d],[-15,-48,0x8d8e83],[15,-48,0x6e8290],[23,-48,0x9a8c7c]]){
+  addCollider(x,z,1.05,2);box(x,.65,z,1.95,.7,3.9,mat(c));box(x,1.12,z-.12,1.5,.42,2.05,glass);
+  for(const dx of [-.88,.88])for(const dz of [-1.15,1.15]){const t=new THREE.Mesh(new THREE.CylinderGeometry(.28,.28,.16,12),mat(0x20262b));t.rotation.z=Math.PI/2;t.position.set(x+dx,.42,z+dz);scene.add(t)}
  }
- // 駐車場に停めた車。低い車体・窓・タイヤでスケール感を出す
- function parkedCar(x,z,color){
-  const body=mat(color,.48),tire=mat(0x20262b),windows=new THREE.MeshStandardMaterial({color:0x8eacbd,roughness:.22,metalness:.25});
-  addCollider(x,z,1.1,2.05);box(x,.72,z,2.05,.72,4.1,body);box(x,1.23,z-.15,1.62,.55,2.15,windows);
-  for(const dx of [-.92,.92])for(const dz of [-1.25,1.25]){const w=new THREE.Mesh(new THREE.CylinderGeometry(.32,.32,.18,12),tire);w.rotation.z=Math.PI/2;w.position.set(x+dx,.48,z+dz);scene.add(w)}
- }
- parkedCar(-22,-46,0x687c8d);parkedCar(-14,-46,0x8d8e83);parkedCar(14,-46,0x6e8290);parkedCar(22,-46,0x9a8c7c);
- // 正面アプローチ、車寄せ、庇、車椅子対応の緩やかなスロープ
- box(0,.08,-62,15,.16,7,mat(0x929da4));
- box(0,7.6,-60.8,25,.55,6.2,dark);
- for(const x of [-11,-7,7,11])box(x,3.8,-60.8,.28,7.6,.28,stone);
- for(let i=0;i<6;i++)box(0,.13+i*.025,-58.8+i*.48,7,.24,1.0,tile);
- // 建物本体の床と連続した外周壁
- box(0,.18,-118,56,.36,116,C);
- wallX(-28,-62,-176,16,stone);wallX(28,-62,-135,16,stone);wallX(28,-143,-176,16,stone);
- wallZ(-176,-28,28,16,stone);doorZ(28,-143,-135,4.8);
- // 正面ガラスカーテンウォール。中央の自動ドア開口は左右の固定ガラスで縁取る
- wallZ(-62,-28,-5,12,stone);wallZ(-62,5,28,12,stone);
- for(const x of [-24,-20,-16,-12,-8,8,12,16,20,24])box(x,5.6,-61.7,.12,10.5,.16,clearGlass);
- box(-3.6,2.2,-61.7,.18,4.4,.2,brass);box(3.6,2.2,-61.7,.18,4.4,.2,brass);
- box(-1.65,2.15,-61.8,.12,4.3,.18,clearGlass);box(1.65,2.15,-61.8,.12,4.3,.18,clearGlass);
- // エントランスホール：天井高のある大きな吹き抜け。受付・案内・待合を明確に配置
- box(0,.12,-73.2,55,.24,22,tile);
- box(0,12.3,-73.2,55,.45,22,dark);
- for(const x of [-24,-15,15,24]){box(x,5.7,-73.2,.32,11.4,.32,white);box(x,11.6,-73.2,3,.25,4,stone)}
- // 受付カウンター（来館者入口から見える位置）
- box(-10,1.05,-69.5,8,.95,1.55,wood);box(-10,1.58,-69.5,8,.16,1.7,white);addCollider(-10,-69.5,4.1,.9);
- box(-10,2.25,-68.65,7,.12,.12,brass);
- sign(-10,3.1,-68.55,"総合案内",5);
- // チケット・催事掲示・ロッカー・ベンチ
- box(10,1.25,-69.5,7,1.25,1.15,stone);addCollider(10,-69.5,3.6,.7);sign(10,2.5,-68.85,"催事案内",4.5);
- for(let i=0;i<8;i++){box(-25+i*1.05,1.1,-64.5,.55,1.9,.95,mat(0x607889));}
- for(const x of [-10,10]){box(x<0?-13:13,.52,-76,4,.18,1.1,wood);box(x<0?-13:13,.95,-76.38,4,.72,.16,wood);addCollider(x<0?-13:13,-76,2.1,.65)}
- // 吹き抜け照明と天井の連続ライン
- for(const x of [-18,-9,0,9,18]){strip(x,11.7,-73.2,.12,15);light(x,10.7,-73.2,1.3,24)}
- sign(0,7.3,-62.5,"文化センター",10);
- // 2階ホワイエへ上がる左右階段。段差はプレイヤーの床高にも反映
- const stairMat=mat(0xc4cbd0,.78),rail=mat(0x536b7d,.55);
- for(const side of [-1,1]){
-  const sx=side*17;
-  for(let i=0;i<12;i++){const z=-66.5-i*.92,y=.14+i*.285;box(sx,y,z,4.2,.28,.92,stairMat)}
-  box(sx-2.2,2.0,-72, .18,4.1,12,rail);box(sx+2.2,2.0,-72,.18,4.1,12,rail);
-  box(sx,3.55,-78.3,5,.28,3.5,tile);
-  for(const dx of [-2.3,2.3])box(sx+dx,4.1,-78.3,.12,1.2,3.5,rail);
-  stairZones.push({x1:sx-2.1,x2:sx+2.1,z1:-78,z2:-66,axis:"z",start:-66,end:-78,height:3.3});
- }
- // 2階の回廊・吹き抜け手すり。左右階段をつなぐ回廊として歩ける
- box(0,3.45,-80.2,39,.3,4.4,tile);
- box(0,4.45,-82.25,39,.12,.12,rail);
- box(-19.4,4.05,-80.2,.12,1.2,4.4,rail);box(19.4,4.05,-80.2,.12,1.2,4.4,rail);
- stairZones.push({x1:-19.5,x2:19.5,z1:-82.4,z2:-78,flat:3.3});
- // ホワイエから各ホールへ向かう分岐廊下。壁は扉位置だけを開ける
- box(1.5,.12,-118,7.5,.24,74,tile);
- // 中央連絡廊下の両側壁は、各ホールの出入口と舞台裏接続部を除いて連続させる。
- // 大ホール入口（北側壁に幅5mの明確な開口）
- wallZ(-84,-28,-19,9,stone);wallZ(-84,-14,-2,9,stone);doorX(-84,-19,-14,3.8);
- // 中ホール入口（幅6m）
- wallZ(-84,5,11,8,stone);wallZ(-84,18,28,8,stone);doorX(-84,11,18,3.5);
- // 大ホール：客席・舞台・舞台袖を含む広い矩形。実ホールの客席/舞台比を参考
- box(-15.125,.16,-114.5,25.75,.32,61,carpet);
- wallX(-2,-84,-112,14,stone);wallX(-2,-116,-145,14,stone);doorZ(-2,-116,-112,3.4);
- // ホール後方の調光室・映写室。客席の後ろ上部に窓を設ける
- box(-15,4.9,-87.7,12,4.0,.22,dark);box(-15,5.0,-87.5,8,2.1,.12,glass);
- sign(-15,6.3,-87.2,"調光室",4);
- // 吸音壁、木製縦リブ、側面ブラケットライト
- for(const side of [-1,1])for(let z=-93;z>=-128;z-=4){
-  const x=side<0?-26.65:-2.35;
-  box(x,6.4,z,.16,8.4,2.6,acoustic);
-  box(x+side*.12,3.2,z,.22,.12,2.1,brass);
-  light(x-side*.55,7.4,z,.55,9);
- }
- // 客席：InstancedMeshで一括描画。背もたれは客席後方（+Z）、座面は舞台側（-Z）。
- const seatBaseMat=mat(0x4b5965),seatFrameMat=mat(0x673c45);
- const seatBaseMesh=new THREE.InstancedMesh(new THREE.BoxGeometry(.82,.2,1.08),seatBaseMat,360);
- const seatBackMesh=new THREE.InstancedMesh(new THREE.BoxGeometry(.76,1.0,.18),seatFrameMat,360);
- const seatCushionMesh=new THREE.InstancedMesh(new THREE.BoxGeometry(.76,.18,.62),seatFrameMat,360);
- const seatDummy=new THREE.Object3D();let seatIndex=0;
- for(let row=0;row<18;row++){
-  const z=-93-row*1.8,y=.22+row*.08;
-  for(const block of [-1,1]){
-   const startX=block<0?-26:-13.5;
-   for(let col=0;col<10;col++){
-    const x=startX+col*.85;
-    seatDummy.position.set(x,y,z);seatDummy.rotation.set(0,0,0);seatDummy.scale.set(1,1,1);seatDummy.updateMatrix();seatBaseMesh.setMatrixAt(seatIndex,seatDummy.matrix);
-    seatDummy.position.set(x,y+.58,z+.28);seatDummy.updateMatrix();seatBackMesh.setMatrixAt(seatIndex,seatDummy.matrix);
-    seatDummy.position.set(x,y+.23,z-.24);seatDummy.updateMatrix();seatCushionMesh.setMatrixAt(seatIndex,seatDummy.matrix);
-    addCollider(x,z,.37,.42);seatIndex++;
-   }
-  }
- }
- seatBaseMesh.instanceMatrix.needsUpdate=true;seatBackMesh.instanceMatrix.needsUpdate=true;seatCushionMesh.instanceMatrix.needsUpdate=true;
- scene.add(seatBaseMesh,seatBackMesh,seatCushionMesh);
- // 左右通路・横通路の床表示
- box(-15,.14,-91.2,23,.28,2.4,mat(0x596571));
- box(-15,.14,-121.8,23,.28,2.1,mat(0x596571));
- // ステージ：幅約18m、奥行約13m。舞台床・プロセニアム・幕・反射板
- box(-14.5,.88,-137.5,18,1.76,13,stageWood);
- // ステージ階段と段差の歩行高さ
- for(let i=0;i<4;i++){box(-14.5,.14+i*.23,-130.2-i*.52,5,.28, .54,stageWood)}
- stairZones.push({x1:-23.5,x2:-5.5,z1:-132.5,z2:-130,height:.92,axis:"z",start:-130,end:-132.5});
- stairZones.push({x1:-23.5,x2:-5.5,z1:-144,z2:-132.5,flat:.92});
- // プロセニアムの柱・梁（舞台正面に幕は設置しない）
- box(-24,7.1,-131,.65,12,.8,wood);box(-5,7.1,-131,.65,12,.8,wood);box(-14.5,13,-131,19.5,.7,1,wood);
- box(-14.5,1.9,-130.7,17.2,.18,.24,brass);
- // 舞台上の音響反射板（後方・側方・天井）
- const reflector=new THREE.MeshStandardMaterial({color:0xe2e5e3,roughness:.52,metalness:.08});
- box(-14.5,7.2,-144.1,17,9,.28,reflector);
- for(const side of [-1,1]){const p=box(-14.5+side*9.3,6.8,-138.2,.28,8.2,10,reflector);p.rotation.y=side*.1}
- for(let i=0;i<4;i++){const p=box(-21+i*4.35,12.3,-137.8,4.2,.25,8,reflector);p.rotation.x=-.06}
- // 舞台袖：左右に独立した待機スペース。モニター、椅子、出入り口を配置
- for(const side of [-1,1]){
-  const x=side<0?-25.25:-4.5;
-  box(x,.14,-138,side<0?5.5:4.5,.28,14,mat(0x303a43));
-  box(x,2.2,-133,3.8,.14,.6,wood);box(x,2.8,-133,3.8,1.1,.12,dark);
-  box(x,1.1,-142,3.2,.85,.8,wood);addCollider(x,-142,1.7,.45);
-  sign(x,3.5,-131.1,side<0?"上手袖・待機":"下手袖・待機",3.8);
- }
- // 舞台袖と舞台をつなぐ実際の開口。仕切り壁は開口の前後だけに設置
- wallX(-22.2,-132,-135.5,8,stone);wallX(-22.2,-140.5,-145,8,stone);
- wallX(-6.8,-132,-135.5,8,stone);wallX(-6.8,-140.5,-145,8,stone);
- doorZ(-22.2,-135.5,-140.5,3.4);doorZ(-6.8,-135.5,-140.5,3.4);
- // 舞台裏の横断廊下。袖の待機場所から左右どちらにも行ける幅広い通路
- box(-14.5,.14,-149,25,.28,8.4,mat(0x59636c));
- wallZ(-145,-27,-25,8,stone);wallZ(-145,-22,-7,8,stone);wallZ(-145,-4,-2,8,stone);wallZ(-145,5,14,8,stone);wallZ(-145,18,28,8,stone);doorX(-145,14,18,3.5);
- doorX(-145,-25,-22,3.5);doorX(-145,-7,-4,3.5);
- wallZ(-153,-18,-17.5,8,stone);wallZ(-153,-9,-8.5,8,stone);wallX(-17.75,-153,-175.5,3.8,stone);wallX(-8.75,-153,-175.5,3.8,stone);
- // 舞台裏通路の誘導灯・機材棚
- for(const x of [-24,-17,-10,-3,4,11,18,25]){box(x,2.5,-149.2,.16,4.8,.16,stone);box(x,4.9,-149.2,1.1,.12,.35,mat(0xffd88c))}
- sign(-14.5,3.4,-145.6,"舞台裏連絡廊下",7);
- // 楽屋群：廊下に面した複数室。扉幅を確保し、室内家具は壁際に寄せる
- const rooms=[
-  {x1:-27.5,x2:-18,z1:-153,z2:-175.5,name:"大楽屋",color:0x80654f},
-  {x1:-17.5,x2:-9,z1:-153,z2:-175.5,name:"第2楽屋",color:0x80654f},
-  {x1:-8.5,x2:-2.5,z1:-153,z2:-175.5,name:"個室楽屋",color:0x80654f}
- ];
- for(let i=0;i<rooms.length;i++){
-  const r=rooms[i],cx=(r.x1+r.x2)/2,cz=(r.z1+r.z2)/2,w=r.x2-r.x1;
-  box(cx,.14,cz,w,.28,22.5,tile);
-  wallX(r.x1,r.z1,r.z2,3.8,stone);wallX(r.x2,r.z1,r.z2,3.8,stone);
-  wallZ(r.z2,r.x1,r.x2,3.8,stone);
-  const doorCenter=cx,doorHalf=i===0?1.15:.95;
-  wallZ(-153,r.x1,doorCenter-doorHalf,3.8,stone);wallZ(-153,doorCenter+doorHalf,r.x2,3.8,stone);doorX(-153,doorCenter-doorHalf,doorCenter+doorHalf,3.0);
-  // 化粧鏡とカウンターを背面側に並べ、中央に椅子と荷物置き
-  box(cx,1.05,-171,w-1.2,.9,.72,wood);box(cx,2.45,-170.55,w-1.4,1.8,.14,glass);
-  for(let j=0;j<Math.max(2,Math.floor(w/2.3));j++){
-   const x=r.x1+1.5+j*2.1;
-   box(x,.48,-168,.62,.85,.62,mat(0x48545d));box(x,1.9,-171.4,.06,2.1,.06,brass);
-  }
-  box(cx,.6,-158,w*.65,.18,1.2,wood);addCollider(cx,-158,w*.34,.65);
-  sign(cx,3.1,-153.4,r.name,Math.min(w*.65,5.5));
-  light(cx,3.2,-163,1.1,18);
- }
- // 楽屋前の連絡廊下から中ホール側へつながるサービス廊下
- box(16.625,.14,-138.5,22.75,.28,13,mat(0x59636c));box(16.625,.14,-138.5,22.75,.28,13,mat(0x59636c));box(16.625,.14,-149,22.75,.28,8.4,mat(0x59636c));
- wallX(5.5,-132,-145,8,stone);wallX(5.5,-153,-176,8,stone);
- // 中ホール：客席約300席規模を想定した小ぶりな空間。舞台・客席・袖を分離
- box(16.5,.16,-109,22.5,.32,50,carpet);
- wallX(5.5,-84,-112,10,stone);wallX(5.5,-116,-132,10,stone);doorZ(5.5,-116,-112,3.2);
- wallZ(-132,5.5,11,10,stone);wallZ(-132,21,28,10,stone);doorX(-132,11,21,3.4);
- 
- for(let row=0;row<12;row++)for(const side of [-1,1])for(let col=0;col<5;col++){
-  const x=side<0?8.2+col*1.35:18.1+col*1.35,z=-91-row*2.15,y=.22+row*.065;
-  box(x,y,z,1.12,.18,.92,mat(0x596b7b));box(x,y+.48,z-.15,1.05,.86,.16,seat);box(x,y+.2,z+.2,1.05,.16,.5,seat);addCollider(x,z,.5,.34);
- }
- box(16,.88,-126,14,1.76,6,stageWood);
- for(let i=0;i<3;i++)box(16,.14+i*.25,-121.2-i*.55,4,.28,.55,stageWood);
- stairZones.push({x1:9,x2:23,z1:-123,z2:-121,axis:"z",start:-121,end:-123,height:.85});
- stairZones.push({x1:9,x2:23,z1:-129,z2:-123,flat:.85});
- box(8.7,4.4,-124,.25,8.8,7,reflector);box(23.3,4.4,-124,.25,8.8,7,reflector);
- box(16,8.9,-123,15,.3,7,reflector);
- sign(16,5.2,-84.8,"中ホール",6);
- // 中ホール舞台袖と小道具搬入スペース
- box(7.8,.14,-126,3.8,.28,9,mat(0x303a43));box(24.2,.14,-126,3.8,.28,9,mat(0x303a43));
- wallX(9.8,-121,-124,7,stone);wallX(9.8,-129,-131,7,stone);doorZ(9.8,-129,-124,3.2);
- wallX(22.2,-121,-124,7,stone);wallX(22.2,-129,-131,7,stone);doorZ(22.2,-129,-124,3.2);
- // 中ホール舞台裏からサービス廊下へ出る扉
- wallZ(-136,5.5,14,7,stone);wallZ(-136,18,28,7,stone);doorX(-136,14,18,3.2);
- // サービス諸室：中ホール楽屋、リハーサル室、倉庫、搬入口
- box(16.75,.14,-164.5,22.5,.28,23,tile);
- wallZ(-153,5.5,11,3.8,stone);wallZ(-153,14.5,20,3.8,stone);wallZ(-153,24,28,3.8,stone);doorX(-153,11,14.5,3);doorX(-153,20,24,3);
- wallX(5.5,-153,-176,3.8,stone);
- wallX(15,-153,-176,3.8,stone);
- wallZ(-163,5.5,8,3.8,stone);wallZ(-163,12,15,3.8,stone);doorX(-163,8,12,3);wallZ(-163,15,20,3.8,stone);wallZ(-163,24,28,3.8,stone);doorX(-163,20,24,3);
- box(10.2,1,-158,7,.9,1.2,wood);addCollider(10.2,-158,3.6,.65);
- box(20.5,1,-158,8,.9,1.2,wood);addCollider(20.5,-158,4.1,.65);
- sign(10.2,3,-153.4,"中ホール楽屋",5);
- sign(20.5,3,-153.4,"備品・倉庫",4.5);
- // リハーサル室は広い平土間、壁面鏡とピアノ
- box(10.2,.14,-169.5,8.8,.28,12,tile);
- box(10.2,2.2,-175.4,7.4,3.8,.12,glass);
- box(12.3,.65,-167,2.4,1.1,1.1,dark);box(12.3,1.25,-167,2.3,.14,1.1,mat(0x20252a));
- sign(10.2,3.2,-162.5,"リハーサル室",5);
- // 搬入口・荷捌きスペース（車路から舞台裏へ一直線）
- box(27.2,.12,-140,2,.24,17,mat(0x7d878e));
- box(28.05,5.0,-139,.3,.3,7.5,stone);
- sign(27.5,3.4,-139,"搬入口",3.4,-Math.PI/2);
- // ホワイエ左右にトイレを配置。入口は正面向きで、階段と中央通路を塞がない
- for(const side of [-1,1]){
-  const x=side*23.5;
-  box(x,.14,-78.5,8,.28,9,tile);
-  wallX(x-4,-74,-83,3.8,stone);wallX(x+4,-74,-83,3.8,stone);wallZ(-83,x-4,x+4,3.8,stone);
-  wallZ(-74,x-4,x-1.1,3.8,stone);wallZ(-74,x+1.1,x+4,3.8,stone);doorX(-74,x-1.1,x+1.1,3);
-  box(x-1.5,.55,-80,1.1,.8,.7,white);box(x+1.5,.55,-80,1.1,.8,.7,white);
-  sign(x,3,-74.4,"トイレ",3.2);
- }
- // エレベーターはホワイエ東寄り。入口を中央通路側へ向ける
- box(7.5,.14,-77,3.6,.28,6,tile);
- wallX(5.7,-74,-76,8,stone);wallX(5.7,-78,-80,8,stone);wallX(9.3,-74,-80,8,stone);
- wallZ(-74,5.7,9.3,8,stone);wallZ(-80,5.7,9.3,8,stone);doorZ(5.7,-78,-76,3.2);
- box(7.5,2.2,-79.65,2.5,4.2,.12,glass);sign(7.5,3.6,-73.5,"エレベーター",4.2);
- // 壁面の連続照明と避難誘導灯
- for(const z of [-90,-104,-118,-132,-146,-160]){box(-27.35,2.4,z,.12,.2,1.2,mat(0xffe5ad));box(27.35,2.4,z,.12,.2,1.2,mat(0xffe5ad))}
- for(const x of [-25,-15,-5,5,15,25]){strip(x,9.2,-110,.12,25);light(x,8.5,-110,.75,20)}
- // 大ホール天井は高く、客席上部に吸音バッフルを並べる
- box(-14.5,14.2,-114.5,25,.4,61,dark);
- for(let i=0;i<7;i++){const p=box(-25+i*3.5,13.3,-114,.28,.3,50,reflector);p.rotation.z=.12}
- // 中ホール天井と照明
- box(16.5,10.2,-109,22.5,.35,50,dark);
- for(let i=0;i<5;i++){box(8+i*4,9.6,-109,.18,.12,38,reflector);light(8+i*4,8.8,-109,.65,17)}
- // 外観：水平庇、石材基壇、ガラスロビー、縦フィン、メインサイン
- box(0,.42,-118,57,.45,117,stone);
- box(0,15.6,-118,57,.55,117,dark);
- box(0,16.1,-118,35,.22,86,mat(0x8798a4));
- for(const x of [-26,-23,-20,20,23,26])box(x,6.1,-61.55,.22,12.2,.35,white);
- for(const x of [-27,27])for(let z=-70;z>=-170;z-=8)box(x,6,z,.45,11,.65,white);
- sign(0,10.4,-61.35,"言葉町文化芸術センター",14);
- // 正面の植栽帯・ベンチ・車椅子用スロープ手すり
- for(const x of [-25,-18,18,25]){
-  box(x,.38,-58,3.2,.76,1.8,mat(0x687d70));
-  const shrub=new THREE.Mesh(new THREE.SphereGeometry(.85,10,7),mat(0x496c5b));shrub.position.set(x,.95,-58);scene.add(shrub);
- }
- for(const x of [-5,5])box(x,.55,-57,.16,1.1,5,rail);
- // 外周の衝突は実壁だけ。扉・廊下・階段の開口をふさがない
- streetPlane(8,14,33,-139,0x7d878e,.018);
- // 案内表示
- sign(-15,3.5,-85.2,"大ホール",5.5);
- sign(0,3.2,-82.5,"ホワイエ",4.5);
- sign(1.5,3.1,-113,"館内連絡廊下",5.5);
+ streetPlane(48,8,0,-59,0x9ca7ad,.018);
+ // 建物外周と床：床は各ゾーンを重ねず接続し、外周壁は一続きにする
+ floor(0,-118,56,116,C);
+ wallX(-28,-62,-176,15);wallX(28,-62,-176,15);wallZ(-176,-28,28,15);
+ // 南正面ガラス玄関。入口中央を4.8m開ける
+ wallZ(-62,-28,-2.6,11);wallZ(-62,2.6,28,11);
+ for(const x of [-25,-21,-17,-13,-9,-5,5,9,13,17,21,25])box(x,5.2,-61.72,.12,10,.16,glass);
+ box(-2.45,2.0,-61.7,.14,4,.2,brass);box(2.45,2.0,-61.7,.14,4,.2,brass);
+ // エントランスホール（正面下部全幅）。受付・チケット・クローク
+ floor(0,-76,55,28,tile);
+ box(0,12,-76,55,.35,28,dark);
+ for(const x of [-24,-15,15,24]){box(x,5.3,-76,.3,10.6,.3,white);light(x,10.2,-76,.9,20)}
+ box(-16,1.05,-66.8,6.5,.9,1.3,wood);addCollider(-16,-66.8,3.3,.8);sign(-16,2.6,-66.1,"チケット窓口",5);
+ box(15,1.05,-66.8,7,.9,1.3,wood);addCollider(15,-66.8,3.6,.8);sign(15,2.6,-66.1,"総合案内",5);
+ box(-8,1,-66.8,6,.85,1.1,stone);addCollider(-8,-66.8,3,.7);sign(-8,2.4,-66.1,"クローク",4);
+ for(let x=-20;x<=20;x+=10){box(x,10.8,-76,.12,.08,20,brass);light(x,10.2,-76,1,22)}
+ sign(0,6.2,-62.6,"文化センター エントランス",10);
+ // ロビー左右のトイレ、EV、関係者室
+ room(-27,-19,-65,-82,"男子トイレ","south",-23);
+ room(-18,-10,-65,-82,"女子トイレ","south",-14);
+ room(10,18,-65,-82,"男子トイレ","south",14);
+ room(19,27,-65,-82,"女子トイレ","south",23);
+ room(19,27,-83,-94,"関係者控室","south",23);
+ box(7,1.7,-76,4,3.4,5,tile);wallX(5,-73,-79,4);wallX(9,-73,-79,4);wallZ(-73,5,9,4);wallZ(-79,5,9,4);doorZ(5,-77,-75,3);sign(7,3.1,-72.6,"EV",2.5);
+ // ロビーからホール・各室へ続く横断廊下。南北の動線を連続させる
+ floor(0,-91,55,8,tile);
+ // 左側：多目的ホール、リハーサル室（大・中）、楽屋1〜3、楽器庫
+ room(-27,-14,-91,-113,"多目的ホール（練習・発表用）","south",-20);
+ room(-27,-14,-114,-134,"リハーサル室（大）","north",-20);
+ room(-27,-14,-135,-151,"リハーサル室（中）","north",-20);
+ for(let i=0;i<3;i++){const z1=-93-i*13,z2=z1-10;room(-13,-6,z1,z2,"楽屋"+(i+1),"south",-9.5)}
+ room(-27,-20,-153,-164,"楽器庫","south",-23.5);
+ room(-19,-12,-153,-164,"音響室","south",-15.5);
+ room(-11,-5,-153,-164,"照明室","south",-8);
+ // 左側リハーサル室のピアノ・鏡・備品
+ for(const [x,z] of [[-22,-106],[-22,-127],[-22,-143]]){box(x,.62,z,2.1,1.1,1.1,dark);box(x,1.22,z,2,.12,1,mat(0x20252a))}
+ for(const z of [-120,-140])box(-14.4,1.8,z,.12,3.3,10,glass);
+ // 中央：大ホール。客席エリアと舞台を独立させ、客席は舞台方向（北）を向く
+ floor(-1,-120,26,54,carpet);
+ wallX(-14,-94,-149,12);wallX(12,-94,-149,12);
+ wallZ(-94,-14,-4,10);wallZ(-94,2,12,10);doorX(-94,-4,2,4);
+ wallZ(-149,-14,-11,10);wallZ(-149,9,12,10);doorX(-149,-11,9,4);
+ // 大ホール舞台床と舞台袖。カーテン・緞帳は設置しない
+ floor(-1,-143,20,10,stageWood);box(-1,.95,-143,20,1.9,10,stageWood);
+ for(let i=0;i<4;i++)box(-1,.14+i*.22,-136.8-i*.48,5,.28,.5,stageWood);
+ stairZones.push({x1:-11,x2:9,z1:-139,z2:-136,axis:"z",start:-136,end:-139,height:.9},{x1:-11,x2:9,z1:-148,z2:-139,flat:.9});
+ // 舞台袖左右、袖から舞台裏・楽屋廊下へ通り抜ける
+ floor(-17,-143,6,12,mat(0x303a43));floor(15,-143,6,12,mat(0x303a43));
+ room(-20,-14,-137,-151,"上手袖・待機","north",-17);
+ room(12,18,-137,-151,"下手袖・待機","north",15);
+ // 客席：20列×左右各12席＝480席相当をインスタンス描画
+ const baseMat=mat(0x4b5965),dummy=new THREE.Object3D(),count=20*24;
+ const base=new THREE.InstancedMesh(new THREE.BoxGeometry(.72,.18,.88),baseMat,count);
+ const backs=new THREE.InstancedMesh(new THREE.BoxGeometry(.68,.86,.16),seatMat,count);
+ const pads=new THREE.InstancedMesh(new THREE.BoxGeometry(.68,.15,.48),seatMat,count);
+ let n=0;
+ for(let row=0;row<20;row++){const z=-99-row*1.65,y=.22+row*.045;for(const side of [-1,1])for(let col=0;col<12;col++){
+  const x=side<0?-12.4+col*.82:2.4+col*.82;
+  dummy.position.set(x,y,z);dummy.rotation.set(0,0,0);dummy.scale.set(1,1,1);dummy.updateMatrix();base.setMatrixAt(n,dummy.matrix);
+  dummy.position.set(x,y+.5,z+.24);dummy.updateMatrix();backs.setMatrixAt(n,dummy.matrix);
+  dummy.position.set(x,y+.2,z-.2);dummy.updateMatrix();pads.setMatrixAt(n,dummy.matrix);
+  addCollider(x,z,.32,.36);n++;
+ }}
+ base.instanceMatrix.needsUpdate=true;backs.instanceMatrix.needsUpdate=true;pads.instanceMatrix.needsUpdate=true;scene.add(base,backs,pads);
+ // 大ホール後方の調光室・吸音パネル・天井反射板
+ room(-10,8,-87,-93,"調光室","south",-1);
+ for(const side of [-1,1])for(let z=-101;z>=-134;z-=4){const x=side<0?-13.5:11.5;box(x,5.2,z,.16,7.5,2.2,acoustic)}
+ box(-1,12,-120,25,.35,54,dark);for(let i=0;i<6;i++){box(-12+i*4.4,11.3,-120,.22,.25,45,acoustic);light(-12+i*4.4,10.8,-120,.6,18)}
+ // 大ホール舞台後方のバックヤードと横断通路
+ floor(0,-156,55,8,tile);
+ wallZ(-151,-28,-20,8);wallZ(-151,-14,14,8);wallZ(-151,20,28,8);
+ doorX(-151,-20,-14,3.4);doorX(-151,14,20,3.4);
+ // 舞台背面のバックヤード、道具庫（北側）
+ floor(0,-169,55,18,tile);
+ room(-27,-10,-160,-176,"バックヤード","south",-18.5);
+ room(10,20,-160,-176,"大道具庫","south",15);
+ room(20,27,-160,-176,"小道具庫","south",23.5);
+ // 右側：中ホール（舞台北側・客席南側）
+ floor(20,-121,14,48,carpet);
+ wallX(12,-96,-145,10);wallX(28,-96,-145,10);
+ wallZ(-96,12,28,9);wallZ(-145,12,15,9);wallZ(-145,25,28,9);doorX(-145,15,25,3.5);
+ floor(20,-101,12,8,stageWood);box(20,.85,-101,12,1.7,8,stageWood);
+ for(let i=0;i<3;i++)box(20,.14+i*.22,-96.5-i*.48,4,.28,.5,stageWood);
+ stairZones.push({x1:14,x2:26,z1:-99,z2:-96,axis:"z",start:-96,end:-99,height:.8},{x1:14,x2:26,z1:-109,z2:-99,flat:.8});
+ // 中ホール客席は南向きではなく北側舞台を見る向き（背もたれは南側）
+ const smallCount=12*12,smallBase=new THREE.InstancedMesh(new THREE.BoxGeometry(.72,.18,.82),baseMat,smallCount),smallBack=new THREE.InstancedMesh(new THREE.BoxGeometry(.68,.82,.16),seatMat,smallCount),smallPad=new THREE.InstancedMesh(new THREE.BoxGeometry(.68,.15,.46),seatMat,smallCount);
+ let si=0;for(let row=0;row<12;row++)for(let col=0;col<12;col++){const x=13.2+col*1.22,z=-111-row*2.25,y=.2+row*.045;dummy.position.set(x,y,z);dummy.updateMatrix();smallBase.setMatrixAt(si,dummy.matrix);dummy.position.set(x,y+.46,z+.22);dummy.updateMatrix();smallBack.setMatrixAt(si,dummy.matrix);dummy.position.set(x,y+.18,z-.18);dummy.updateMatrix();smallPad.setMatrixAt(si,dummy.matrix);addCollider(x,z,.32,.34);si++}
+ smallBase.instanceMatrix.needsUpdate=true;smallBack.instanceMatrix.needsUpdate=true;smallPad.instanceMatrix.needsUpdate=true;scene.add(smallBase,smallBack,smallPad);
+ box(20,9.2,-121,14,.35,48,dark);for(let i=0;i<4;i++){box(14+i*4,-0+8.6,-121,.18,.18,40,acoustic);light(14+i*4,8.1,-121,.5,16)}
+ // 右側の楽屋4〜6、シャワー・更衣室・関係者控室
+ room(20,27,-94,-104,"楽屋4","south",23.5);
+ room(20,27,-105,-115,"楽屋5","south",23.5);
+ room(20,27,-116,-127,"楽屋6","south",23.5);
+ room(20,27,-128,-137,"シャワー室","south",23.5);
+ room(20,27,-138,-147,"更衣室","south",23.5);
+ // 中ホール舞台袖と楽屋群の連絡扉
+ wallX(18.5,-98,-105,7);wallX(18.5,-110,-117,7);wallX(18.5,-122,-129,7);
+ // 搬入口は北側バックヤードに直結
+ box(27.6,3,-169,.3,6,8,stone);box(27.2,.12,-169,2,.24,12,mat(0x7d878e));sign(25,3.6,-160.8,"搬入口",3.5,-Math.PI/2);
+ // 連絡廊下の床・誘導灯をつなげる
+ floor(0,-91,55,8,tile);floor(0,-156,55,8,tile);
+ for(const x of [-25,-15,-5,5,15,25]){box(x,2.7,-91,.12,.18,1.2,brass);box(x,2.7,-156,.12,.18,1.2,brass)}
+ for(const z of [-99,-112,-125,-138,-151,-164]){light(-27,3,z,.45,12);light(27,3,z,.45,12)}
+ // 正面庇・ガラス壁・外観サイン
+ box(0,15.2,-118,57,.45,117,dark);box(0,15.7,-118,36,.2,88,mat(0x8798a4));
+ box(0,6.1,-61.55,55,.3,.4,white);sign(0,10.4,-61.3,"言葉町文化芸術センター",14);
+ for(const x of [-25,-18,18,25]){const shrub=new THREE.Mesh(new THREE.SphereGeometry(.8,10,7),mat(0x496c5b));shrub.position.set(x,.8,-58);scene.add(shrub)}
+ sign(-20,3.4,-92,"多目的ホール",5);sign(-1,3.6,-95,"大ホール",5.5);sign(20,3.5,-97,"中ホール",5.5);
 }
+
 cultureCenter();
 // 新しい郊外エリア：住宅街・文化地区・展望エリア
 building(-37,-105,10,11,8,0x9aa7ad,"郵便局");building(37,-105,12,11,10,0x8d9daa,"消防署");
