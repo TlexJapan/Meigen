@@ -165,8 +165,8 @@ function cultureCenter(){
  solidWall(-5.5,-69.5,5,.45);solidWall(5.5,-69.5,5,.45);
  // 大ホール床と側壁
  box(0,.12,-82,30,.24,24,mat(0x343f4c));
- solidWall(-15.2,-82,.35,25,8.2,4.1,mat(0x657789));
- solidWall(15.2,-82,.35,25,8.2,4.1,mat(0x657789));
+ solidWall(-15.2,-73.4,.35,7.8,8.2,4.1,mat(0x657789));solidWall(-15.2,-87.1,.35,14.8,8.2,4.1,mat(0x657789));
+ solidWall(15.2,-73.4,.35,7.8,8.2,4.1,mat(0x657789));solidWall(15.2,-87.1,.35,14.8,8.2,4.1,mat(0x657789));
  // 舞台、舞台前縁、音響反射板
  box(0,.75,-91,22,1.5,5.2,mat(0x654f43));addCollider(0,-91,11.1,2.7);
  box(0,1.55,-88.25,22,.18,.22,mat(0xc3a77d));
@@ -215,7 +215,7 @@ box(4.8,1.35,-11,3.2,.12,1.4,mat(0x536b80));for(const x of [3.35,6.25])box(x,.72
 for(let z=-19;z>-55;z-=15)for(const x of [-3.9,3.9]){box(x,.55,z,1.7,1.05,1.3,mat(0x4a685c));box(x,.98,z,1.75,.12,1.35,mat(0xe4edf3),false)}
 for(let z=9;z>-55;z-=18){for(const x of [-6.1,6.1]){box(x,2.6,z,.13,5.2,.13,mat(0x35495d));box(x+.45,5.05,z,.95,.11,.11,mat(0x35495d));const bulb=new THREE.Mesh(new THREE.SphereGeometry(.19,8,6),new THREE.MeshBasicMaterial({color:0xffe5b1}));bulb.position.set(x+.88,4.95,z);scene.add(bulb)}}
 const spots=[
-[0,0,1],[-4,0,-9],[4,0,-18],[-3,0,-27],[3,0,-36],[-4,0,-45],[4,0,-53],[-8,0,-49],[8,0,-43],[0,0,-106],[-4,0,-115],[4,0,-124],[-4,0,-133],[0,0,-142],[4,0,-151],[-4,0,-160],[4,0,-169],[0,0,-178],[-4,0,-187],[4,0,-182]
+[0,0,1],[-4,0,-9],[4,0,-18],[-3,0,-27],[3,0,-36],[-4,0,-45],[4,0,-53],[-1,0,-49],[1,0,-43],[0,0,-106],[-4,0,-115],[4,0,-124],[-4,0,-133],[0,0,-142],[4,0,-151],[-4,0,-160],[4,0,-169],[0,0,-178],[-4,0,-187],[4,0,-182]
 ];
 const crystals=[];const crystalGeo=new THREE.OctahedronGeometry(.48,0);
 quotes.forEach((q,i)=>{const [x,y,z]=spots[i];const group=new THREE.Group();group.position.set(x,1.1,z);const c=new THREE.Mesh(crystalGeo,new THREE.MeshStandardMaterial({color:0xa9ddff,emissive:0x367caf,emissiveIntensity:1.35,metalness:.32,roughness:.22}));c.castShadow=true;group.add(c);const ring=new THREE.Mesh(new THREE.TorusGeometry(.72,.025,6,28),new THREE.MeshBasicMaterial({color:0xc5e8ff,transparent:true,opacity:.72}));ring.rotation.x=Math.PI/2;group.add(ring);const beam=new THREE.Mesh(new THREE.CylinderGeometry(.025,.16,2.4,8,1,true),new THREE.MeshBasicMaterial({color:0x91cfff,transparent:true,opacity:.14,side:THREE.DoubleSide,depthWrite:false}));beam.position.y=1.15;group.add(beam);scene.add(group);crystals.push(group)});
