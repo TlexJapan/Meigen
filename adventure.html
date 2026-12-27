@@ -179,6 +179,7 @@ building(-13,-13,9,9,9,0x8c9ba8,"言葉町駅");building(13,-15,10,10,12,0x9aa6a
 function solidWall(x,z,w,d,h=8.2,y=h/2,material=mat(0xd2d9df)){box(x,y,z,w,h,d,material);addCollider(x,z,w/2+.12,d/2+.12);}
 function cultureCenter(){
  // 添付平面図を基準に再構成。南（手前）を正面入口、北（奥）を搬入口とする。
+ const C=mat(0xc8cdd0,.82);
  const stone=mat(0x697986,.88),white=mat(0xe0e4e5,.82),dark=mat(0x263746,.85);
  const glass=new THREE.MeshStandardMaterial({color:0x9ec8da,roughness:.2,metalness:.15,transparent:true,opacity:.42});
  const wood=mat(0x80634c,.72),stageWood=mat(0x70523d,.72),seatMat=mat(0x673c45,.82);
