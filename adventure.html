@@ -22,8 +22,9 @@
 .look-note{position:absolute;right:18px;bottom:36px;color:#e0efff99;font-size:.68rem;text-align:right;pointer-events:none}
 #inspect{position:absolute;right:20px;bottom:95px;width:76px;height:76px;border-radius:50%;border:1px solid #d7eaff;background:linear-gradient(145deg,#d8eaff,#7ea7cb);color:#10243a;font-weight:900;font-size:.78rem;box-shadow:0 5px 24px #0007;pointer-events:auto}
 #inspect:disabled{opacity:.42}
-#runBtn{position:absolute;right:27px;bottom:190px;min-width:76px;height:48px;border:1px solid #d8eaff;border-radius:15px;background:#172c43eF;color:#eaf5ff;font:inherit;font-size:.78rem;font-weight:850;pointer-events:auto;touch-action:none;box-shadow:0 5px 18px #0006}#runBtn.active{background:#d8eaff;color:#10243a;box-shadow:0 0 20px #b9d9f5aa}
-@media(max-width:600px){#runBtn{right:17px;bottom:171px}}
+#runBtn{position:absolute;right:27px;bottom:238px;min-width:76px;height:48px;border:1px solid #d8eaff;border-radius:15px;background:#172c43eF;color:#eaf5ff;font:inherit;font-size:.78rem;font-weight:850;pointer-events:auto;touch-action:none;box-shadow:0 5px 18px #0006}#runBtn.active{background:#d8eaff;color:#10243a;box-shadow:0 0 20px #b9d9f5aa}
+#jumpBtn{position:absolute;right:27px;bottom:174px;min-width:76px;height:48px;border:1px solid #d8eaff;border-radius:15px;background:#d8eaff;color:#10243a;font:inherit;font-size:.82rem;font-weight:900;pointer-events:auto;touch-action:none;box-shadow:0 5px 18px #0006}#jumpBtn:active{transform:scale(.96);background:#fff}
+@media(max-width:600px){#runBtn{right:17px;bottom:225px}#jumpBtn{right:17px;bottom:165px}}
 main{width:min(1000px,calc(100% - 30px));margin:28px auto 55px}.intro{padding:25px;border:1px solid var(--line);border-radius:20px;background:linear-gradient(145deg,#1b2d45,#142238)}
 .eyebrow{color:var(--ice);font-size:.7rem;font-weight:850;letter-spacing:.2em}.intro h1{font-size:clamp(1.7rem,6vw,2.7rem);margin:9px 0}.intro p{color:var(--muted);line-height:1.8;margin:0}
 .start-row{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}.primary{background:linear-gradient(135deg,#d8eaff,#8fb5d5);color:#10243a;border-color:#d8eaff}
@@ -52,7 +53,8 @@ body{padding-bottom:calc(88px + env(safe-area-inset-bottom,0px))}
   <div id="hint" hidden>近くに言葉が眠っている。調べてみよう。</div>
   <div class="joystick" id="joystick"><div class="stick" id="stick"></div></div>
   <div class="look-note">画面をドラッグして見回す</div>
-  <button id="runBtn" aria-label="走る（押している間）">走る</button>
+  <button id="runBtn" aria-label="走る（切り替え）" aria-pressed="false">走る</button>
+  <button id="jumpBtn" aria-label="ジャンプ">ジャンプ</button>
   <button id="inspect" disabled>調べる</button>
  </div>
 </section>
@@ -117,9 +119,10 @@ for(let z=-3;z>-190;z-=16)for(let i=-3;i<=3;i++)streetPlane(1.05,.38,i*1.65,z,0x
 const snowMat=mat(0xdce8f0),windowMat=new THREE.MeshStandardMaterial({color:0xffe6a6,emissive:0x76552b,emissiveIntensity:.5});
 function box(x,y,z,w,h,d,material){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),material);m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;scene.add(m);return m}
 const colliders=[];
+function addCollider(x,z,hx,hz){colliders.push({x,z,hx,hz})}
 function tree(x,z){colliders.push({x,z,hx:.48,hz:.48});const trunk=box(x,.8,z,.35,1.6,.35,mat(0x5a4c43));const crown=new THREE.Mesh(new THREE.ConeGeometry(1.5,3.3,7),mat(0x45665d));crown.position.set(x,2.9,z);crown.castShadow=true;scene.add(crown);const snow=new THREE.Mesh(new THREE.ConeGeometry(1.12,1.2,7),snowMat);snow.position.set(x,3.65,z);scene.add(snow)}
 function building(x,z,w,d,h,color,label){
- colliders.push({x,z,hx:w/2+.45,hz:d/2+.45});
+ addCollider(x,z,w/2+.45,d/2+.45);
  box(x,h/2,z,w,h,d,mat(color));
  box(x,.25,z,w+.45,.5,d+.45,mat(0x596b7c));
  const front=z+d/2+.045,doorX=x+(x<0?w*.22:-w*.22);
@@ -138,7 +141,7 @@ function building(x,z,w,d,h,color,label){
 }
 building(-13,-13,9,9,9,0x8c9ba8,"言葉町駅");building(13,-15,10,10,12,0x9aa6af,"町立図書館");building(-14,-39,10,10,9,0x9b9b9a,"言葉町中学校");building(14,-40,10,10,8,0xa99785,"商店街");// 旧市民会館と喫茶店の区画は、入館できる文化センターに置き換える。
 // 大型文化センター：正面エントランスから館内へ入り、大ホール・舞台袖・楽屋・中ホールを歩ける。
-function solidWall(x,z,w,d,h=8.2,y=h/2,material=mat(0xd2d9df)){box(x,y,z,w,h,d,material);colliders.push({x,z,hx:w/2+.12,hz:d/2+.12});}
+function solidWall(x,z,w,d,h=8.2,y=h/2,material=mat(0xd2d9df)){box(x,y,z,w,h,d,material);addCollider(x,z,w/2+.12,d/2+.12);}
 function cultureCenter(){
  const cx=0,cz=-78,W=52,D=40,front=cz+D/2,rear=cz-D/2;
  // 外観：低層の石張り基壇、ガラスのエントランス、張り出した大屋根。
@@ -157,7 +160,7 @@ function cultureCenter(){
  box(0,1.5,front+.1,5.8,3,.22,mat(0x263f55));
  // エントランスホール床と受付
  box(0,.08,-64,49,.16,11,mat(0xc6d0d8));
- box(-16,1.1,-64,7,2.2,1.1,mat(0x526b80));box(-16,2.35,-64,7,.18,1.2,mat(0xdce6ec));
+ box(-16,1.1,-64,7,2.2,1.1,mat(0x526b80));addCollider(-16,-64,3.55,.7);box(-16,2.35,-64,7,.18,1.2,mat(0xdce6ec));
  // 大ホール入口の壁。中央の幅広い開口から客席へ。
  solidWall(-17.5,-69.5,17,.45);solidWall(17.5,-69.5,17,.45);
  solidWall(-5.5,-69.5,5,.45);solidWall(5.5,-69.5,5,.45);
@@ -165,14 +168,14 @@ function cultureCenter(){
  box(0,.12,-82,30,.24,24,mat(0x343f4c));
 
  // 舞台床と前縁
- box(0,.75,-91,22,1.5,5.2,mat(0x654f43));box(0,1.55,-88.25,22,.18,.22,mat(0xc3a77d));
+ box(0,.75,-91,22,1.5,5.2,mat(0x654f43));addCollider(0,-91,11.1,2.7);box(0,1.55,-88.25,22,.18,.22,mat(0xc3a77d));
  // 大型の音響反響板（背面・左右・天井側）
  const reflector=mat(0xe5e7e4,.62);
  const back=new THREE.Mesh(new THREE.BoxGeometry(20,6,.28),reflector);back.position.set(0,4.8,-94.4);back.castShadow=true;scene.add(back);
  for(const side of [-1,1]){const panel=new THREE.Mesh(new THREE.BoxGeometry(.28,6,5.2),reflector);panel.position.set(side*10,4.5,-91.7);panel.rotation.y=side*.13;panel.castShadow=true;scene.add(panel);}
  const canopy=new THREE.Mesh(new THREE.BoxGeometry(19,.3,4.6),reflector);canopy.position.set(0,7.6,-91.5);canopy.rotation.x=-.08;canopy.castShadow=true;scene.add(canopy);
  // 客席：中央通路を挟んだ左右ブロック、段床と椅子
- for(let row=0;row<7;row++){const z=-85+row*2.05,y=.35+row*.13;for(const side of [-1,1]){const x=side*5.1;box(x,y,z,8.5,.22,1.25,mat(0x6f8294));for(let seat=0;seat<7;seat++){const sx=x-3.45+seat*1.15;box(sx,y+.48,z-.18,.78,.85,.72,mat(0x6e3940));box(sx,y+.9,z-.48,.78,.12,.15,mat(0x536477));}}}
+ for(let row=0;row<7;row++){const z=-85+row*2.05,y=.35+row*.13;for(const side of [-1,1]){const x=side*5.1;box(x,y,z,8.5,.22,1.25,mat(0x6f8294));addCollider(x,z,4.28,.68);for(let seat=0;seat<7;seat++){const sx=x-3.45+seat*1.15;box(sx,y+.48,z-.18,.78,.85,.72,mat(0x6e3940));addCollider(sx,z-.18,.43,.4);box(sx,y+.9,z-.48,.78,.12,.15,mat(0x536477));}}}
  // 舞台袖の左右廊下。壁の切れ目から出入りできる。
  solidWall(-15.2,-76, .5,12);solidWall(-15.2,-91,.5,6);
  solidWall(15.2,-76,.5,12);solidWall(15.2,-91,.5,6);
@@ -187,9 +190,9 @@ function cultureCenter(){
  solidWall(18,-84,.35,4);solidWall(18,-94,.35,4); // corridorから中ホールへ入る開口を残す
  // 中ホール床、ステージ、客席、音響板
  box(22,.12,-82.5,7.5,.24,12.5,mat(0x3b4651));
- box(22,.55,-92,6.8,1.1,2.2,mat(0x6a5548));
+ box(22,.55,-92,6.8,1.1,2.2,mat(0x6a5548));addCollider(22,-92,3.5,1.2);
  box(22,3.5,-93.2,6.2,4.2,.22,reflector);
- for(let row=0;row<3;row++)for(let seat=0;seat<4;seat++)box(19.7+seat*1.5,.65+row*.12,-88+row*1.8,.95,.8,.8,mat(0x70434a));
+ for(let row=0;row<3;row++)for(let seat=0;seat<4;seat++){const sx=19.7+seat*1.5,sz=-88+row*1.8;box(sx,.65+row*.12,sz,.95,.8,.8,mat(0x70434a));addCollider(sx,sz,.52,.46);}
  // 廊下表示と室名プレート
  const plaque=(x,y,z,label)=>{const c=document.createElement("canvas");c.width=512;c.height=100;const q=c.getContext("2d");q.fillStyle="#263e55";q.fillRect(0,0,512,100);q.fillStyle="#fff";q.font="bold 48px sans-serif";q.textAlign="center";q.textBaseline="middle";q.fillText(label,256,50);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;const m=new THREE.Mesh(new THREE.PlaneGeometry(3.5,.7),new THREE.MeshBasicMaterial({map:t}));m.position.set(x,y,z);scene.add(m)};
  plaque(0,6.2,-59.4,"文化センター");plaque(-22,3,-73.8,"第1楽屋");plaque(-22,3,-87.5,"第2楽屋");plaque(22,3,-73.8,"中ホール");
@@ -198,7 +201,7 @@ function cultureCenter(){
 }
 cultureCenter();
 // 新しい郊外エリア：住宅街・文化地区・展望エリア
-building(-23,-101,10,11,8,0x9aa7ad,"郵便局");building(23,-102,12,11,10,0x8d9daa,"消防署");
+building(-37,-105,10,11,8,0x9aa7ad,"郵便局");building(37,-105,12,11,10,0x8d9daa,"消防署");
 building(-49,-108,11,12,7,0xb0a18f,"パン工房");building(49,-109,12,12,9,0x8b9da8,"博物館");
 building(-23,-132,12,12,11,0x9d9a91,"市役所");building(23,-133,11,12,8,0x9aabb4,"音楽ホール");
 building(-49,-157,12,12,8,0x9caaad,"住宅案内所");building(49,-157,12,12,10,0x8f9ba8,"科学館");
@@ -208,18 +211,18 @@ for(const x of [-37,37]){streetPlane(9,92,x,-132,0x343d48,.014);for(let z=-92;z>
 for(let z=-103;z>-181;z-=13){tree(-59,z);tree(59,z)}
 for(const [x,z] of [[-43,-124],[-43,-137],[43,-124],[43,-137]]){tree(x,z);tree(x+3,z+2)}
 for(const [x,z] of [[-43,-116],[43,-116],[-43,-150],[43,-150]]){box(x,.48,z,2.1,.16,.62,mat(0x594b40));box(x,.8,z-.24,2.1,.58,.13,mat(0x594b40))}
-for(let z=12;z>-185;z-=11){tree(-9.3,z);tree(9.3,z)}
+for(let z=12;z>-55;z-=11){tree(-9.3,z);tree(9.3,z)}
 for(const z of [-3,-25,-53]){box(-4.8,.48,z,2.1,.16,.62,mat(0x594b40));box(-4.8,.8,z-.24,2.1,.58,.13,mat(0x594b40));for(const dx of [-.8,.8])box(-4.8+dx,.22,z,.12,.48,.12,mat(0x27394a))}
 box(4.8,1.35,-11,3.2,.12,1.4,mat(0x536b80));for(const x of [3.35,6.25])box(x,.72,-11,.12,1.35,.12,mat(0x27394a));
-for(let z=-19;z>-82;z-=15)for(const x of [-3.9,3.9]){box(x,.55,z,1.7,1.05,1.3,mat(0x4a685c));box(x,.98,z,1.75,.12,1.35,mat(0xe4edf3),false)}
-for(let z=9;z>-95;z-=18){for(const x of [-6.1,6.1]){box(x,2.6,z,.13,5.2,.13,mat(0x35495d));box(x+.45,5.05,z,.95,.11,.11,mat(0x35495d));const bulb=new THREE.Mesh(new THREE.SphereGeometry(.19,8,6),new THREE.MeshBasicMaterial({color:0xffe5b1}));bulb.position.set(x+.88,4.95,z);scene.add(bulb)}}
+for(let z=-19;z>-55;z-=15)for(const x of [-3.9,3.9]){box(x,.55,z,1.7,1.05,1.3,mat(0x4a685c));box(x,.98,z,1.75,.12,1.35,mat(0xe4edf3),false)}
+for(let z=9;z>-55;z-=18){for(const x of [-6.1,6.1]){box(x,2.6,z,.13,5.2,.13,mat(0x35495d));box(x+.45,5.05,z,.95,.11,.11,mat(0x35495d));const bulb=new THREE.Mesh(new THREE.SphereGeometry(.19,8,6),new THREE.MeshBasicMaterial({color:0xffe5b1}));bulb.position.set(x+.88,4.95,z);scene.add(bulb)}}
 const spots=[
 [-2,0,1],[-9,0,-9],[-7,0,-15],[9,0,-9],[4,0,-17],[-12,0,-25],[-9,0,-31],[-13,0,-37],[-8,0,-40],[12,0,-27],[15,0,-34],[10,0,-40],[0,0,-46],[3,0,-52],[-4,0,-58],[0,0,20],[18,0,-54],[-17,0,-47],[0,0,-66],[0,0,-74]
 ];
 const crystals=[];const crystalGeo=new THREE.OctahedronGeometry(.48,0);
 quotes.forEach((q,i)=>{const [x,y,z]=spots[i];const group=new THREE.Group();group.position.set(x,1.1,z);const c=new THREE.Mesh(crystalGeo,new THREE.MeshStandardMaterial({color:0xa9ddff,emissive:0x367caf,emissiveIntensity:1.35,metalness:.32,roughness:.22}));c.castShadow=true;group.add(c);const ring=new THREE.Mesh(new THREE.TorusGeometry(.72,.025,6,28),new THREE.MeshBasicMaterial({color:0xc5e8ff,transparent:true,opacity:.72}));ring.rotation.x=Math.PI/2;group.add(ring);const beam=new THREE.Mesh(new THREE.CylinderGeometry(.025,.16,2.4,8,1,true),new THREE.MeshBasicMaterial({color:0x91cfff,transparent:true,opacity:.14,side:THREE.DoubleSide,depthWrite:false}));beam.position.y=1.15;group.add(beam);scene.add(group);crystals.push(group)});
 const snowGeo=new THREE.BufferGeometry(),snowCount=isMobile?150:260,snowPos=new Float32Array(snowCount*3);for(let i=0;i<snowCount;i++){snowPos[i*3]=(Math.random()-.5)*100;snowPos[i*3+1]=Math.random()*35;snowPos[i*3+2]=(Math.random()-.5)*110}snowGeo.setAttribute("position",new THREE.BufferAttribute(snowPos,3));const snow=new THREE.Points(snowGeo,new THREE.PointsMaterial({color:0xffffff,size:.12,transparent:true,opacity:.8}));scene.add(snow);
-const keys={},player={yaw:0,pitch:0,speed:4.3,runSpeed:7.8},move={x:0,y:0};let running=false;let active=true,nearest=-1,started=false,lastArea="",lastFound=-1,lastNearest=-2;renderer.shadowMap.autoUpdate=false;renderer.shadowMap.needsUpdate=true;
+const keys={},player={yaw:0,pitch:0,speed:4.3,runSpeed:7.8},move={x:0,y:0};let running=false;let jumpHeight=0,jumpVelocity=0,grounded=true;let active=true,nearest=-1,started=false,lastArea="",lastFound=-1,lastNearest=-2;renderer.shadowMap.autoUpdate=false;renderer.shadowMap.needsUpdate=true;
 function resize(){const w=sceneEl.clientWidth,h=sceneEl.clientHeight;camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h,false)}new ResizeObserver(resize).observe(sceneEl);resize();
 function areaAt(){const z=camera.position.z;if(z>-5)return"駅前広場";if(z>-22)return"駅";if(z>-44)return"学校・商店街";if(z>-82)return"図書館・市民会館";if(z>-115)return"住宅街";if(z>-150)return"文化地区";return"天文台エリア"}
 function updateUI(){const n=found.length;if(n!==lastFound){document.getElementById("countPill").textContent="発見 "+n+" / 20";document.getElementById("foundStat").textContent=n+" / 20";document.getElementById("percentStat").textContent=Math.round(n/20*100)+"%";document.getElementById("progressFill").style.width=(n/20*100)+"%";lastFound=n}const a=areaAt();if(a!==lastArea){document.getElementById("areaPill").textContent="言葉町・"+a;lastArea=a}if(nearest!==lastNearest){document.getElementById("inspect").disabled=nearest<0;document.getElementById("hint").hidden=nearest<0;lastNearest=nearest}}
@@ -230,13 +233,15 @@ function openBook(){renderBook();document.getElementById("bookOverlay").hidden=f
 document.querySelectorAll("[data-close]").forEach(b=>b.addEventListener("click",()=>document.getElementById(b.dataset.close).hidden=true));
 document.getElementById("inspect").onclick=discover;
 document.getElementById("startBtn").onclick=()=>{started=true;document.getElementById("game").scrollIntoView({behavior:"smooth",block:"start"});document.getElementById("areaLabel").textContent="探索中 · 言葉町";};
-window.addEventListener("keydown",e=>{keys[e.key.toLowerCase()]=true;if(e.key==="e"||e.key==="Enter")discover()});window.addEventListener("keyup",e=>keys[e.key.toLowerCase()]=false);
+function jump(){if(!grounded)return;grounded=false;jumpVelocity=6.3}
+document.getElementById("jumpBtn").addEventListener("click",e=>{e.preventDefault();jump()});
+window.addEventListener("keydown",e=>{if(e.code==="Space"){e.preventDefault();jump()}keys[e.key.toLowerCase()]=true;if(e.key==="e"||e.key==="Enter")discover()});window.addEventListener("keyup",e=>keys[e.key.toLowerCase()]=false);
 const runBtn=document.getElementById("runBtn");runBtn.addEventListener("click",e=>{e.preventDefault();running=!running;runBtn.classList.toggle("active",running);runBtn.setAttribute("aria-pressed",String(running));runBtn.textContent=running?"走行中":"走る"});
 let dragging=false,lastX=0,lastY=0;renderer.domElement.addEventListener("pointerdown",e=>{if(e.pointerType==="mouse"&&e.button!==0)return;dragging=true;lastX=e.clientX;lastY=e.clientY;renderer.domElement.setPointerCapture(e.pointerId)});renderer.domElement.addEventListener("pointerup",()=>dragging=false);renderer.domElement.addEventListener("pointercancel",()=>dragging=false);renderer.domElement.addEventListener("pointermove",e=>{if(!dragging)return;const dx=e.clientX-lastX,dy=e.clientY-lastY;lastX=e.clientX;lastY=e.clientY;const sensitivity=e.pointerType==="mouse"?.0032:.0042;player.yaw-=dx*sensitivity;player.pitch=Math.max(-.82,Math.min(.82,player.pitch-dy*sensitivity*.75))});
 const joy=document.getElementById("joystick"),stick=document.getElementById("stick");let joyId=null;joy.addEventListener("pointerdown",e=>{joyId=e.pointerId;joy.setPointerCapture(joyId);joyMove(e)});joy.addEventListener("pointermove",e=>{if(e.pointerId===joyId)joyMove(e)});function joyMove(e){const r=joy.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2,dx=e.clientX-cx,dy=e.clientY-cy,max=34,len=Math.hypot(dx,dy)||1,k=Math.min(1,max/len);move.x=dx*k/max;move.y=-dy*k/max;stick.style.left=(50+move.x*34)+"%";stick.style.top=(50-move.y*34)+"%"}function joyEnd(){joyId=null;move.x=0;move.y=0;stick.style.left="50%";stick.style.top="50%"}joy.addEventListener("pointerup",joyEnd);joy.addEventListener("pointercancel",joyEnd);
 let last=0,lastFrame=0;function animate(t){requestAnimationFrame(animate);if(isMobile&&t-lastFrame<32)return;lastFrame=t;const dt=Math.min((t-last)/1000,.04)||0;last=t;
-const f=(keys.w||keys.arrowup?1:0)-(keys.s||keys.arrowdown?1:0)+move.y,r=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0)+move.x;const len=Math.hypot(f,r)||1;if(f||r){const velocity=(running||keys.shift?player.runSpeed:player.speed)*dt,dx=(-Math.sin(player.yaw)*f+Math.cos(player.yaw)*r)/len*velocity,dz=(-Math.cos(player.yaw)*f-Math.sin(player.yaw)*r)/len*velocity;const radius=.42;function blocked(px,pz){return colliders.some(o=>Math.abs(px-o.x)<o.hx+radius&&Math.abs(pz-o.z)<o.hz+radius)}const nx=camera.position.x+dx,nz=camera.position.z+dz;if(!blocked(nx,camera.position.z))camera.position.x=nx;if(!blocked(camera.position.x,nz))camera.position.z=nz;}
-camera.position.x=Math.max(-65,Math.min(65,camera.position.x));camera.position.z=Math.max(-190,Math.min(25,camera.position.z));camera.position.y=1.7;camera.rotation.order="YXZ";camera.rotation.y=player.yaw;camera.rotation.x=player.pitch;
+const f=(keys.w||keys.arrowup?1:0)-(keys.s||keys.arrowdown?1:0)+move.y,r=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0)+move.x;const len=Math.hypot(f,r)||1;if(f||r){const velocity=(running||keys.shift?player.runSpeed:player.speed)*dt,dx=(-Math.sin(player.yaw)*f+Math.cos(player.yaw)*r)/len*velocity,dz=(-Math.cos(player.yaw)*f-Math.sin(player.yaw)*r)/len*velocity;const radius=.42;function blocked(px,pz){return colliders.some(o=>{const dx=Math.max(Math.abs(px-o.x)-o.hx,0),dz=Math.max(Math.abs(pz-o.z)-o.hz,0);return dx*dx+dz*dz<radius*radius})}const nx=camera.position.x+dx,nz=camera.position.z+dz;if(!blocked(nx,camera.position.z))camera.position.x=nx;if(!blocked(camera.position.x,nz))camera.position.z=nz;}
+camera.position.x=Math.max(-65,Math.min(65,camera.position.x));camera.position.z=Math.max(-190,Math.min(25,camera.position.z));jumpVelocity-=16*dt;jumpHeight+=jumpVelocity*dt;if(jumpHeight<=0){jumpHeight=0;jumpVelocity=0;grounded=true}camera.position.y=1.7+jumpHeight;camera.rotation.order="YXZ";camera.rotation.y=player.yaw;camera.rotation.x=player.pitch;
 let best=4.2;nearest=-1;crystals.forEach((c,i)=>{if(!c.visible)return;c.rotation.y+=dt*.8;c.position.y=1.1+Math.sin(t*.0018+i)*.16;const d=c.position.distanceTo(camera.position);if(d<best){best=d;nearest=i}});snow.rotation.y+=dt*.008;const p=snow.geometry.attributes.position;for(let i=0;i<snowCount;i++){p.array[i*3+1]-=dt*2.1;if(p.array[i*3+1]<0)p.array[i*3+1]=35}p.needsUpdate=true;
 updateUI();renderer.render(scene,camera)}requestAnimationFrame(animate);
 </script>
