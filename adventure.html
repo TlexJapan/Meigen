@@ -394,7 +394,7 @@ async function saveAdventureTitle(){
  if(!memberId)return;
  try{
   if(!auth.currentUser)await signInAnonymously(auth);
-  await setDoc(doc(db,"secretCards",memberId),{title:"名言コンプリート",titles:arrayUnion("名言コンプリート"),adventureCompletedAt:new Date().toISOString()},{merge:true});
+  await setDoc(doc(db,"secretCards",memberId),{titles:arrayUnion("名言コンプリート"),adventureCompletedAt:new Date().toISOString()},{merge:true});
  }catch(error){console.warn("称号のオンライン保存に失敗しました。Firestoreルールを確認してください。",error)}
 }
 function checkAdventureCompletion(showAward=false){
