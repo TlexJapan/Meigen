@@ -162,7 +162,7 @@ async function loadMonthlyRanking(){
     ranked.forEach((item,index)=>{
       const row=document.createElement("div");row.className="quote-item";
       const content=document.createElement("div"),p=document.createElement("p"),small=document.createElement("small"),count=document.createElement("strong");
-      p.textContent=(index+1)+"位　「"+item.quote+"」";small.textContent="— "+item.author;
+      p.textContent=(index+1)+"位　「"+item.quote+"」";small.textContent="— "+(item.author==="かなた"?"かなた🏅":item.author);
       count.textContent=item.count+"票";content.append(p,small);row.append(content,count);rankingList.append(row);
     });
   }catch(e){console.error(e);rankingStatus.textContent="集計できませんでした："+(e.code||e.message)+"。Firestoreの読み取りルールを確認してください。"}
