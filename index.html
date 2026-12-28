@@ -567,20 +567,31 @@ function quoteId(index){return "q"+index}
 function updateKanataCertificate(){
   const certificate=document.getElementById("kanataCertificate");
   if(!certificate)return;
-  if(active!=="かなた"){certificate.classList.remove("show");return}
-  const total=data.reduce((sum,entry,index)=>entry[0]==="かなた"?sum+(voteCounts[quoteId(index)]||0):sum,0);
-  const featuredIndex=data.findIndex(entry=>entry[0]==="かなた"&&entry[1]==="16人でメンバー行くの？");
-  const featuredVotes=featuredIndex>=0?(voteCounts[quoteId(featuredIndex)]||0):0;
+  if(active==="すべて"){certificate.classList.remove("show");return}
+  const total=data.reduce((sum,entry,index)=>entry[0]===active?sum+(voteCounts[quoteId(index)]||0):sum,0);
+  const name=active;
+  const nameElement=certificate.querySelector(".cert-name");
   const body=document.getElementById("kanataCertificateText");
+  nameElement.textContent=name+"殿";
   body.replaceChildren();
   const p1=document.createElement("p");
-  p1.append("あなたは年間投票数 ");
-  const totalStrong=document.createElement("strong");totalStrong.textContent=total+"票";p1.append(totalStrong," を獲得し、");
-  const p2=document.createElement("p");
-  p2.append("「16人でメンバー行くの？」 ");
-  const quoteStrong=document.createElement("strong");quoteStrong.textContent=featuredVotes+"票";p2.append(quoteStrong," と優秀な成績を納められたので、");
-  const p3=document.createElement("p");p3.textContent="ここに表彰します。";
-  body.append(p1,p2,p3);
+  if(name==="かなた"){
+    const featuredIndex=data.findIndex(entry=>entry[0]==="かなた"&&entry[1]==="16人でメンバー行くの？");
+    const featuredVotes=featuredIndex>=0?(voteCounts[quoteId(featuredIndex)]||0):0;
+    p1.append("あなたは年間投票数 ");
+    const totalStrong=document.createElement("strong");totalStrong.textContent=total+"票";p1.append(totalStrong," を獲得し、");
+    const p2=document.createElement("p");
+    p2.append("「16人でメンバー行くの？」 ");
+    const quoteStrong=document.createElement("strong");quoteStrong.textContent=featuredVotes+"票";p2.append(quoteStrong," と優秀な成績を納められたので、");
+    const p3=document.createElement("p");p3.textContent="ここに表彰します。";
+    body.append(p1,p2,p3);
+  }else{
+    p1.append("あなたはこれまでに合計 ");
+    const totalStrong=document.createElement("strong");totalStrong.textContent=total+"票";
+    p1.append(totalStrong," を獲得されました。");
+    const p2=document.createElement("p");p2.textContent="その活動と功績を称え、ここに表彰します。";
+    body.append(p1,p2);
+  }
   certificate.classList.add("show");
 }
 function updateVoteButtons(){
