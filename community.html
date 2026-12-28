@@ -150,7 +150,7 @@ async function showMember(uid){
   if(!snap.exists())return;
   const p=snap.data();
   $("memberAvatar").textContent=p.avatar||"🙂";
-  $("memberName").textContent=p.displayName||"メンバー";
+  $("memberName").textContent=(p.displayName||"メンバー")==="かなた"?"かなた🏅":(p.displayName||"メンバー");
   $("memberBio").textContent=p.bio||"自己紹介はまだありません。";
   // 獲得済み称号を名言サイトの報酬記録から読み込む。
   let titleSnap=null;
