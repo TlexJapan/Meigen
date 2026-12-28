@@ -209,7 +209,7 @@ footer{border-top-color:#36516e}
 </section>
 <section class="award-certificate" id="kanataCertificate" aria-live="polite">
   <h2>表彰状</h2>
-  <div class="cert-name">かなた殿</div>
+  <div class="cert-name">かなた🏅殿</div>
   <div class="cert-body" id="kanataCertificateText"></div>
   <div class="cert-sign">名言編集部</div>
 </section>
@@ -369,7 +369,7 @@ function drawFortune(){
   fortuneTimer=setTimeout(()=>{
     giftStage.style.display="none";
     document.getElementById("fortuneQuote").textContent="「"+quote+"」";
-    document.getElementById("fortuneAuthor").textContent="— "+author;
+    document.getElementById("fortuneAuthor").textContent="— "+displayAuthor(author);
     fortuneResult.classList.add("show");
     fortuneHint.textContent="今日のあなたへの言葉。";
     fortuneAgain.hidden=false;
@@ -501,7 +501,7 @@ releaseOpen.addEventListener("click",()=>{
 });
 const newWords = [];
 const newWordsList=document.getElementById("newWords");
-newWords.forEach(([name,quote])=>{const item=document.createElement("div");item.className="new-word";const p=document.createElement("p");p.textContent="「"+quote+"」";const by=document.createElement("span");by.textContent="— "+name;item.append(p,by);newWordsList.appendChild(item)});
+newWords.forEach(([name,quote])=>{const item=document.createElement("div");item.className="new-word";const p=document.createElement("p");p.textContent="「"+quote+"」";const by=document.createElement("span");by.textContent="— "+displayAuthor(name);item.append(p,by);newWordsList.appendChild(item)});
 
 const names=["すべて",...new Set(data.map(x=>x[0]))];
 let active="すべて";
@@ -541,7 +541,7 @@ async function openMyPage(){
     snap.forEach(saved=>{
       const item=saved.data();const div=document.createElement("div");div.className="profile-quote";
       div.textContent="「"+item.quote+"」";
-      const by=document.createElement("small");by.textContent="— "+item.author;div.appendChild(by);collectionList.appendChild(div);
+      const by=document.createElement("small");by.textContent="— "+displayAuthor(item.author);div.appendChild(by);collectionList.appendChild(div);
     });
     collectionStatus.textContent=snap.size+"件保存中";
   }catch(error){console.error("コレクション読込失敗:",error);collectionStatus.textContent="読み込めません。Firestoreのルール設定が必要です。"}
@@ -572,7 +572,7 @@ function updateKanataCertificate(){
   const name=active;
   const nameElement=certificate.querySelector(".cert-name");
   const body=document.getElementById("kanataCertificateText");
-  nameElement.textContent=name+"殿";
+  nameElement.textContent=displayAuthor(name)+"殿";
   body.replaceChildren();
   const p1=document.createElement("p");
   if(name==="かなた"){
@@ -652,7 +652,7 @@ function render(){
   shown.forEach(({entry:[name,quote],index})=>{
     const article=document.createElement("article");article.className="card";
     const p=document.createElement("p");p.className="quote";p.textContent="「"+quote+"」";
-    const by=document.createElement("div");by.className="author";by.textContent="— "+name;
+    const by=document.createElement("div");by.className="author";by.textContent="— "+displayAuthor(name);
     const row=document.createElement("div");row.className="vote-row";
     const addButton=document.createElement("button");addButton.className="collection-add";addButton.type="button";addButton.textContent="コレクションに追加";addButton.addEventListener("click",()=>addToCollection(index,addButton));
     const button=document.createElement("button");button.className="vote-button";button.type="button";button.id="vote-"+index;button.addEventListener("click",()=>vote(index,button));
@@ -698,7 +698,7 @@ async function loadAdminQuotes(){
         const p=document.createElement("p");
         p.textContent="「"+item.quote+"」";
         const by=document.createElement("span");
-        by.textContent="— "+item.author;
+        by.textContent="— "+displayAuthor(item.author);
         word.append(p,by);
         newWordsList.prepend(word);
       }
