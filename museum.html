@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0d1728">
+<meta name="description" content="MEIGENに残された言葉を展示する、名言ミュージアム。">
+<title>名言ミュージアム | MEIGEN.</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1728;--panel:#172a42;--line:#456586;--text:#f1f6fc;--muted:#b7cbe0;--gold:#c9e4ff;--ice:#8db8df}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;color:var(--text);font-family:system-ui,-apple-system,"Noto Sans JP",sans-serif;background:radial-gradient(ellipse at 15% 0%,#4979a333,transparent 38%),radial-gradient(ellipse at 90% 18%,#a9d7f01a,transparent 34%),linear-gradient(145deg,#0b1728,#12243a 55%,#0a1423);padding-bottom:100px}
+main{width:min(1080px,calc(100% - 32px));margin:auto;padding:30px 0 65px}
+.back{color:#b9d9f5;text-decoration:none;font-size:.86rem}.eyebrow{margin-top:34px;color:#a9cbe9;font-size:.72rem;letter-spacing:.25em;font-weight:850}
+h1{font-family:Georgia,"Noto Serif JP",serif;font-size:clamp(2.4rem,8vw,4.7rem);font-weight:600;letter-spacing:.05em;margin:9px 0 4px;text-shadow:0 5px 28px #7db9e933}
+.lead{color:var(--muted);line-height:1.8;margin:0;max-width:660px}
+.hero{position:relative;overflow:hidden;margin:24px 0 22px;padding:25px 24px;border:1px solid #7299bd;border-radius:22px;background:linear-gradient(120deg,#1a3552dd,#172941dd);box-shadow:inset 0 1px #d9efff22,0 18px 45px #0003}
+.hero:after{content:"❖";position:absolute;right:20px;top:8px;font-size:6rem;color:#c8e5ff19}
+.hero-kicker{font-size:.68rem;letter-spacing:.2em;color:#b9d9f5;font-weight:850}.hero-title{font-family:Georgia,"Noto Serif JP",serif;font-size:1.25rem;margin:9px 0}.hero p{color:#c5d8e9;font-size:.85rem;line-height:1.7;margin:0}
+.stats{display:flex;gap:24px;flex-wrap:wrap;margin-top:19px}.stat strong{display:block;font-size:1.4rem;color:#e2f2ff}.stat span{font-size:.72rem;color:var(--muted)}
+.toolbar{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;margin:22px 0 12px}
+input,select{width:100%;min-height:46px;border:1px solid var(--line);border-radius:12px;padding:10px 13px;background:#101f33;color:var(--text);font:inherit;outline:none}
+input:focus,select:focus{border-color:#b9d9f5}
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 18px}
+.chip{min-height:38px;padding:8px 13px;border:1px solid var(--line);border-radius:99px;background:#14263d;color:#c6d9eb;font:inherit;font-size:.8rem;cursor:pointer}
+.chip[aria-pressed=true]{background:#315778;border-color:#9dc7eb;color:white}
+.section-head{display:flex;align-items:end;justify-content:space-between;gap:10px;margin:20px 0 13px}.section-head h2{font-family:Georgia,"Noto Serif JP",serif;font-size:1.3rem;margin:0}.section-head span{font-size:.75rem;color:var(--muted)}
+.gallery{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:14px}
+.exhibit{position:relative;min-height:210px;padding:19px 18px 16px;border:1px solid #456586;border-radius:17px;background:linear-gradient(145deg,#1b3049,#122238);box-shadow:0 12px 28px #0002;display:flex;flex-direction:column;justify-content:space-between;overflow:hidden}
+.exhibit:before{content:"";position:absolute;inset:7px;border:1px solid #b8d8f01a;border-radius:11px;pointer-events:none}
+.exhibit-top{display:flex;align-items:center;justify-content:space-between;gap:10px;color:#8eb7dc;font-size:.68rem;letter-spacing:.13em;font-weight:800}
+.exhibit-no{font-variant-numeric:tabular-nums}
+.save{width:39px;height:39px;border:1px solid #6488a9;border-radius:50%;background:#1b3652;color:#cfe7ff;font-size:1.1rem;cursor:pointer}
+.save[aria-pressed=true]{background:#d6eaff;color:#18304a;border-color:#d6eaff}
+.quote{position:relative;margin:16px 0 19px;font-family:"Noto Serif JP",serif;font-size:1.13rem;line-height:1.85;font-weight:700;overflow-wrap:anywhere}
+.quote:before{content:"“";position:absolute;left:-5px;top:-20px;color:#b9d9f526;font-family:Georgia,serif;font-size:3.4rem;z-index:0}
+.exhibit-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;border-top:1px solid #55718d66;padding-top:12px}
+.author{color:#d5eaff;font-size:.82rem;font-weight:800}.tag{font-size:.68rem;color:#a9cbe9;border:1px solid #55799a;border-radius:99px;padding:4px 8px}
+.empty{grid-column:1/-1;text-align:center;padding:45px 10px;color:var(--muted);border:1px dashed #55718d;border-radius:16px}
+.notice{margin-top:18px;color:#9fb8d0;font-size:.75rem;line-height:1.7}
+.meigen-bottom-nav{position:fixed;z-index:80;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:2px;padding:7px 5px calc(7px + env(safe-area-inset-bottom,0px));background:rgba(12,27,44,.97);border-top:1px solid #45698d;box-shadow:0 -8px 26px #0006;backdrop-filter:blur(14px)}
+.meigen-bottom-nav a{display:flex;min-width:0;min-height:53px;flex-direction:column;align-items:center;justify-content:center;gap:3px;border-radius:10px;color:#b8cce0;text-decoration:none;font-size:.59rem;font-weight:750;line-height:1.2}
+.nav-icon{font-size:1.15rem;line-height:1.15}.meigen-bottom-nav a[aria-current=page]{color:#d9edff;background:#b9d9f522}
+@media(min-width:760px){.meigen-bottom-nav{left:50%;right:auto;transform:translateX(-50%);width:min(850px,calc(100% - 32px));border:1px solid #45698d;border-bottom:0;border-radius:18px 18px 0 0}}
+@media(max-width:520px){main{padding-top:20px}.toolbar{grid-template-columns:1fr}.hero{padding:21px 18px}.exhibit{min-height:190px}}
+</style>
+</head>
+<body>
+<main>
+<a class="back" href="./">← MEIGENに戻る</a>
+<div class="eyebrow">THE ARCHIVE OF WORDS</div>
+<h1>名言ミュージアム</h1>
+<p class="lead">誰かの何気ない一言も、時間が経てば忘れたくない記録になる。<br>ここに集められた言葉を、展示作品として眺めてみよう。</p>
+<section class="hero">
+ <div class="hero-kicker">MEIGEN. PERMANENT COLLECTION</div>
+ <div class="hero-title">言葉の संग्रह、いつでも見返せる場所。</div>
+ <p>展示カード右上の星を押すと、お気に入りに保存できます。保存内容はこの端末に記録されます。</p>
+ <div class="stats"><div class="stat"><strong id="totalCount">--</strong><span>展示作品</span></div><div class="stat"><strong id="authorCount">--</strong><span>展示作家</span></div><div class="stat"><strong id="savedCount">0</strong><span>お気に入り</span></div></div>
+</section>
+<div class="toolbar">
+ <input id="search" type="search" placeholder="言葉・作者から探す" aria-label="言葉・作者から探す">
+ <select id="sort" aria-label="並び順"><option value="default">展示番号順</option><option value="author">作者順</option><option value="saved">お気に入り優先</option></select>
+</div>
+<div class="filters" id="filters"><button class="chip" type="button" data-filter="all" aria-pressed="true">すべて</button><button class="chip" type="button" data-filter="saved" aria-pressed="false">★ お気に入り</button></div>
+<div class="section-head"><h2>常設展示</h2><span id="resultCount">読み込み中…</span></div>
+<section class="gallery" id="gallery" aria-live="polite"><div class="empty">展示作品を読み込んでいます…</div></section>
+<p class="notice">※管理者が追加した名言も読み込みます。お気に入りは端末ごとに保存され、別の端末とは同期されません。</p>
+</main>
+<nav class="meigen-bottom-nav" aria-label="メインメニュー">
+<a href="./"><span class="nav-icon">⌂</span><span>ホーム</span></a>
+<a href="./ranking.html"><span class="nav-icon">🏆</span><span>順位</span></a>
+<a href="./community.html"><span class="nav-icon">☏</span><span>チャット</span></a>
+<a href="./live.html"><span class="nav-icon">◉</span><span>ラジオ</span></a>
+<a href="./blog.html"><span class="nav-icon">✎</span><span>ブログ</span></a>
+<a href="./adventure.html"><span class="nav-icon">✧</span><span>冒険</span></a>
+<a href="./museum.html" aria-current="page"><span class="nav-icon">▤</span><span>ミュージアム</span></a>
+<a href="./notifications.html"><span class="nav-icon">♢</span><span>通知</span></a>
+</nav>
+<script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
+import {getFirestore,collection,getDocs,query,orderBy} from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
+const firebaseConfig={apiKey:"AIzaSyDAYvEyrmT7UNuiKENh0u5pk3gpCsEpQPM",authDomain:"meigen-fd06c.firebaseapp.com",projectId:"meigen-fd06c",storageBucket:"meigen-fd06c.firebasestorage.app",messagingSenderId:"383479604993",appId:"1:383479604993:web:999a260975b9e95aa9dd00",measurementId:"G-PL22D34BH5"};
+const db=getFirestore(initializeApp(firebaseConfig));
+const base=[
+["かなた","16人でメンバー行くの？"],["かなた","カタカナの物って全部カタカナ？"],["かなた","名言（by びーわん）"],["かなた","ラーメンのスープスマホで飲んでそう"],["かなた","寿司フーフーして食べる"],["かなた","カエルが学校から帰る 下校下校（ゲコウ）"],
+["あつと","チョコボールは食べれる"],["あつと","たんぽぽって綿毛になるんだよ✨"],["あつと","先生と1v1?"],["あつと","根っこがあるから葉がある"],["あつと","背骨おったら賠償金"],["あつと","黙レンコンチップス食う？"],["あつと","たまんげーな"],
+["はるひと","明日何時集合だってよ！"],["はるひと","リンゴジュースを搾り取る"],["かい","英語教室って遊べるの？校庭とかで"],["白石","1個2個3個うんこ✨"],["るな","俺ん家の天井の高さ250mなのね"],["るな","限界を超えてこそが実力"],["カボチャ","ゴマが脂質？"],["そら","シャー芯の芯"],["あいく","人生は短い。でも幸せはたくさん"],["あいく","人生は短い。でも幸せはたくさん"]
+];
+const quotes=[];const seen=new Set();
+function add(author,text){if(typeof author!=="string"||typeof text!=="string")return;const key=author+"\u0000"+text;if(seen.has(key))return;seen.add(key);quotes.push({author,text,source:quotes.length<base.length?"常設":"追加",id:quotes.length})}
+base.forEach(([a,q])=>add(a,q));
+try{const snap=await getDocs(query(collection(db,"communityQuotes"),orderBy("createdAt","asc")));snap.forEach(d=>{const x=d.data();add(x.author,x.quote)})}catch(e){console.warn("追加作品の取得に失敗",e)}
+const savedKey="meigenMuseumFavorites_v1";let favorites=[];try{favorites=JSON.parse(localStorage.getItem(savedKey)||"[]")}catch(e){}
+const $=id=>document.getElementById(id);let mode="all";
+function persist(){localStorage.setItem(savedKey,JSON.stringify(favorites));$("savedCount").textContent=favorites.length}
+function render(){
+ const term=$("search").value.trim().toLocaleLowerCase();let list=quotes.filter(q=>(mode!=="saved"||favorites.includes(q.id))&&(!term||(q.author+" "+q.text).toLocaleLowerCase().includes(term)));
+ const sort=$("sort").value;if(sort==="author")list.sort((a,b)=>a.author.localeCompare(b.author,"ja")||a.id-b.id);if(sort==="saved")list.sort((a,b)=>Number(favorites.includes(b.id))-Number(favorites.includes(a.id))||a.id-b.id);
+ $("resultCount").textContent=list.length+" 件を展示中";
+ const gallery=$("gallery");gallery.replaceChildren();
+ if(!list.length){const empty=document.createElement("div");empty.className="empty";empty.textContent="該当する展示作品がありません。検索条件を変えてみてください。";gallery.append(empty);return}
+ list.forEach((q,index)=>{
+  const card=document.createElement("article");card.className="exhibit";
+  const top=document.createElement("div");top.className="exhibit-top";
+  const no=document.createElement("span");no.className="exhibit-no";no.textContent="EXHIBIT No."+String(q.id+1).padStart(3,"0");
+  const save=document.createElement("button");save.type="button";save.className="save";save.textContent=favorites.includes(q.id)?"★":"☆";save.setAttribute("aria-label",favorites.includes(q.id)?"お気に入りを解除":"お気に入りに保存");save.setAttribute("aria-pressed",String(favorites.includes(q.id)));
+  save.addEventListener("click",()=>{favorites=favorites.includes(q.id)?favorites.filter(x=>x!==q.id):[...favorites,q.id];persist();render()});top.append(no,save);
+  const quote=document.createElement("blockquote");quote.className="quote";quote.textContent="「"+q.text+"」";
+  const foot=document.createElement("div");foot.className="exhibit-foot";const author=document.createElement("span");author.className="author";author.textContent=q.author==="かなた"?"かなた🏅":q.author;const tag=document.createElement("span");tag.className="tag";tag.textContent=q.source;foot.append(author,tag);
+  card.append(top,quote,foot);gallery.append(card);
+ });
+}
+document.querySelectorAll("[data-filter]").forEach(b=>b.addEventListener("click",()=>{mode=b.dataset.filter;document.querySelectorAll("[data-filter]").forEach(x=>x.setAttribute("aria-pressed",String(x===b)));render()}));
+$("search").addEventListener("input",render);$("sort").addEventListener("change",render);
+$("totalCount").textContent=quotes.length;$("authorCount").textContent=new Set(quotes.map(q=>q.author)).size;persist();render();
+</script>
+</body></html>
