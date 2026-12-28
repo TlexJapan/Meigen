@@ -181,7 +181,7 @@ function renderMessages(snapshot){
   const avatar=document.createElement("button");avatar.type="button";avatar.className="avatar";avatar.textContent=m.avatar||"🙂";avatar.setAttribute("aria-label",m.displayName+"のプロフィール");
   avatar.addEventListener("click",()=>showMember(m.memberId));
   const bubble=document.createElement("div");bubble.className="bubble";
-  const name=document.createElement("button");name.type="button";name.className="message-name";name.textContent=m.displayName||"メンバー";name.addEventListener("click",()=>showMember(m.memberId));
+  const name=document.createElement("button");name.type="button";name.className="message-name";name.textContent=(m.displayName||"メンバー")==="かなた"?"かなた🏅":(m.displayName||"メンバー");name.addEventListener("click",()=>showMember(m.memberId));
   const body=document.createElement("p");body.className="message-text";body.textContent=m.text||"";
   const time=document.createElement("div");time.className="message-time";time.textContent=formatTime(m.createdAt);
   bubble.append(name,body,time);row.append(avatar,bubble);box.append(row);
