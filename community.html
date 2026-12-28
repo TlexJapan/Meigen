@@ -158,7 +158,11 @@ async function showMember(uid){
   const titleList=$("memberTitleList");
   titleList.replaceChildren();
   const titles=[];
-  if(titleSnap?.exists() && typeof titleSnap.data().title==="string" && titleSnap.data().title.trim()) titles.push(titleSnap.data().title.trim());
+  if(titleSnap?.exists()){
+   const savedTitles=Array.isArray(titleSnap.data().titles)?titleSnap.data().titles:[];
+   savedTitles.forEach(title=>{if(typeof title==="string"&&title.trim()&&!titles.includes(title.trim()))titles.push(title.trim())});
+   if(typeof titleSnap.data().title==="string"&&titleSnap.data().title.trim()&&!titles.includes(titleSnap.data().title.trim()))titles.push(titleSnap.data().title.trim());
+  }
   if(titles.length){
    titles.forEach(title=>{const chip=document.createElement("span");chip.className="title-chip";chip.textContent="✦ "+title;titleList.appendChild(chip)});
    $("memberTitles").classList.remove("hidden");
