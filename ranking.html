@@ -13,6 +13,11 @@ main{width:min(850px,calc(100% - 32px));margin:auto;padding:54px 0 80px}
 a{color:var(--gold)}.eyebrow{text-align:center;color:var(--gold);font-size:.74rem;font-weight:850;letter-spacing:.22em}
 h1{text-align:center;font-size:clamp(2.1rem,8vw,4.2rem);letter-spacing:-.055em;line-height:1.05;margin:14px 0 8px}
 .subtitle{text-align:center;color:var(--muted);margin:0 0 24px;font-size:.9rem}
+.year-highlight{margin:0 auto 24px;padding:20px 18px 22px;max-width:680px;border:1px solid #dce6ef;border-radius:16px;background:linear-gradient(145deg,#fff,#f2f6fa);color:#17283b;text-align:center;box-shadow:0 10px 28px #0003}
+.year-highlight-label{font-size:.78rem;font-weight:900;letter-spacing:.12em;color:#49627b}
+.year-highlight-caption{margin-top:6px;font-size:.72rem;font-weight:750;letter-spacing:.08em;color:#71869a}
+.year-highlight-quote{margin-top:10px;font-size:clamp(1.35rem,5vw,2rem);font-weight:950;line-height:1.45;letter-spacing:.01em;color:#14263a}
+
 .live{display:flex;align-items:center;justify-content:center;gap:8px;color:#a9e6b9;font-size:.78rem;font-weight:800;letter-spacing:.12em}
 .live-dot{width:8px;height:8px;border-radius:50%;background:#55d889;box-shadow:0 0 12px #55d889;animation:pulse 1.5s infinite}
 @keyframes pulse{50%{opacity:.35}}
@@ -85,6 +90,11 @@ hr,footer{border-color:#36516e!important}
 <div class="eyebrow">✦ THE Winter QUOTE ARCHIVE ✦</div>
 <h1>MEIGEN AWARD <span style="color:var(--gold)">2026</span></h1>
 <p class="subtitle">年間投票ランキング</p>
+<section class="year-highlight" aria-label="今年の最優秀投票数獲得名言">
+  <div class="year-highlight-label">今年の最優秀投票数獲得</div>
+  <div class="year-highlight-caption">最高投票数名言</div>
+  <div class="year-highlight-quote">「16人でメンバーいくの？」</div>
+</section>
 <div class="live"><span class="live-dot"></span> LIVE RESULTS</div>
 <section class="summary">
   これまでに行われたすべての投票を累計で集計しています。<br>
