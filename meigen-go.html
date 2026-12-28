@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#9bc7a4">
+<title>名言GO — ONLINE PLAZA</title>
+<style>
+:root{--ink:#243b35;--cream:#fff9e9;--green:#6b9e75;--deep:#315f50;--gold:#f1ce75;--line:#d7dfc8}
+*{box-sizing:border-box}html,body{margin:0;min-height:100%;font-family:system-ui,-apple-system,"Noto Sans JP",sans-serif;color:var(--ink);background:#d9e9d4}button{font:inherit;cursor:pointer}button:focus-visible{outline:3px solid #e2a947;outline-offset:2px}
+body{min-height:100svh;overflow-x:hidden}.app{max-width:1100px;margin:auto;min-height:100svh;background:#e9f0dc;box-shadow:0 0 50px #35543a25;position:relative;padding-bottom:74px}
+.topbar{height:58px;background:#fff9e9;border-bottom:2px solid #d9dfc9;display:flex;align-items:center;justify-content:space-between;padding:0 15px;position:relative;z-index:5}
+.brand{font-weight:950;letter-spacing:.08em;color:#35664e}.brand small{display:block;font-size:9px;letter-spacing:.18em;color:#8a9a7c}
+.wallet{background:#f5e7b7;border:1px solid #e2cb80;border-radius:20px;padding:7px 12px;font-size:13px;font-weight:850}
+.scene-wrap{padding:12px;background:#dcebd1}.scene-head{display:flex;justify-content:space-between;align-items:center;padding:2px 4px 10px;font-size:12px;color:#58715a;font-weight:800}
+.scene{height:450px;max-height:58vh;min-height:330px;position:relative;overflow:hidden;border:4px solid #f8f3df;border-radius:20px;background-color:#9dc98f;background-image:linear-gradient(45deg,#a9d39b 25%,transparent 25%,transparent 75%,#a9d39b 75%),linear-gradient(45deg,#a9d39b 25%,transparent 25%,transparent 75%,#a9d39b 75%);background-position:0 0,18px 18px;background-size:36px 36px;box-shadow:inset 0 0 0 2px #77a96f,0 8px 16px #436b3b22}
+.scene:before{content:"";position:absolute;left:-5%;right:-5%;top:40%;height:35%;background:#d7c99c;transform:rotate(-7deg);border:5px solid #c6b58a;box-shadow:0 0 0 4px #e8dfbd}
+.path{position:absolute;background:#d7c99c;border:3px solid #c6b58a;border-radius:10px;box-shadow:inset 0 0 0 2px #e8dfbd}
+.path.h{height:74px;left:-5%;right:-5%;top:48%;transform:rotate(-7deg)}.path.v{width:75px;top:-5%;bottom:-5%;left:48%;transform:rotate(-7deg)}
+.tree{position:absolute;width:48px;height:65px;z-index:1}.tree:before{content:"";position:absolute;left:5px;top:0;width:38px;height:42px;background:#4c8a58;border-radius:50%;box-shadow:inset -8px -5px #39724a}.tree:after{content:"";position:absolute;left:19px;top:34px;width:12px;height:28px;background:#986b46;border-radius:4px}
+.tree.t1{left:7%;top:9%}.tree.t2{right:7%;top:12%}.tree.t3{left:10%;bottom:8%}.tree.t4{right:11%;bottom:9%}
+.flower{position:absolute;font-size:20px;z-index:2}.f1{left:22%;top:12%}.f2{right:23%;top:21%}.f3{left:22%;bottom:14%}.f4{right:22%;bottom:13%}
+.plaza-sign{position:absolute;left:50%;top:7%;transform:translateX(-50%);background:#fff6df;border:2px solid #c4a86a;border-radius:12px;padding:7px 14px;text-align:center;font-size:11px;font-weight:900;box-shadow:0 3px 0 #b99d67;white-space:nowrap;z-index:3}
+.booth{position:absolute;z-index:3;width:104px;height:105px;border:0;background:transparent;padding:0;filter:drop-shadow(0 4px 2px #4d5a3d55)}
+.booth .roof{height:35px;border:3px solid #855e43;border-radius:8px 8px 2px 2px;background:repeating-linear-gradient(90deg,#e58f70 0 17px,#f4c17c 17px 34px);clip-path:polygon(10% 0,90% 0,100% 100%,0 100%);position:relative}
+.booth .roof:after{content:"";position:absolute;left:0;right:0;bottom:4px;border-top:2px dashed #fff5d6}
+.booth .counter{height:47px;margin:0 8px;background:#b98053;border:3px solid #80563d;border-top:5px solid #f0d5a1;border-radius:2px 2px 7px 7px;display:flex;align-items:center;justify-content:center;font-size:22px}
+.booth .booth-label{font-size:10px;font-weight:900;text-align:center;color:#315342;background:#fff8e4;border:1px solid #c8b98e;border-radius:8px;margin:2px auto 0;padding:2px 4px;max-width:96px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.booth.empty .roof{background:repeating-linear-gradient(90deg,#d9d9c7 0 17px,#eee9d5 17px 34px)}.booth.empty .counter{background:#b8c8a7;color:#4d7750}.booth.empty .booth-label{background:#f5f1df}
+.b1{left:13%;top:29%}.b2{right:12%;top:28%}.b3{left:17%;bottom:5%}.b4{right:17%;bottom:5%}
+.player{position:absolute;z-index:4;width:44px;height:60px;text-align:center;transition:left .16s ease,top .16s ease;filter:drop-shadow(0 3px 2px #40513c66)}
+.player .head{width:29px;height:29px;margin:auto;border-radius:45% 45% 40% 40%;background:#f4d2a7;border:2px solid #8d684c;position:relative}
+.player .head:before{content:"";position:absolute;left:1px;right:1px;top:-4px;height:12px;border-radius:50% 50% 20% 20%;background:#674a37}
+.player .body{width:31px;height:23px;margin:-1px auto 0;border:2px solid #54765b;border-radius:9px 9px 5px 5px;background:#83b98a}
+.player .feet{font-size:8px;letter-spacing:6px;color:#72533f;margin-top:-1px}
+.player .name{position:absolute;left:50%;bottom:59px;transform:translateX(-50%);background:#fff9e9;border:1px solid #b9c99e;border-radius:8px;padding:2px 7px;font-size:10px;font-weight:850;white-space:nowrap}
+.other{transform:scale(.88)}.other .body{background:#e6a27e}.other.p2 .body{background:#8ca9d4}.other.p3 .body{background:#c5a1d8}
+.hud{position:absolute;left:10px;bottom:10px;z-index:5;display:grid;grid-template-columns:repeat(3,38px);gap:5px}.hud button{width:38px;height:38px;border:2px solid #fff8e4;border-radius:12px;background:#fff9e9dd;color:#3b654b;font-weight:900;box-shadow:0 2px 4px #38553c33}
+.scene-tip{position:absolute;right:10px;bottom:12px;z-index:4;background:#fff9e9e8;border:1px solid #d6c99f;border-radius:10px;padding:7px 10px;font-size:10px;font-weight:750;color:#58715a}
+.section{padding:12px 16px}.section-title{font-weight:950;color:#426c50;margin:2px 0 10px;font-size:14px}.quick-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.quick{background:#fff9e9;border:1px solid #d7dfc8;border-radius:14px;min-height:66px;padding:9px 4px;color:#42634a;font-size:11px;font-weight:800}.quick b{display:block;font-size:21px;margin-bottom:3px}
+.bottom{position:fixed;z-index:8;bottom:0;left:50%;transform:translateX(-50%);width:min(1100px,100%);height:70px;padding:7px 10px calc(7px + env(safe-area-inset-bottom));background:#fff9e9;border-top:2px solid #d7dfc8;display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.bottom button{border:0;border-radius:12px;background:transparent;color:#6d816a;font-size:10px;font-weight:850}.bottom button b{display:block;font-size:21px}.bottom button.active{background:#e5efd9;color:#37684a}
+.overlay{position:fixed;inset:0;z-index:20;background:#172a20a8;display:none;place-items:center;padding:14px}.overlay.show{display:grid}.panel{width:min(510px,100%);max-height:88svh;overflow:auto;background:#fff9e9;border:2px solid #c8bd98;border-radius:22px;box-shadow:0 18px 60px #1a302a55;padding:18px}.panel-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}.panel h2{font-size:19px;margin:0;color:#3e674d}.close{width:36px;height:36px;border:1px solid #d5d8c6;border-radius:50%;background:#f0f1e4;color:#53684f;font-size:19px}
+.phone{width:min(340px,100%);border:8px solid #26332f;border-radius:34px;background:#f5f1e5;padding:9px;box-shadow:0 15px 40px #172a2055}.phone-screen{min-height:480px;border-radius:22px;overflow:hidden;background:linear-gradient(#e6f0dd,#f7f3e8);position:relative}.phone-status{height:28px;padding:5px 13px;display:flex;justify-content:space-between;font-size:10px;font-weight:850;color:#536b53}.phone-head{padding:15px 16px 10px}.phone-head small{font-size:9px;letter-spacing:.16em;color:#7c9272;font-weight:900}.phone-head h2{font-size:23px;margin:4px 0;color:#355b43}.phone-balance{margin:4px 13px 14px;padding:14px;border-radius:17px;background:linear-gradient(130deg,#477a5a,#2d5945);color:white}.phone-balance span{font-size:10px;opacity:.8}.phone-balance strong{display:block;font-size:27px;margin-top:3px}.apps{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;padding:6px 13px}.app-icon{border:0;background:transparent;color:#405b47;font-size:10px;font-weight:800}.app-icon i{display:grid;place-items:center;width:56px;height:56px;margin:0 auto 5px;border-radius:17px;background:#fffdf5;border:1px solid #d8dfca;box-shadow:0 3px 7px #526a4a18;font-style:normal;font-size:25px}.phone-dock{position:absolute;bottom:10px;left:12px;right:12px;border-radius:18px;background:#ffffffa8;padding:9px;display:flex;justify-content:space-around;font-size:20px}
+.btn{border:1px solid #9caf8b;border-radius:12px;padding:10px 13px;background:#477a5a;color:white;font-weight:850}.btn.secondary{background:#f2f0e4;color:#4b654f}.btn.gold{background:#e4c875;border-color:#c7aa55;color:#514321}.row{display:flex;align-items:center;justify-content:space-between;gap:10px}.muted{font-size:12px;color:#71816b;line-height:1.6}.list{display:grid;gap:9px}.list-card{padding:12px;border:1px solid #dce0cf;border-radius:14px;background:#fffdf5}.list-card strong{display:block;color:#3c6548}.list-card p{margin:5px 0;color:#667760;font-size:12px;line-height:1.6}.price{font-weight:950;color:#a77a24}.quote-frame{border:7px double #d1ad54;border-radius:8px;background:#fffdf4;padding:12px;text-align:center;color:#51462d;box-shadow:0 3px 8px #0001}.quote-frame strong{display:block;font-family:serif;font-size:14px;line-height:1.7}.quote-frame small{display:block;margin-top:7px;color:#88764d}
+input{font:inherit;border:1px solid #cbd5c0;border-radius:10px;padding:10px;background:#fffdf7;color:#344b3a;width:100%}
+@media(max-width:600px){.scene{height:430px;max-height:57vh;min-height:340px}.booth{transform:scale(.86);transform-origin:top left}.b2,.b4{transform:scale(.86);transform-origin:top right}.scene-tip{max-width:145px}.quick-grid{gap:6px}.quick{font-size:10px}.phone-screen{min-height:470px}}
+</style>
+</head>
+<body>
+<div class="app">
+<header class="topbar"><div class="brand">名言GO <small>ONLINE PLAZA</small></div><div class="wallet">🪙 <span id="coinTop">500</span></div></header>
+<main>
+<section class="scene-wrap">
+<div class="scene-head"><span>🌿 みんなの広場</span><span id="clock">12:00</span></div>
+<div class="scene" id="scene" aria-label="広場マップ">
+<div class="path h"></div><div class="path v"></div><div class="plaza-sign">WELCOME TO MEIGEN PLAZA</div>
+<div class="tree t1"></div><div class="tree t2"></div><div class="tree t3"></div><div class="tree t4"></div>
+<div class="flower f1">🌼</div><div class="flower f2">🌷</div><div class="flower f3">🌸</div><div class="flower f4">🌻</div>
+<button class="booth b1" data-stall="0" aria-label="屋台区画1"><div class="roof"></div><div class="counter">🖼️</div><div class="booth-label">かなたの名言店</div></button>
+<button class="booth b2" data-stall="1" aria-label="屋台区画2"><div class="roof"></div><div class="counter">🖼️</div><div class="booth-label">ことば屋</div></button>
+<button class="booth empty b3" data-stall="2" aria-label="空き屋台区画3"><div class="roof"></div><div class="counter">＋</div><div class="booth-label">空き区画</div></button>
+<button class="booth empty b4" data-stall="3" aria-label="空き屋台区画4"><div class="roof"></div><div class="counter">＋</div><div class="booth-label">空き区画</div></button>
+<div class="player" id="player" style="left:47%;top:54%"><div class="name">あなた</div><div class="head"></div><div class="body"></div><div class="feet">● ●</div></div>
+<div class="player other" style="left:34%;top:43%"><div class="name">かなた</div><div class="head"></div><div class="body"></div><div class="feet">● ●</div></div>
+<div class="player other p2" style="left:62%;top:57%"><div class="name">あいく</div><div class="head"></div><div class="body"></div><div class="feet">● ●</div></div>
+<div class="player other p3" style="left:76%;top:43%"><div class="name">まきこ</div><div class="head"></div><div class="body"></div><div class="feet">● ●</div></div>
+<div class="hud"><button data-move="up" aria-label="上へ">▲</button><button data-move="left" aria-label="左へ">◀</button><button data-move="down" aria-label="下へ">▼</button><button data-move="right" aria-label="右へ">▶</button></div>
+<div class="scene-tip">矢印で移動・屋台をタップ</div>
+</div>
+</section>
+<section class="section"><div class="section-title">広場メニュー</div><div class="quick-grid">
+<button class="quick" data-open="phone"><b>📱</b>スマホ</button><button class="quick" data-open="inventory"><b>🎒</b>持ち物</button><button class="quick" data-open="room"><b>🏡</b>マイルーム</button><button class="quick" data-open="friends"><b>👥</b>フレンド</button>
+</div></section>
+</main>
+<nav class="bottom" aria-label="ゲームメニュー"><button class="active" data-open="plaza"><b>🌳</b>広場</button><button data-open="phone"><b>📱</b>スマホ</button><button data-open="inventory"><b>🎒</b>持ち物</button><button data-open="room"><b>🏡</b>部屋</button><button data-open="friends"><b>👥</b>フレンド</button></nav>
+</div>
+<div class="overlay" id="overlay"><section class="panel"><div class="panel-head"><h2 id="panelTitle">スマホ</h2><button class="close" id="closePanel" aria-label="閉じる">×</button></div><div id="panelBody"></div></section></div>
+<script>
+const $=id=>document.getElementById(id);
+const KEY='meigenGoLocal_v1';
+let state={coins:500,inventory:[],myStall:false,stallName:'るいの名言屋',items:[],room:[],lastDaily:'',player:{x:47,y:54}};
+try{state={...state,...JSON.parse(localStorage.getItem(KEY)||'{}')}}catch{}
+const save=()=>{localStorage.setItem(KEY,JSON.stringify(state));$('coinTop').textContent=state.coins};
+save();
+const quotes=[{q:'人生は短い。でも幸せはたくさん',a:'あいく',p:80},{q:'右に行くと言うことは、左には行かない',a:'あつと',p:65},{q:'まだ僕たちは地球の美しさに気づけていない',a:'るい',p:120}];
+function open(title,body){$('panelTitle').textContent=title;$('panelBody').innerHTML=body;$('overlay').classList.add('show')}
+function close(){$('overlay').classList.remove('show')}
+$('closePanel').onclick=close;$('overlay').addEventListener('click',e=>{if(e.target===$('overlay'))close()});
+function phoneHome(){open('📱 スマートフォン',`<div class="phone"><div class="phone-screen"><div class="phone-status"><span>● MEIGEN MOBILE</span><span>4G ▰ 100%</span></div><div class="phone-head"><small>MONDAY, PLAZA LIFE</small><h2>おかえりなさい</h2></div><div class="phone-balance"><span>WALLET BALANCE</span><strong>🪙 ${state.coins.toLocaleString()} COIN</strong></div><div class="apps">
+<button class="app-icon" data-app="daily"><i>🎁</i>デイリー</button><button class="app-icon" data-app="jobs"><i>🧰</i>お仕事</button><button class="app-icon" data-app="bank"><i>🏦</i>銀行</button><button class="app-icon" data-app="market"><i>🛍️</i>マーケット</button><button class="app-icon" data-app="friends"><i>👥</i>フレンド</button><button class="app-icon" data-app="chat"><i>💬</i>メッセージ</button><button class="app-icon" data-app="camera"><i>📷</i>カメラ</button><button class="app-icon" data-app="news"><i>📰</i>ニュース</button><button class="app-icon" data-app="settings"><i>⚙️</i>設定</button></div><div class="phone-dock"><span>☎️</span><span>🌐</span><span>📷</span><span>⚙️</span></div></div></div><p class="muted" style="text-align:center;margin-top:10px">ゲーム内で使う専用スマートフォン</p>`)}
+function daily(){const today=new Date().toLocaleDateString('sv-SE');const claimed=state.lastDaily===today;open('🎁 デイリー報酬',`<div class="list-card"><strong>毎日のログインボーナス</strong><p>広場に来てくれてありがとう。毎日1回コインを受け取れます。</p><div class="price">🪙 +100 COIN</div></div><p class="muted">${claimed?'本日の報酬は受け取り済みです。':'今日の報酬を受け取れます。'}</p><button class="btn gold" id="claimDaily" ${claimed?'disabled':''}>${claimed?'受取済み':'100コインを受け取る'}</button>`);const b=$('claimDaily');if(b)b.onclick=()=>{state.coins+=100;state.lastDaily=today;save();daily()}}
+function jobs(){open('🧰 お仕事アプリ',`<p class="muted">広場のお手伝いをしてコインを獲得しよう。</p><div class="list"><div class="list-card"><div class="row"><strong>広場の案内係</strong><b class="price">+40 🪙</b></div><p>広場を訪れた人に道案内をするお仕事。</p><button class="btn" data-job="40">依頼を完了する</button></div><div class="list-card"><div class="row"><strong>名言の配達</strong><b class="price">+60 🪙</b></div><p>名言カードを広場の掲示板へ届けるお仕事。</p><button class="btn" data-job="60">依頼を完了する</button></div><div class="list-card"><div class="row"><strong>花壇のお手入れ</strong><b class="price">+30 🪙</b></div><p>広場の花壇をきれいにするお仕事。</p><button class="btn" data-job="30">依頼を完了する</button></div></div>`)}
+function bank(){open('🏦 銀行',`<div class="phone-balance"><span>現在の残高</span><strong>🪙 ${state.coins.toLocaleString()} COIN</strong></div><p class="muted">入出金履歴や屋台の売上を確認する場所です。現在はこの端末内のデモ残高です。</p><div class="list-card"><strong>最近の取引</strong><p>ゲーム開始ボーナス・500コイン</p></div>`)}
+function market(){open('🛍️ 名言マーケット',`<p class="muted">広場の屋台に並ぶ名言を購入できます。</p><div class="list">${quotes.map((x,i)=>`<div class="list-card"><div class="quote-frame"><strong>「${x.q}」</strong><small>— ${x.a} —</small></div><div class="row" style="margin-top:10px"><span class="price">🪙 ${x.p}</span><button class="btn" data-buy="${i}">購入する</button></div></div>`).join('')}</div>`)}
+function inventory(){open('🎒 インベントリ',state.inventory.length?'<div class="list">'+state.inventory.map((x,i)=>'<div class="list-card"><div class="quote-frame"><strong>「'+x.q+'」</strong><small>— '+x.a+' —</small></div><div class="row" style="margin-top:8px"><span class="muted">名言の額縁</span><button class="btn secondary" data-place="'+i+'">部屋に飾る</button></div></div>').join('')+'</div>':'<p class="muted">まだ持ち物がありません。マーケットで名言の額縁を購入してみよう。</p>')}
+function room(){open('🏡 マイルーム',`<p class="muted">購入した名言を飾って、自分だけの部屋にしよう。</p><div style="padding:18px;border-radius:16px;background:linear-gradient(#e5efdc 0 65%,#c8b995 65%);border:5px solid #b9a879;min-height:185px"><div style="text-align:center;font-weight:900;color:#52704f">MY ROOM</div><div style="display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:25px">${state.room.map(x=>'<div style="width:112px"><div class="quote-frame"><strong>「'+x.q+'」</strong><small>— '+x.a+' —</small></div></div>').join('')||'<div style="padding:24px;color:#71816b">まだ額縁がありません</div>'}</div></div><div class="row" style="margin-top:12px"><span class="muted">展示中：${state.room.length}点</span><button class="btn secondary" data-open="inventory">持ち物から飾る</button></div>`)}
+function friends(){open('👥 フレンド',`<p class="muted">QRコードで友達を追加し、相手のマイルームへ遊びに行ける予定です。</p><div class="list-card"><strong>フレンド追加</strong><p>自分のQRコードを表示する・相手のQRコードを読み取る機能はオンライン接続時に実装します。</p><div class="quote-frame" style="margin:12px auto;width:150px;height:150px;display:grid;place-items:center"><strong style="font-size:42px">▦</strong><small>DEMO QR</small></div><button class="btn secondary" disabled>QRコードを読み取る（準備中）</button></div>`)}
+function genericApp(name,desc){open(name,`<div class="list-card"><strong>${name}</strong><p>${desc}</p><p class="muted">このアプリは次の開発段階で接続します。</p></div>`)}
+function updatePlayer(){ $('player').style.left=state.player.x+'%';$('player').style.top=state.player.y+'%'}
+function move(dir){const d={up:[0,-3],down:[0,3],left:[-3,0],right:[3,0]}[dir];state.player.x=Math.max(4,Math.min(91,state.player.x+d[0]));state.player.y=Math.max(10,Math.min(82,state.player.y+d[1]));updatePlayer();save()}
+document.querySelectorAll('[data-move]').forEach(b=>b.addEventListener('click',()=>move(b.dataset.move)));
+document.addEventListener('keydown',e=>{if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.key)&&!$('overlay').classList.contains('show')){e.preventDefault();move(({ArrowUp:'up',ArrowDown:'down',ArrowLeft:'left',ArrowRight:'right'})[e.key])}});
+document.querySelectorAll('[data-open]').forEach(b=>b.addEventListener('click',()=>route(b.dataset.open)));
+function route(id){if(id==='phone')phoneHome();if(id==='inventory')inventory();if(id==='room')room();if(id==='friends')friends();if(id==='plaza')close()}
+document.querySelectorAll('[data-stall]').forEach(b=>b.addEventListener('click',()=>{const n=Number(b.dataset.stall);if(n<2){open(n===0?'🏮 かなたの名言店':'🏮 ことば屋',`<div class="list"><div class="list-card"><div class="quote-frame"><strong>「人生は短い。でも幸せはたくさん」</strong><small>— あいく —</small></div><div class="row" style="margin-top:10px"><span class="price">🪙 80</span><button class="btn" data-buyquote="0">購入する</button></div></div><div class="list-card"><div class="quote-frame"><strong>「まだ僕たちは地球の美しさに気づけていない」</strong><small>— るい —</small></div><div class="row" style="margin-top:10px"><span class="price">🪙 120</span><button class="btn" data-buyquote="2">購入する</button></div></div></div>`)}else{open('🏪 屋台区画を借りる',`<p class="muted">この区画を借りて、自分の名言屋台を開きます。</p><div class="list-card"><strong>広場 屋台区画 ${n+1}</strong><p>区画利用料：200コイン（デモ価格）</p><label class="muted" for="stallName">屋台の名前</label><input id="stallName" maxlength="16" value="${state.stallName}" style="margin:6px 0 12px"><button class="btn gold" id="rentStall" ${state.myStall?'disabled':''}>${state.myStall?'出店済み':'200コインで出店する'}</button></div>`)} }));
+document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;
+if(t.dataset.app){const a=t.dataset.app;({daily,jobs,bank,market,friends}[a]||(()=>genericApp(({chat:'💬 メッセージ',camera:'📷 カメラ',news:'📰 ニュース',settings:'⚙️ 設定'}[a]||a),'スマホから利用できるゲーム内サービスです。')))();return}
+if(t.dataset.job){state.coins+=Number(t.dataset.job);save();jobs();return}
+if(t.dataset.buy!==undefined||t.dataset.buyquote!==undefined){const idx=Number(t.dataset.buy??t.dataset.buyquote);const q=quotes[idx];if(!q)return;if(state.coins<q.p){alert('コインが足りません');return}state.coins-=q.p;state.inventory.push(q);save();inventory();return}
+if(t.dataset.place!==undefined){const i=Number(t.dataset.place);const x=state.inventory.splice(i,1)[0];if(x)state.room.push(x);save();room();return}
+if(t.id==='rentStall'){if(state.coins<200){alert('コインが足りません');return}state.coins-=200;state.myStall=true;state.stallName=$('stallName').value.trim()||'るいの名言屋';save();close();alert('屋台区画を借りました。屋台の編集機能は次の段階で追加します。');return}
+});
+document.querySelectorAll('[data-open]').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.bottom button').forEach(x=>x.classList.toggle('active',x===b))}));
+function tick(){const d=new Date();$('clock').textContent=d.toLocaleTimeString('ja-JP',{hour:'2-digit',minute:'2-digit'})}
+tick();setInterval(tick,30000);updatePlayer();
+</script>
+</body></html>
