@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0d1728">
+<title>冒険メニュー — MEIGEN.</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1526;--panel:#14243a;--line:#496783;--text:#f1f6fc;--muted:#b8c9dc;--ice:#c5e3ff;--gold:#e6cf91}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;padding:30px 18px 110px;background:radial-gradient(ellipse at 50% -10%,#31577b 0,transparent 48%),linear-gradient(150deg,#0b1526,#101e32 58%,#0a1423);color:var(--text);font-family:system-ui,-apple-system,"Noto Sans JP",sans-serif}
+main{width:min(760px,100%);margin:0 auto}
+.back{display:inline-flex;align-items:center;gap:8px;color:#c7d9ec;text-decoration:none;font-size:.9rem;padding:9px 0}
+header{text-align:center;padding:42px 0 34px}
+.kicker{font-size:.7rem;letter-spacing:.3em;color:var(--ice);font-weight:850}
+h1{font-family:Georgia,serif;font-size:clamp(2.7rem,10vw,4.5rem);letter-spacing:.08em;margin:13px 0 8px;text-shadow:0 0 30px #9acfff55}
+.subtitle{margin:0;color:var(--muted);font-size:.9rem;letter-spacing:.08em}
+.menu{display:grid;gap:18px}
+.game-card{position:relative;display:flex;flex-direction:column;justify-content:space-between;min-height:190px;padding:25px 24px;border:1px solid #6686a5;border-radius:20px;overflow:hidden;text-decoration:none;color:var(--text);background:linear-gradient(130deg,rgba(49,82,115,.88),rgba(17,35,57,.96));box-shadow:0 15px 38px #0005;transition:transform .2s,border-color .2s,box-shadow .2s}
+.game-card:before{content:"";position:absolute;inset:-45% 10% auto;height:150px;background:radial-gradient(ellipse,#d9edff44,transparent 68%);pointer-events:none}
+.game-card:hover{transform:translateY(-4px);border-color:#c8e5ff;box-shadow:0 18px 45px #0007,0 0 24px #9acfff22}
+.game-card.primary{border-color:#b99a58;background:linear-gradient(130deg,rgba(93,75,42,.85),rgba(24,39,54,.98))}
+.game-card.primary:before{background:radial-gradient(ellipse,#f4d98a3d,transparent 68%)}
+.card-top{display:flex;justify-content:space-between;align-items:center;gap:12px;position:relative}
+.number{font-family:Georgia,serif;color:var(--ice);font-size:.8rem;letter-spacing:.2em}
+.primary .number{color:var(--gold)}
+.symbol{font-size:2rem;filter:drop-shadow(0 0 12px #c5e3ff66)}
+h2{position:relative;font-size:1.35rem;margin:24px 0 7px;letter-spacing:.03em}
+.description{position:relative;margin:0;color:#c2d1df;font-size:.84rem;line-height:1.7}
+.action{position:relative;align-self:flex-end;margin-top:20px;padding:9px 16px;border:1px solid #9db9d2;border-radius:99px;color:#e9f5ff;font-size:.8rem;font-weight:800;letter-spacing:.04em}
+.primary .action{border-color:#d9bd77;color:#ffedbd}
+.coming{opacity:.72;cursor:default;background:linear-gradient(130deg,#263449,#172335);border-color:#536174}
+.coming:before{background:radial-gradient(ellipse,#c2d1df22,transparent 68%)}
+.coming .number,.coming .action{color:#c3ccd6;border-color:#69798a}
+.coming .action{background:#1a2738}
+.note{text-align:center;color:#8fa5bc;font-size:.75rem;margin:24px 0 0}
+@media(min-width:620px){.menu{grid-template-columns:1fr 1fr}.game-card{min-height:260px;padding:27px}}
+</style>
+</head>
+<body>
+<main>
+<a class="back" href="./">← ホームへ戻る</a>
+<header>
+<div class="kicker">MEIGEN WORLD</div>
+<h1>ADVENTURE</h1>
+<p class="subtitle">遊ぶゲームを選択してください</p>
+</header>
+<section class="menu" aria-label="冒険ゲームメニュー">
+<a class="game-card primary" href="./adventure.html">
+<div class="card-top"><span class="number">GAME 01</span><span class="symbol" aria-hidden="true">✧</span></div>
+<div><h2>名言アドベンチャーを遊ぶ</h2><p class="description">言葉町を歩き、街に隠された名言を集めよう。</p></div>
+<span class="action">プレイする →</span>
+</a>
+<div class="game-card coming" aria-disabled="true">
+<div class="card-top"><span class="number">GAME 02</span><span class="symbol" aria-hidden="true">◎</span></div>
+<div><h2>名言GOをプレイ！</h2><p class="description">新しい名言ゲーム。現在、準備中です。</p></div>
+<span class="action">COMING SOON</span>
+</div>
+</section>
+<p class="note">MEIGEN. — ADVENTURE MENU</p>
+</main>
+</body>
+</html>
