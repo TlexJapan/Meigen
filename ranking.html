@@ -133,7 +133,7 @@ function render(){
  const topAuthorEl=document.getElementById("topAuthor"),topQuoteVotesEl=document.getElementById("topQuoteVotes"),topVotesEl=document.getElementById("topAuthorVotes");
  topAuthorEl.textContent="「16人でメンバー行くの？」";
  const kanataQuote=rows.find(item=>item.author==="かなた"&&item.quote==="16人でメンバー行くの？");
- topQuoteVotesEl.textContent="かなたのこの名言："+(kanataQuote?kanataQuote.votes:0)+"票";
+ topQuoteVotesEl.textContent="かなた🏅のこの名言："+(kanataQuote?kanataQuote.votes:0)+"票";
  const atsutoVotes=rows.filter(item=>item.author==="あつと").reduce((sum,item)=>sum+item.votes,0);
  topVotesEl.textContent="あつと｜全名言の合計 "+atsutoVotes+"票";
  renderAwards(rows);
@@ -144,7 +144,7 @@ function render(){
    const row=document.createElement("article");row.className="item";
    const rank=document.createElement("div");rank.className="rank";rank.textContent=String(i+1).padStart(2,"0");
    const body=document.createElement("div"),quote=document.createElement("div"),author=document.createElement("div"),votes=document.createElement("div");
-   quote.className="quote";quote.textContent="「"+item.quote+"」";author.className="author";author.textContent="— "+item.author;
+   quote.className="quote";quote.textContent="「"+item.quote+"」";author.className="author";author.textContent="— "+(item.author==="かなた"?"かなた🏅":item.author);
    votes.className="votes";votes.textContent=item.votes+"票";
    body.append(quote,author);row.append(rank,body,votes);ranking.append(row);
  });
@@ -162,7 +162,7 @@ function renderAwards(rows){
    const medal=document.createElement("div");medal.className="award-medal";medal.textContent=["🥇","🥈","🥉"][place-1]||"🏅";
    const label=document.createElement("div");label.className="award-place";label.textContent="第"+place+"位";
    const quote=document.createElement("div");quote.className="award-quote";quote.textContent="「"+item.quote+"」";
-   const author=document.createElement("div");author.className="award-author";author.textContent="— "+item.author;
+   const author=document.createElement("div");author.className="award-author";author.textContent="— "+(item.author==="かなた"?"かなた🏅":item.author);
    const votes=document.createElement("div");votes.className="award-votes";votes.textContent=item.votes+"票";
    const platform=document.createElement("div");platform.className="award-platform";platform.textContent=String(place);
    card.append(medal,label,quote,author,votes,platform);awards.append(card);
