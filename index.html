@@ -269,6 +269,8 @@ footer{border-top-color:#36516e}
 </div>
 
 <script type="module">
+function displayAuthor(name){return name==="かなた"?"かなた🏅":name;}
+
 import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
 import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
 import { getFirestore, collection, doc, getDoc, getDocs, setDoc, serverTimestamp, onSnapshot, query, orderBy } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
