@@ -95,6 +95,7 @@ hr,footer{border-color:#36516e!important}
   <div class="year-highlight-label">今年の最優秀投票数獲得</div>
   <div class="year-highlight-caption">最多投票獲得者</div>
   <div class="year-highlight-quote" id="topAuthor">集計中...</div>
+  <div class="year-highlight-total" id="topQuoteVotes"></div>
   <div class="year-highlight-total" id="topAuthorVotes"></div>
 </section>
 <div class="live"><span class="live-dot"></span> LIVE RESULTS</div>
@@ -129,10 +130,12 @@ function showError(message){ranking.replaceChildren();const p=document.createEle
 function render(){
  const rows=quoteList.map((q,i)=>({author:q[0],quote:q[1],votes:voteTotals.get("q"+i)||0,index:i}));
  rows.sort((a,b)=>b.votes-a.votes||a.index-b.index);
- const topAuthorEl=document.getElementById("topAuthor"),topVotesEl=document.getElementById("topAuthorVotes");
+ const topAuthorEl=document.getElementById("topAuthor"),topQuoteVotesEl=document.getElementById("topQuoteVotes"),topVotesEl=document.getElementById("topAuthorVotes");
  topAuthorEl.textContent="「16人でメンバー行くの？」";
+ const kanataQuote=rows.find(item=>item.author==="かなた"&&item.quote==="16人でメンバー行くの？");
+ topQuoteVotesEl.textContent="かなたのこの名言："+(kanataQuote?kanataQuote.votes:0)+"票";
  const atsutoVotes=rows.filter(item=>item.author==="あつと").reduce((sum,item)=>sum+item.votes,0);
- topVotesEl.textContent="あつと｜合計 "+atsutoVotes+"票";
+ topVotesEl.textContent="あつと｜全名言の合計 "+atsutoVotes+"票";
  renderAwards(rows);
  const visible=rows.slice(0,10);
  ranking.replaceChildren();
