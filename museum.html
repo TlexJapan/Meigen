@@ -25,7 +25,8 @@ input:focus,select:focus{border-color:#b9d9f5}
 .chip[aria-pressed=true]{background:#315778;border-color:#9dc7eb;color:white}
 .section-head{display:flex;align-items:end;justify-content:space-between;gap:10px;margin:20px 0 13px}.section-head h2{font-family:Georgia,"Noto Serif JP",serif;font-size:1.3rem;margin:0}.section-head span{font-size:.75rem;color:var(--muted)}
 .gallery{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:14px}
-.exhibit{position:relative;min-height:225px;padding:21px 20px 17px;border:2px solid #c79b42;border-radius:5px;background:linear-gradient(145deg,#24364a,#142238 58%,#101d30);box-shadow:inset 0 0 0 2px #f5d98a55,inset 0 0 0 6px #79551e88,0 12px 30px #0005,0 0 18px #d9aa4b12;display:flex;flex-direction:column;justify-content:space-between;overflow:hidden}
+.exhibit{position:relative;isolation:isolate;min-height:225px;padding:21px 20px 17px;border:2px solid #c79b42;border-radius:5px;background:radial-gradient(ellipse 78% 72% at 50% -8%,#fff1bd55 0%,#e9c16d22 32%,transparent 73%),linear-gradient(145deg,#24364a,#142238 58%,#101d30);box-shadow:inset 0 0 0 2px #f5d98a55,inset 0 0 0 6px #79551e88,0 12px 30px #0005,0 0 18px #d9aa4b12;display:flex;flex-direction:column;justify-content:space-between;overflow:hidden;transition:box-shadow .25s ease,transform .25s ease}
+.exhibit .spotlight{position:absolute;z-index:-1;left:50%;top:-38px;width:170%;height:220px;transform:translateX(-50%);background:radial-gradient(ellipse at 50% 0%,#fff0bf55 0%,#f2d58a28 24%,#e8c36b0c 48%,transparent 72%);filter:blur(8px);pointer-events:none;transition:opacity .25s ease}.exhibit:hover,.exhibit:focus-within{transform:translateY(-3px);box-shadow:inset 0 0 0 2px #f5d98a77,inset 0 0 0 6px #79551e99,0 16px 34px #0007,0 0 26px #e8c36b33}.exhibit:hover .spotlight,.exhibit:focus-within .spotlight{opacity:1.35}
 .exhibit:before{content:"";position:absolute;inset:8px;border:1px solid #e6c16c;border-radius:2px;pointer-events:none;box-shadow:inset 0 0 12px #e7c36b0b}
 .exhibit:after{content:"✦";position:absolute;right:15px;bottom:8px;color:#e6c16b55;font-size:1.05rem;pointer-events:none}
 .exhibit-top{display:flex;align-items:center;justify-content:space-between;gap:10px;color:#e4c47d;font-size:.68rem;letter-spacing:.13em;font-weight:850}
@@ -100,7 +101,7 @@ function render(){
  const gallery=$("gallery");gallery.replaceChildren();
  if(!list.length){const empty=document.createElement("div");empty.className="empty";empty.textContent="該当する展示作品がありません。検索条件を変えてみてください。";gallery.append(empty);return}
  list.forEach((q,index)=>{
-  const card=document.createElement("article");card.className="exhibit";
+  const card=document.createElement("article");card.className="exhibit";const spotlight=document.createElement("div");spotlight.className="spotlight";spotlight.setAttribute("aria-hidden","true");card.append(spotlight);
   const top=document.createElement("div");top.className="exhibit-top";
   const no=document.createElement("span");no.className="exhibit-no";no.textContent="EXHIBIT No."+String(q.id+1).padStart(3,"0");
   const save=document.createElement("button");save.type="button";save.className="save";save.textContent=favorites.includes(q.id)?"★":"☆";save.setAttribute("aria-label",favorites.includes(q.id)?"お気に入りを解除":"お気に入りに保存");save.setAttribute("aria-pressed",String(favorites.includes(q.id)));
