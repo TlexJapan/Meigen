@@ -70,6 +70,7 @@ body{padding-bottom:calc(88px + env(safe-area-inset-bottom,0px))}
 </main>
 <div class="overlay" id="quoteOverlay" hidden><div class="dialog"><div class="dialog-head"><div><div class="eyebrow">NEW DISCOVERY</div><h2>言葉を発見した</h2></div><button class="close" data-close="quoteOverlay">×</button></div><div class="quote-card"><div class="rarity" id="quoteRarity">✦ RARE</div><blockquote id="quoteText"></blockquote><div class="author" id="quoteAuthor"></div><div class="where" id="quoteWhere"></div></div><p style="color:var(--muted);font-size:.8rem">この言葉は図鑑に記録された。</p><button class="action primary" data-close="quoteOverlay">探索を続ける</button></div></div>
 <div class="overlay" id="bookOverlay" hidden><div class="dialog"><div class="dialog-head"><div><div class="eyebrow">YOUR COLLECTION</div><h2>名言図鑑</h2></div><button class="close" data-close="bookOverlay">×</button></div><p id="bookSummary" style="color:var(--muted);font-size:.82rem"></p><div class="collection-list" id="collectionList"></div></div></div>
+<div class="overlay" id="awardOverlay" hidden><div class="dialog"><div class="dialog-head"><div><div class="eyebrow">TITLE UNLOCKED</div><h2>称号を獲得した</h2></div><button class="close" data-close="awardOverlay">×</button></div><div class="quote-card" style="text-align:center"><div class="rarity">✦ SPECIAL TITLE ✦</div><blockquote style="font-size:1.55rem">名言コンプリート</blockquote><div class="author">20 / 20 — すべての名言を発見</div></div><p style="color:var(--muted);font-size:.8rem">名言図鑑を完成させた証です。称号はプロフィールに記録されます。</p><button class="action primary" data-close="awardOverlay">閉じる</button></div></div>
 <nav class="meigen-bottom-nav" aria-label="メインメニュー">
 <a href="./"><span class="nav-icon">⌂</span><span>ホーム</span></a>
 <a href="./ranking.html"><span class="nav-icon">🏆</span><span>ランキング</span></a>
@@ -81,6 +82,9 @@ body{padding-bottom:calc(88px + env(safe-area-inset-bottom,0px))}
 </nav>
 <script type="module">
 import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js";
+import {initializeApp} from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
+import {getAuth,signInAnonymously} from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
+import {getFirestore,doc,setDoc,arrayUnion} from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
 const quotes=[
 {author:"かなた",text:"16人でメンバー行くの？",area:"駅前広場",rarity:"N"},
 {author:"かなた",text:"カタカナの物って全部カタカナ？",area:"駅の改札",rarity:"R"},
@@ -103,6 +107,11 @@ const quotes=[
 {author:"そら",text:"シャー芯の芯",area:"図書館",rarity:"N"},
 {author:"あつと",text:"右に行くと言うことは、左には行かない",area:"展望台",rarity:"LEGEND"}
 ];
+const firebaseConfig={apiKey:"AIzaSyDAYvEyrmT7UNuiKENh0u5pk3gpCsEpQPM",authDomain:"meigen-fd06c.firebaseapp.com",projectId:"meigen-fd06c",storageBucket:"meigen-fd06c.firebasestorage.app",messagingSenderId:"383479604993",appId:"1:383479604993:web:999a260975b9e95aa9dd00",measurementId:"G-PL22D34BH5"};
+const firebaseApp=initializeApp(firebaseConfig);
+const auth=getAuth(firebaseApp),db=getFirestore(firebaseApp);
+const memberId=localStorage.getItem("meigenId")||"";
+let titleSyncReady=false;
 const savedKey="meigenAdventureFound_v1";let found=[];try{found=JSON.parse(localStorage.getItem(savedKey)||"[]")}catch(e){}
 const isMobile=matchMedia("(max-width: 700px)").matches;
 const sceneEl=document.getElementById("scene"),scene=new THREE.Scene();const cullables=[];const sceneAdd=scene.add.bind(scene);scene.add=(...objects)=>{for(const o of objects){if(o&&o.isMesh&&!o.isInstancedMesh)cullables.push(o)}return sceneAdd(...objects)};scene.background=new THREE.Color(0xa9bdce);scene.fog=new THREE.Fog(0xa9bdce,38,112);
@@ -378,8 +387,23 @@ function resize(){const w=sceneEl.clientWidth,h=sceneEl.clientHeight;camera.aspe
 function areaAt(){const z=camera.position.z;if(z>-5)return"駅前広場";if(z>-22)return"駅";if(z>-44)return"学校・商店街";if(z>-55)return"学校・商店街";if(z>-100)return"文化センター";if(z>-115)return"住宅街";if(z>-150)return"文化地区";return"天文台エリア"}
 function updateUI(){const n=found.length;if(n!==lastFound){document.getElementById("countPill").textContent="発見 "+n+" / 20";document.getElementById("foundStat").textContent=n+" / 20";document.getElementById("percentStat").textContent=Math.round(n/20*100)+"%";document.getElementById("progressFill").style.width=(n/20*100)+"%";lastFound=n}const a=areaAt();if(a!==lastArea){document.getElementById("areaPill").textContent="言葉町・"+a;lastArea=a}if(nearest!==lastNearest){document.getElementById("inspect").disabled=nearest<0;document.getElementById("hint").hidden=nearest<0;lastNearest=nearest}}
 function renderBook(){const list=document.getElementById("collectionList");list.replaceChildren();document.getElementById("bookSummary").textContent=found.length+" / 20 個の言葉を発見済み";quotes.forEach((q,i)=>{const el=document.createElement("div");el.className="collection-item";if(found.includes(i)){el.innerHTML="<strong>「"+q.text.replaceAll("<","&lt;")+"」</strong><small>"+q.author+" ／ "+q.rarity+" ／ "+q.area+"</small>"}else{el.innerHTML="<strong>？？？？？？？？</strong><small>未発見 · "+q.area+"</small>"}list.append(el)})}
-function discover(){if(nearest<0||found.includes(nearest))return;const i=nearest,q=quotes[i];found.push(i);localStorage.setItem(savedKey,JSON.stringify(found));crystals[i].visible=false;document.getElementById("quoteRarity").textContent="✦ "+q.rarity+" DISCOVERY";document.getElementById("quoteText").textContent="「"+q.text+"」";document.getElementById("quoteAuthor").textContent="— "+(q.author==="かなた"?"かなた🏅":q.author);document.getElementById("quoteWhere").textContent="発見場所："+q.area;document.getElementById("quoteOverlay").hidden=false;updateUI()}
-found.forEach(i=>{if(crystals[i])crystals[i].visible=false});updateUI();
+let titleAwarded=localStorage.getItem("meigenAdventureTitle_v1")==="true";
+let awardShown=false;
+async function saveAdventureTitle(){
+ if(!titleAwarded){titleAwarded=true;localStorage.setItem("meigenAdventureTitle_v1","true")}
+ if(!memberId)return;
+ try{
+  if(!auth.currentUser)await signInAnonymously(auth);
+  await setDoc(doc(db,"secretCards",memberId),{title:"名言コンプリート",titles:arrayUnion("名言コンプリート"),adventureCompletedAt:new Date().toISOString()},{merge:true});
+ }catch(error){console.warn("称号のオンライン保存に失敗しました。Firestoreルールを確認してください。",error)}
+}
+function checkAdventureCompletion(showAward=false){
+ if(found.length<quotes.length)return;
+ saveAdventureTitle();
+ if(showAward&&!awardShown&&!titleAwarded){awardShown=true;document.getElementById("awardOverlay").hidden=false}
+}
+function discover(){if(nearest<0||found.includes(nearest))return;const i=nearest,q=quotes[i];found.push(i);localStorage.setItem(savedKey,JSON.stringify(found));crystals[i].visible=false;document.getElementById("quoteRarity").textContent="✦ "+q.rarity+" DISCOVERY";document.getElementById("quoteText").textContent="「"+q.text+"」";document.getElementById("quoteAuthor").textContent="— "+(q.author==="かなた"?"かなた🏅":q.author);document.getElementById("quoteWhere").textContent="発見場所："+q.area;document.getElementById("quoteOverlay").hidden=false;updateUI();if(found.length===quotes.length){setTimeout(()=>{checkAdventureCompletion(true)},450)}}
+found.forEach(i=>{if(crystals[i])crystals[i].visible=false});updateUI();if(found.length===quotes.length)checkAdventureCompletion(false);
 function openBook(){renderBook();document.getElementById("bookOverlay").hidden=false}document.getElementById("bookBtn").onclick=openBook;document.getElementById("bookBtn2").onclick=openBook;
 document.querySelectorAll("[data-close]").forEach(b=>b.addEventListener("click",()=>document.getElementById(b.dataset.close).hidden=true));
 document.getElementById("inspect").onclick=discover;
