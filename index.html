@@ -107,7 +107,7 @@ footer{margin-top:56px;padding-top:20px;border-top:1px solid var(--line);color:v
 
 /* MEIGEN bottom navigation */
 body{padding-bottom:calc(88px + env(safe-area-inset-bottom,0px))!important}
-.meigen-bottom-nav{position:fixed;z-index:80;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px;padding:8px 8px calc(8px + env(safe-area-inset-bottom,0px));background:rgba(17,35,30,.97);border-top:1px solid #456b55;box-shadow:0 -8px 26px #0006;backdrop-filter:blur(14px)}
+.meigen-bottom-nav{position:fixed;z-index:80;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:2px;padding:8px 8px calc(8px + env(safe-area-inset-bottom,0px));background:rgba(17,35,30,.97);border-top:1px solid #456b55;box-shadow:0 -8px 26px #0006;backdrop-filter:blur(14px)}
 .meigen-bottom-nav a{position:relative;display:flex;min-width:0;min-height:54px;flex-direction:column;align-items:center;justify-content:center;gap:3px;border-radius:12px;color:#b8c9bc;text-decoration:none;font-size:.68rem;font-weight:750;line-height:1.2}
 .meigen-bottom-nav a .nav-icon{font-size:1.35rem;line-height:1.15}
 .meigen-bottom-nav a[aria-current=page]{color:#f0d477;background:linear-gradient(180deg,#d5b85a22,#d5b85a08)}
@@ -186,6 +186,7 @@ footer{border-top-color:#36516e}
 </section>
 
 <section class="ranking-entry" aria-label="MEIGEN LIVE"><a href="./live.html">● MEIGEN LIVE — リアルタイム投票速報を見る <span aria-hidden="true">→</span></a></section>
+<section class="ranking-entry" aria-label="名言ミュージアム"><a href="./museum.html">▤ 名言ミュージアム — 言葉の展示室を見る <span aria-hidden="true">→</span></a></section>
 <section class="ranking-entry" aria-label="年間投票ランキング">
   <a href="./ranking.html">✦ 2026 年間投票ランキングを見る <span aria-hidden="true">→</span></a>
 </section>
@@ -733,6 +734,7 @@ loadAdminQuotes();
 <a href="./live.html" ><span class="nav-icon">◉</span><span>ラジオ</span></a>
 <a href="./blog.html"><span class="nav-icon">✎</span><span>ブログ</span></a>
 <a href="./adventure.html"><span class="nav-icon">✧</span><span>冒険</span></a>
+<a href="./museum.html"><span class="nav-icon">▤</span><span>展示室</span></a>
 <a href="./notifications.html" ><span class="nav-icon">♢</span><span>通知</span><span class="meigen-nav-badge" id="meigenNavBadge"></span></a>
 </nav>
 <script>
