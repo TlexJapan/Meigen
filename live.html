@@ -211,7 +211,7 @@ function render(){
   const row=document.createElement("div");row.className="result";
   const rank=document.createElement("div");rank.className="rank";rank.textContent=String(i+1).padStart(2,"0");
   const body=document.createElement("div"),name=document.createElement("div"),quote=document.createElement("div"),votes=document.createElement("div");
-  name.className="result-name";name.textContent=item.author;quote.className="result-quote";quote.textContent="「"+item.quote+"」";votes.className="votes";votes.textContent=item.votes+"票";
+  name.className="result-name";name.textContent=item.author==="かなた"?"かなた🏅":item.author;quote.className="result-quote";quote.textContent="「"+item.quote+"」";votes.className="votes";votes.textContent=item.votes+"票";
   body.append(name,quote);row.append(rank,body,votes);box.append(row);
  });
  $("dataStatus").textContent=ready?"リアルタイム更新中 ／ "+quotes.length+"件の名言を監視中":"投票データを同期しています...";
@@ -245,11 +245,11 @@ function tone(kind="vote"){
  }catch(e){console.warn("効果音を再生できません",e)}
 }
 function announceVote(item){
- const msg=item.author+"の名言に1票入りました！";
+ const msg=(item.author==="かなた"?"かなた🏅":item.author)+"の名言に1票入りました！";
  addNotice("投票速報",msg);tone("vote");setTimeout(()=>say(msg),180);
 }
 function announceRank(item,rank){
- const msg="順位が入れ替わりました！ "+item.author+"の名言が"+rank+"位です！";
+ const msg="順位が入れ替わりました！ "+(item.author==="かなた"?"かなた🏅":item.author)+"の名言が"+rank+"位です！";
  addNotice("順位変動",msg,"rank-change");tone("rank");setTimeout(()=>say(msg),180);
 }
 function stopVotes(){unsubs.forEach(fn=>fn());unsubs=[];counts.clear();firstSnapshots=0;ready=false}
