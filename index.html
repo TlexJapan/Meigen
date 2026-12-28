@@ -86,6 +86,13 @@ footer{margin-top:56px;padding-top:20px;border-top:1px solid var(--line);color:v
 .release-note{margin:8px 0;color:var(--muted);font-size:.85rem}
 .release-open{border:1px solid #e4c56e;border-radius:99px;padding:11px 18px;background:linear-gradient(135deg,#d7b65d,#a77b2e);color:#241b0d;font:inherit;font-weight:850;cursor:pointer}
 .release-open[hidden]{display:none}
+.award-certificate{display:none;max-width:680px;margin:18px auto 4px;padding:28px 22px;border:7px double #b99a58;border-radius:5px;background:linear-gradient(135deg,#fffdf3,#f3ead0);color:#392f20;text-align:center;box-shadow:0 10px 28px #0003}
+.award-certificate.show{display:block}
+.award-certificate h2{margin:0 0 18px;font-family:serif;font-size:clamp(1.8rem,7vw,2.5rem);letter-spacing:.22em;color:#80632c}
+.award-certificate .cert-name{font-family:serif;font-size:1.35rem;font-weight:800;margin:10px 0 20px}
+.award-certificate .cert-body{font-family:serif;font-size:1rem;line-height:2.15;text-align:left;max-width:510px;margin:0 auto}
+.award-certificate .cert-body strong{font-size:1.12em;color:#8a6221}
+.award-certificate .cert-sign{margin:22px 0 0;text-align:right;font-family:serif;font-weight:800;color:#66502b}
 .profile-overlay{position:fixed;inset:0;z-index:35;display:grid;place-items:center;padding:16px;background:#050b0bee;backdrop-filter:blur(8px)}
 .profile-overlay[hidden]{display:none}
 .profile-panel{width:min(620px,100%);max-height:90vh;overflow:auto;padding:22px;border:1px solid var(--accent);border-radius:20px;background:#172720}
@@ -199,6 +206,12 @@ footer{border-top-color:#36516e}
 <section class="tools" aria-label="名言検索と絞り込み"><div class="authbar" id="authbar"><button class="filter" id="login" type="button">IDでログインして投票</button><span id="authStatus" class="auth-status">投票にはログインが必要です</span></div>
 <input id="search" type="search" placeholder="言葉や名前で検索…" aria-label="名言や名前で検索">
 <div class="filters" id="filters"></div>
+</section>
+<section class="award-certificate" id="kanataCertificate" aria-live="polite">
+  <h2>表彰状</h2>
+  <div class="cert-name">かなた殿</div>
+  <div class="cert-body" id="kanataCertificateText"></div>
+  <div class="cert-sign">名言編集部</div>
 </section>
 <section class="grid" id="quotes" aria-live="polite"></section>
 <footer>✦ Merry Christmas ✦<br>MEIGEN. — みんなの記憶に残った言葉たち。</footer>
@@ -551,6 +564,25 @@ async function addToCollection(index,button){
 names.forEach(name=>{const b=document.createElement("button");b.className="filter";b.textContent=name;b.type="button";b.setAttribute("aria-pressed",String(name===active));b.addEventListener("click",()=>{active=name;filters.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",String(x.textContent===active)));render()});filters.appendChild(b)});
 
 function quoteId(index){return "q"+index}
+function updateKanataCertificate(){
+  const certificate=document.getElementById("kanataCertificate");
+  if(!certificate)return;
+  if(active!=="かなた"){certificate.classList.remove("show");return}
+  const total=data.reduce((sum,entry,index)=>entry[0]==="かなた"?sum+(voteCounts[quoteId(index)]||0):sum,0);
+  const featuredIndex=data.findIndex(entry=>entry[0]==="かなた"&&entry[1]==="16人でメンバー行くの？");
+  const featuredVotes=featuredIndex>=0?(voteCounts[quoteId(featuredIndex)]||0):0;
+  const body=document.getElementById("kanataCertificateText");
+  body.replaceChildren();
+  const p1=document.createElement("p");
+  p1.append("あなたは年間投票数 ");
+  const totalStrong=document.createElement("strong");totalStrong.textContent=total+"票";p1.append(totalStrong," を獲得し、");
+  const p2=document.createElement("p");
+  p2.append("「16人でメンバー行くの？」 ");
+  const quoteStrong=document.createElement("strong");quoteStrong.textContent=featuredVotes+"票";p2.append(quoteStrong," と優秀な成績を納められたので、");
+  const p3=document.createElement("p");p3.textContent="ここに表彰します。";
+  body.append(p1,p2,p3);
+  certificate.classList.add("show");
+}
 function updateVoteButtons(){
   data.forEach((_,i)=>{
     const button=document.getElementById("vote-"+i);
@@ -562,6 +594,7 @@ function updateVoteButtons(){
       button.textContent=already?"投票済み":"投票する";
     }
   });
+  updateKanataCertificate();
 }
 function stopVoteListeners(){
   Object.values(voteUnsubscribers).forEach(unsubscribe=>unsubscribe());
@@ -599,6 +632,7 @@ async function vote(index,button){
   }
 }
 function render(){
+  updateKanataCertificate();
   const q=search.value.trim().toLowerCase();
   const shown=data.map((entry,index)=>({...{entry,index}})).filter(({entry:[name,quote]})=>(active==="すべて"||name===active)&&(!q||(name+quote).toLowerCase().includes(q)));
   list.replaceChildren();
