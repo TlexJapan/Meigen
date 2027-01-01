@@ -488,10 +488,6 @@ releaseOpen.addEventListener("click",()=>{
     data.push(RELEASE_QUOTE);
     releaseAdded = true;
     startVoteListeners();
-    const item=document.createElement("div");item.className="new-word";
-    const p=document.createElement("p");p.textContent="「"+RELEASE_QUOTE[1]+"」";
-    const by=document.createElement("span");by.textContent="— "+RELEASE_QUOTE[0];
-    item.append(p,by);newWordsList.prepend(item);
     const filterButton=document.createElement("button");
     filterButton.className="filter";filterButton.type="button";filterButton.textContent=RELEASE_QUOTE[0];
     filterButton.setAttribute("aria-pressed","false");
@@ -695,15 +691,6 @@ async function loadAdminQuotes(){
       if(typeof item.author==="string"&&typeof item.quote==="string"){
         data.push([item.author,item.quote]);
 
-        // NEW WORDにも管理者が追加した名言を表示
-        const word=document.createElement("div");
-        word.className="new-word";
-        const p=document.createElement("p");
-        p.textContent="「"+item.quote+"」";
-        const by=document.createElement("span");
-        by.textContent="— "+displayAuthor(item.author);
-        word.append(p,by);
-        newWordsList.prepend(word);
       }
     });
     const known=new Set([...filters.querySelectorAll("button")].map(b=>b.textContent));
