@@ -98,23 +98,11 @@ button,input,select,textarea{background-color:#fffdf7!important;color:#2b2118!im
 <div class="eyebrow">✦ THE Winter QUOTE ARCHIVE ✦</div>
 <h1>MEIGEN AWARD <span style="color:var(--gold)">2026</span></h1>
 <p class="subtitle">年間投票ランキング</p>
-<section class="year-highlight" aria-label="今年の最多投票獲得者">
-  <div class="year-highlight-label">今年の最優秀投票数獲得</div>
-  <div class="year-highlight-caption">最多投票獲得者</div>
-  <div class="year-highlight-quote" id="topAuthor">集計中...</div>
-  <div class="year-highlight-total" id="topQuoteVotes"></div>
-  <div class="year-highlight-total" id="topAuthorVotes"></div>
-</section>
 <div class="live"><span class="live-dot"></span> LIVE RESULTS</div>
 <section class="summary">
   これまでに行われたすべての投票を累計で集計しています。<br>
   <strong>新しい投票が入ると、順位と票数が自動で更新されます。</strong>
   <span id="updated">データを読み込んでいます...</span>
-</section>
-<section class="award-section" aria-labelledby="awardHeading">
-  <h2 class="award-heading" id="awardHeading">✦ 年間アワード TOP 3 ✦</h2>
-  <p class="award-caption">これまでに集まった全投票数で決定</p>
-  <div id="awards" class="award-grid" aria-live="polite"><div class="empty award-empty">受賞者を集計しています...</div></div>
 </section>
 <section id="ranking" class="ranking" aria-live="polite"><div class="empty">ランキングを読み込んでいます...</div></section>
 <footer>✦ MEIGEN. — みんなの記憶に残った言葉たち。 ✦<br><a class="back" href="./">← トップページへ戻る</a></footer>
@@ -131,19 +119,12 @@ const baseQuotes=[
 ];
 const releaseAt=new Date("2026-12-17T20:00:00+09:00");
 const releaseQuote=["あつと","右に行くと言うことは、左には行かない"];
-const ranking=document.getElementById("ranking"),awards=document.getElementById("awards"),updated=document.getElementById("updated");
+const ranking=document.getElementById("ranking"),updated=document.getElementById("updated");
 let quoteList=[],voteUnsubs=[],voteTotals=new Map(),readyVotes=0,communityReady=false;
 function showError(message){ranking.replaceChildren();const p=document.createElement("div");p.className="empty error";p.textContent=message;ranking.append(p)}
 function render(){
  const rows=quoteList.map((q,i)=>({author:q[0],quote:q[1],votes:voteTotals.get("q"+i)||0,index:i}));
  rows.sort((a,b)=>b.votes-a.votes||a.index-b.index);
- const topAuthorEl=document.getElementById("topAuthor"),topQuoteVotesEl=document.getElementById("topQuoteVotes"),topVotesEl=document.getElementById("topAuthorVotes");
- topAuthorEl.textContent="「16人でメンバー行くの？」";
- const kanataQuote=rows.find(item=>item.author==="かなた"&&item.quote==="16人でメンバー行くの？");
- topQuoteVotesEl.textContent="かなた🏅のこの名言："+(kanataQuote?kanataQuote.votes:0)+"票";
- const atsutoVotes=rows.filter(item=>item.author==="あつと").reduce((sum,item)=>sum+item.votes,0);
- topVotesEl.textContent="あつと｜全名言の合計 "+atsutoVotes+"票";
- renderAwards(rows);
  const visible=rows.slice(0,10);
  ranking.replaceChildren();
  if(!visible.length){showError("ランキング対象の名言がありません。");return}
@@ -156,24 +137,6 @@ function render(){
    body.append(quote,author);row.append(rank,body,votes);ranking.append(row);
  });
  updated.textContent="最終更新："+new Date().toLocaleTimeString("ja-JP",{hour:"2-digit",minute:"2-digit",second:"2-digit"})+" ／ "+readyVotes+"件の投票データを監視中";
-}
-function renderAwards(rows){
- awards.replaceChildren();
- if(!rows.length){const empty=document.createElement("div");empty.className="empty award-empty";empty.textContent="受賞対象の名言がありません。";awards.append(empty);return}
- let previousVotes=null,currentRank=0;
- rows.slice(0,3).forEach((item,i)=>{
-   if(i===0||item.votes!==previousVotes)currentRank=i+1;
-   previousVotes=item.votes;
-   const place=currentRank,visualPlace=i+1;
-   const card=document.createElement("article");card.className="award-card place-"+visualPlace;
-   const medal=document.createElement("div");medal.className="award-medal";medal.textContent=["🥇","🥈","🥉"][place-1]||"🏅";
-   const label=document.createElement("div");label.className="award-place";label.textContent="第"+place+"位";
-   const quote=document.createElement("div");quote.className="award-quote";quote.textContent="「"+item.quote+"」";
-   const author=document.createElement("div");author.className="award-author";author.textContent="— "+(item.author==="かなた"?"かなた🏅":item.author);
-   const votes=document.createElement("div");votes.className="award-votes";votes.textContent=item.votes+"票";
-   const platform=document.createElement("div");platform.className="award-platform";platform.textContent=String(place);
-   card.append(medal,label,quote,author,votes,platform);awards.append(card);
- });
 }
 function stopVoteListeners(){voteUnsubs.forEach(unsub=>unsub());voteUnsubs=[];voteTotals.clear();readyVotes=0}
 function subscribeVotes(){
