@@ -122,54 +122,51 @@ body{padding-bottom:calc(88px + env(safe-area-inset-bottom,0px))!important}
 .meigen-nav-badge.show{display:flex}
 @media(min-width:760px){.meigen-bottom-nav{left:50%;right:auto;transform:translateX(-50%);width:min(760px,calc(100% - 32px));border:1px solid #456b55;border-bottom:0;border-radius:18px 18px 0 0}}
 
-/* WINTER EDITION */
-:root{--bg:#1a1014;--panel:#2a1a20;--line:#6e3648;--text:#fdf3e7;--muted:#e0c4b8;--accent:#e7c66d;--christmas-red:#c73e3a;--christmas-green:#2f7655}
-body{background:radial-gradient(ellipse at 12% 0%,rgba(105,157,205,.22) 0,transparent 36%),radial-gradient(ellipse at 90% 12%,rgba(191,220,245,.13) 0,transparent 34%),linear-gradient(145deg,#0d1728,#111f33 55%,#0b1423);background-attachment:fixed}
-.christmas-tree{color:#f5d98b;filter:drop-shadow(0 0 13px rgba(231,198,109,.55))}
-.christmas-tree small{color:#e7c66d}
-.christmas-sparkle{color:#f7c8d0;text-shadow:0 0 12px #e78ba7;opacity:.8}
-.news{border-color:#52769b;background:linear-gradient(110deg,rgba(76,120,164,.25),rgba(28,53,82,.72))}
-.live-announcement{border-color:#6489ae;background:linear-gradient(100deg,#1c3450,#243d59)}
-.live-announcement strong{color:#d5eaff}
-.announcement-actions button{border-color:#6689ad;background:#162b43;color:#e4f2ff}
-.ranking-entry a{border-color:#6689ad;background:linear-gradient(110deg,rgba(64,104,147,.32),rgba(38,75,111,.38));color:#d9edff}
-.ranking-entry a:hover{border-color:#b9d9f5}
-.new-words{background:rgba(22,39,60,.88)}
-.filter[aria-pressed=true]{background:#294766;border-color:#78a9d5;color:#fff}
-.card{background:linear-gradient(145deg,#1b2d45,#142238)}
-.card:hover{border-color:#b9d9f5}
-.vote-button{background:#294766}
-.fortune-launch{border-color:#6689ad;background:linear-gradient(120deg,rgba(53,91,132,.42),rgba(31,64,94,.45))}
-.fortune-launch h2,.release-panel h2{color:#d9edff}
-.fortune-button,.fortune-action{border-color:#c9e5ff;background:linear-gradient(135deg,#d7eafa,#83a9ca);color:#14263a;box-shadow:0 4px 18px #a9d2f533}
-.fortune-overlay{background:rgba(4,10,20,.9)}
-.fortune-dialog{border-color:#8eb7dc;background:radial-gradient(ellipse at 50% 0%,#294866 0,#172b42 55%,#111f33 100%)}
-.fortune-kicker{color:#c9e5ff}
-.gift-base{border-color:#d6eaff;background:linear-gradient(90deg,#426f98,#7da9d0 48%,#365e84)}
-.gift-lid{border-color:#d6eaff;background:linear-gradient(90deg,#527fa8,#91b9dc 50%,#426b91)}
-.gift-ribbon-v,.gift-ribbon-h{background:#e3f1ff;border-color:#a9cce9}
-.gift-bow,.gift-bow:after{border-color:#e3f1ff}
-.fortune-result{border-color:#b7d5ef;background:linear-gradient(145deg,#edf6ff,#d2e5f6);color:#1a3047}
-.fortune-result .result-label{color:#52799e}
-.fortune-result .result-author{color:#476887}
-.fortune-hint{color:#c3d7eb}
-.fortune-action.secondary{color:#e2f1ff}
-.secret-gift-trigger{border-color:#6689ad;background:#172b42;color:#d9edff;box-shadow:0 0 14px #a9d2f522}
-.secret-panel{border-color:#8eb7dc;background:radial-gradient(ellipse at top,#294866,#172b42 65%)}
-.secret-panel h2,.secret-status{color:#d9edff}
-.secret-card{border-color:#b9d9f5;background:radial-gradient(circle at 85% 10%,#466987,#10233a 58%,#17152b)}
-.secret-card-brand,.secret-card-title,.secret-card-foot{color:#d9edff;border-color:#b9d9f5}
-.secret-claim{border-color:#d9edff;background:linear-gradient(120deg,#d7eafa,#83a9ca);color:#14263a}
-.release-panel{border-color:#6689ad;background:linear-gradient(120deg,rgba(53,91,132,.35),rgba(31,64,94,.4))}
-.release-time{color:#e2f1ff}
-.release-open{border-color:#c9e5ff;background:linear-gradient(135deg,#d7eafa,#83a9ca);color:#14263a}
-.meigen-bottom-nav{background:rgba(12,27,44,.97);border-top-color:#45698d}
-.meigen-bottom-nav a{color:#b8cce0}
-.meigen-bottom-nav a[aria-current=page]{color:#d9edff;background:linear-gradient(180deg,#b9d9f522,#b9d9f508)}
-.meigen-bottom-nav a[aria-current=page]:before{background:#b9d9f5;box-shadow:0 0 9px #b9d9f5}
-.meigen-nav-badge{background:#527da8;border-color:#d9edff}
-footer{border-top-color:#36516e}
-
+/* NEW YEAR EDITION: white & gold */
+:root{color-scheme:light;--bg:#ffffff;--panel:#fffdf7;--line:#d4af37;--text:#2b2118;--muted:#8a7a5c;--accent:#b8860b;--christmas-red:#c73e3a;--christmas-green:#2f7655}
+body{background:radial-gradient(ellipse at 12% 0%,rgba(212,175,55,.14) 0,transparent 36%),radial-gradient(ellipse at 90% 12%,rgba(247,200,208,.25) 0,transparent 34%),linear-gradient(145deg,#ffffff,#fffaf0 55%,#fdf6e3);background-attachment:fixed;color:var(--text)}
+.christmas-tree{color:#b8860b;filter:drop-shadow(0 0 13px rgba(212,175,55,.45))}
+.christmas-tree small{color:#b8860b}
+.christmas-sparkle{color:#e78ba7;text-shadow:0 0 12px #f7c8d0;opacity:.85}
+.news{border-color:#d4af37;background:linear-gradient(110deg,rgba(212,175,55,.14),rgba(255,250,240,.9))}
+.live-announcement{border-color:#d4af37;background:linear-gradient(100deg,#fff8e7,#fdf0d5)}
+.live-announcement strong{color:#b8860b}
+.announcement-actions button{border-color:#d4af37;background:#fffdf7;color:#8a6d1f}
+.ranking-entry a{border-color:#d4af37;background:linear-gradient(110deg,rgba(212,175,55,.16),rgba(255,248,231,.9));color:#8a6d1f}
+.ranking-entry a:hover{border-color:#b8860b}
+.new-words{background:rgba(255,253,247,.92);border-color:#d4af37}
+.filter[aria-pressed=true]{background:#b8860b;border-color:#b8860b;color:#fff}
+.card{background:linear-gradient(145deg,#ffffff,#fffaf0);border-color:#d4af37}
+.card:hover{border-color:#b8860b}
+.vote-button{background:#b8860b;color:#fff;border-color:#b8860b}
+.fortune-launch{border-color:#d4af37;background:linear-gradient(120deg,rgba(212,175,55,.16),rgba(255,248,231,.9))}
+.fortune-launch h2,.release-panel h2{color:#8a6d1f}
+.fortune-button,.fortune-action{border-color:#b8860b;background:linear-gradient(135deg,#f5d98b,#d4af37);color:#4a3808;box-shadow:0 4px 18px #d4af3733}
+.fortune-overlay{background:rgba(60,45,10,.55)}
+.fortune-dialog{border-color:#d4af37;background:radial-gradient(ellipse at 50% 0%,#fff8e7 0,#fffdf7 55%,#fdf6e3 100%)}
+.fortune-kicker{color:#b8860b}
+.fortune-result{border-color:#d4af37;background:linear-gradient(145deg,#ffffff,#fdf6e3);color:#2b2118}
+.fortune-result .result-label{color:#b8860b}
+.fortune-result .result-author{color:#8a6d1f}
+.fortune-hint{color:#8a7a5c}
+.secret-gift-trigger{border-color:#d4af37;background:#fffdf7;color:#8a6d1f;box-shadow:0 0 14px #d4af3722}
+.secret-panel{border-color:#d4af37;background:radial-gradient(ellipse at top,#fff8e7,#fffdf7 65%)}
+.secret-panel h2,.secret-status{color:#8a6d1f}
+.secret-card{border-color:#d4af37;background:radial-gradient(circle at 85% 10%,#f5d98b,#fff8e7 58%,#fdf6e3)}
+.secret-card-brand,.secret-card-title,.secret-card-foot{color:#8a6d1f;border-color:#d4af37}
+.secret-claim{border-color:#b8860b;background:linear-gradient(120deg,#f5d98b,#d4af37);color:#4a3808}
+.release-panel{border-color:#d4af37;background:linear-gradient(120deg,rgba(212,175,55,.16),rgba(255,248,231,.9))}
+.release-time{color:#8a6d1f}
+.release-open{border-color:#b8860b;background:linear-gradient(135deg,#f5d98b,#d4af37);color:#4a3808}
+.meigen-bottom-nav{background:rgba(255,253,247,.97);border-top-color:#d4af37}
+.meigen-bottom-nav a{color:#8a7a5c}
+.meigen-bottom-nav a[aria-current=page]{color:#b8860b;background:linear-gradient(180deg,#d4af3722,#d4af3708)}
+.meigen-bottom-nav a[aria-current=page]:before{background:#d4af37;box-shadow:0 0 9px #d4af37}
+.meigen-nav-badge{background:#c73e3a;border-color:#f5d98b}
+footer{border-top-color:#d4af37}
+input{background:#fffdf7;border-color:#d4af37;color:#2b2118}
+.filter{background:#fffdf7;border-color:#d4af37;color:#8a7a5c}
+.collection-add{background:#fff8e7;border-color:#d4af37;color:#8a6d1f}
 </style>
 </head>
 <body>
