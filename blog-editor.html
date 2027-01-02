@@ -8,7 +8,14 @@ label{display:block;margin:17px 0 7px;color:var(--muted);font-size:.85rem;font-w
 .toolbar{display:flex;gap:7px;flex-wrap:wrap;margin:12px 0 0;padding:9px;border:1px solid var(--line);border-bottom:0;border-radius:12px 12px 0 0;background:#101b1b}.tool{min-width:42px;min-height:42px;padding:8px 12px;border:1px solid #456b55;border-radius:9px;background:#1b3029;color:var(--text);font-weight:800;font-size:1rem}.tool:active{background:#4b4930}.editor{min-height:260px;padding:16px;border:1px solid var(--line);border-radius:0 0 12px 12px;background:#0e1918;color:var(--text);font:inherit;line-height:1.9;outline:none;overflow-wrap:anywhere}.editor:focus{border-color:var(--gold)}.editor a{color:var(--gold);text-decoration:underline}
 button.primary{margin-top:18px;min-height:46px;padding:11px 20px;border:1px solid #a88a4b;border-radius:999px;background:linear-gradient(135deg,#d7b65d,#a77b2e);color:#241b0d;font:inherit;font-weight:850}button:disabled{opacity:.55}.secondary{margin-left:8px;background:transparent!important;color:var(--text)!important;border:1px solid var(--line)!important}
 #status{min-height:1.5em;margin-top:13px;color:var(--gold);font-size:.86rem}a{color:var(--gold)}#app[hidden],#login[hidden]{display:none}
-</style></head><body><main>
+</style><style id="meigen-gold-theme">
+:root{color-scheme:light!important;--bg:#ffffff!important;--panel:#fffdf7!important;--line:#d4af37!important;--text:#2b2118!important;--muted:#8a7a5c!important;--accent:#b8860b!important}
+body{background:linear-gradient(145deg,#ffffff,#fffaf0 55%,#fdf6e3)!important;background-attachment:fixed!important;color:#2b2118!important}
+*{border-color:#d4af37!important}
+a{color:#b8860b}
+button,input,select,textarea{background-color:#fffdf7!important;color:#2b2118!important;border-color:#d4af37!important}
+</style>
+</head><body><main>
 <div class="eyebrow">✦ MEIGEN / BLOG CONTROL ✦</div><h1>BLOG EDITOR<span style="color:var(--gold)">.</span></h1>
 <p class="muted">ブログ記事を作成して公開します。タイトル・本文・編集者名を入力してください。</p>
 <section class="panel" id="login"><h2>管理者ログイン</h2><button class="primary" id="loginButton" type="button">Googleでログイン</button><p id="loginStatus" class="muted" aria-live="polite"></p></section>

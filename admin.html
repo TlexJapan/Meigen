@@ -39,7 +39,14 @@ hr,footer{border-color:#36516e!important}
 .meigen-bottom-nav a[aria-current=page]{color:#d9edff!important;background:#b9d9f522!important}
 .meigen-bottom-nav a[aria-current=page]:before{background:#b9d9f5!important;box-shadow:0 0 9px #b9d9f5!important}
 
-</style></head><body><main>
+</style><style id="meigen-gold-theme">
+:root{color-scheme:light!important;--bg:#ffffff!important;--panel:#fffdf7!important;--line:#d4af37!important;--text:#2b2118!important;--muted:#8a7a5c!important;--accent:#b8860b!important}
+body{background:linear-gradient(145deg,#ffffff,#fffaf0 55%,#fdf6e3)!important;background-attachment:fixed!important;color:#2b2118!important}
+*{border-color:#d4af37!important}
+a{color:#b8860b}
+button,input,select,textarea{background-color:#fffdf7!important;color:#2b2118!important;border-color:#d4af37!important}
+</style>
+</head><body><main>
 <div class="eyebrow">✦ MEIGEN. / PRIVATE ✦</div><h1>ADMIN STUDIO<span style="color:var(--gold)">.</span></h1><p class="muted">管理者専用の名言投稿室。ここで公開した名言は、MEIGENのトップページに自動で追加されます。</p>
 <section class="panel" id="blogEditorLink"><div style="display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap"><div><div style="font-size:.72rem;letter-spacing:.16em;color:var(--gold);font-weight:850">✦ BLOG STUDIO ✦</div><h2 style="margin:8px 0">ブログ編集</h2><p class="muted" style="margin:0">記事の作成・編集・タグ設定はこちら。</p></div><a href="./blog-admin.html" style="display:inline-block;text-decoration:none;border:1px solid #a88a4b;border-radius:999px;padding:12px 18px;background:linear-gradient(135deg,#d7b65d,#a77b2e);color:#241b0d;font-weight:800">ブログ編集を開く ↗</a></div></section>
 <section class="panel" id="loginPanel"><h2>管理者ログイン</h2><p class="muted">登録された管理者アカウントでログインしてください。</p><button id="login" type="button">Googleでログイン</button><p id="loginStatus" class="muted" role="status" aria-live="polite"></p></section>
