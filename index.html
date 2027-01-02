@@ -647,7 +647,7 @@ async function vote(index,button){
     button.disabled=false;
   }
 }
-function saveQuoteCard(name,quote){
+function makeQuoteCanvas(name,quote){
   const c=document.createElement("canvas");c.width=1080;c.height=1350;
   const x=c.getContext("2d");
   const g=x.createLinearGradient(0,0,1080,1350);g.addColorStop(0,"#1c233b");g.addColorStop(1,"#101b1b");
@@ -665,9 +665,23 @@ function saveQuoteCard(name,quote){
   x.fillText("— "+displayAuthor(name),540,startY+lines.length*96+40);
   x.fillStyle="#b8c9bc";x.font="36px sans-serif";
   x.fillText("名言アーカイブ",540,1230);
+  return c;
+}
+function saveQuoteCard(name,quote){
+  const c=makeQuoteCanvas(name,quote);
   const a=document.createElement("a");
   a.download="meigen-"+displayAuthor(name)+".png";
   a.href=c.toDataURL("image/png");a.click();
+}
+async function shareQuoteCard(name,quote){
+  const c=makeQuoteCanvas(name,quote);
+  const blob=await new Promise(r=>c.toBlob(r,"image/png"));
+  const file=new File([blob],"meigen.png",{type:"image/png"});
+  if(navigator.canShare&&navigator.canShare({files:[file]})){
+    try{await navigator.share({files:[file],title:"MEIGEN.",text:"「"+quote+"」— "+displayAuthor(name)});}catch(e){}
+  }else{
+    saveQuoteCard(name,quote);
+  }
 }
 function render(){
   updateKanataCertificate();
@@ -685,7 +699,8 @@ function render(){
     const button=document.createElement("button");button.className="vote-button";button.type="button";button.id="vote-"+index;button.addEventListener("click",()=>vote(index,button));
     const count=document.createElement("span");count.className="vote-count";count.id="count-"+index;count.textContent=(voteCounts[quoteId(index)]||0)+"票";
     const saveButton=document.createElement("button");saveButton.className="collection-add";saveButton.type="button";saveButton.textContent="画像で保存";saveButton.addEventListener("click",()=>saveQuoteCard(name,quote));
-    row.append(button,count);article.append(p,by,addButton,saveButton,row);list.appendChild(article);
+    const shareButton=document.createElement("button");shareButton.className="collection-add";shareButton.type="button";shareButton.textContent="📷 ストーリーにシェア";shareButton.addEventListener("click",()=>shareQuoteCard(name,quote));
+    row.append(button,count);article.append(p,by,addButton,saveButton,shareButton,row);list.appendChild(article);
   });
   updateVoteButtons();
 }
