@@ -647,6 +647,28 @@ async function vote(index,button){
     button.disabled=false;
   }
 }
+function saveQuoteCard(name,quote){
+  const c=document.createElement("canvas");c.width=1080;c.height=1350;
+  const x=c.getContext("2d");
+  const g=x.createLinearGradient(0,0,1080,1350);g.addColorStop(0,"#1c233b");g.addColorStop(1,"#101b1b");
+  x.fillStyle=g;x.fillRect(0,0,1080,1350);
+  x.strokeStyle="#e7c66d";x.lineWidth=6;x.strokeRect(48,48,984,1254);
+  x.fillStyle="#e7c66d";x.font="700 44px sans-serif";x.textAlign="center";
+  x.fillText("M E I G E N .",540,170);
+  x.fillStyle="#f5f4e9";x.font="600 64px sans-serif";
+  const text="「"+quote+"」";const lines=[];let line="";
+  for(const ch of text){if(x.measureText(line+ch).width>860){lines.push(line);line=ch}else line+=ch}
+  if(line)lines.push(line);
+  const startY=675-(lines.length-1)*48;
+  lines.forEach((l,i)=>x.fillText(l,540,startY+i*96));
+  x.fillStyle="#e7c66d";x.font="700 48px sans-serif";
+  x.fillText("— "+displayAuthor(name),540,startY+lines.length*96+40);
+  x.fillStyle="#b8c9bc";x.font="36px sans-serif";
+  x.fillText("名言アーカイブ",540,1230);
+  const a=document.createElement("a");
+  a.download="meigen-"+displayAuthor(name)+".png";
+  a.href=c.toDataURL("image/png");a.click();
+}
 function render(){
   updateKanataCertificate();
   const q=search.value.trim().toLowerCase();
@@ -662,7 +684,8 @@ function render(){
     const addButton=document.createElement("button");addButton.className="collection-add";addButton.type="button";addButton.textContent="コレクションに追加";addButton.addEventListener("click",()=>addToCollection(index,addButton));
     const button=document.createElement("button");button.className="vote-button";button.type="button";button.id="vote-"+index;button.addEventListener("click",()=>vote(index,button));
     const count=document.createElement("span");count.className="vote-count";count.id="count-"+index;count.textContent=(voteCounts[quoteId(index)]||0)+"票";
-    row.append(button,count);article.append(p,by,addButton,row);list.appendChild(article);
+    const saveButton=document.createElement("button");saveButton.className="collection-add";saveButton.type="button";saveButton.textContent="画像で保存";saveButton.addEventListener("click",()=>saveQuoteCard(name,quote));
+    row.append(button,count);article.append(p,by,addButton,saveButton,row);list.appendChild(article);
   });
   updateVoteButtons();
 }
